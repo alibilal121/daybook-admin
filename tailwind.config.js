@@ -7,12 +7,24 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Semantic tokens — aliases to the zinc scale used by the sidebar
-        ink:     '#18181b',   // zinc-900  — primary text
-        slate:   '#71717a',   // zinc-500  — muted text
-        line:    '#e4e4e7',   // zinc-200  — borders
-        surface: '#ffffff',   // white     — cards
-        paper:   '#fafafa',   // zinc-50   — page bg
+        // Shared design tokens (light), same values as daybook-web
+        // (src/index.css) and the app (lib/theme/tokens.dart).
+        ink:     '#10201C',   // primary text
+        slate:   '#5F7069',   // muted text
+        mute:    '#7A8B84',   // faint text, icons
+        line:    '#DDE4DF',   // borders
+        surface: '#FFFFFF',   // cards
+        paper:   '#F1F4F0',   // page background
+        raised:  '#F4F7F3',   // hover fills
+        pine:    '#2B6E63',   // primary
+        success: '#16A34A',
+        warning: '#F59E0B',
+        danger:  '#E11D48',
+        info:    '#0EA5E9',
+        accent:  '#F97316',
+      },
+      fontFamily: {
+        sans: ['Rubik', 'system-ui', '-apple-system', 'sans-serif'],
       },
     },
   },
