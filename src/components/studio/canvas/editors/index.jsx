@@ -6,6 +6,7 @@ import {
   UnscrambleEditor, SentenceBuilderEditor, WordGuessEditor,
   WordSearchEditor, CrosswordEditor, SpinWheelEditor,
 } from './GameEditors';
+import { ClipEditor } from './ClipEditor';
 
 const MAP = {
   'multiple-choice':  MultipleChoiceEditor,
@@ -15,6 +16,7 @@ const MAP = {
   'word-order':       WordOrderEditor,
   'listening':        ListeningEditor,
   'speaking':         SpeakingEditor,
+  'clip':             ClipEditor,
   'unscramble':       UnscrambleEditor,
   'sentence-builder': SentenceBuilderEditor,
   'word-guess':       WordGuessEditor,

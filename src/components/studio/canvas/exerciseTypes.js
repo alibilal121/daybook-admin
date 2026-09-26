@@ -1,6 +1,6 @@
 import {
   CircleDot, PencilLine, CheckCheck, Link2, Shuffle, Headphones, Mic,
-  Type, Blocks, Heart, Search, Grid3x3, Disc3,
+  Type, Blocks, Heart, Search, Grid3x3, Disc3, Clapperboard,
 } from 'lucide-react';
 
 export const EXERCISE_TYPES = [
@@ -11,7 +11,8 @@ export const EXERCISE_TYPES = [
   { v: 'match',            label: 'Match pairs',       icon: Link2,        color: 'violet',  group: 'core',  desc: 'Two columns, learner draws the lines.' },
   { v: 'word-order',       label: 'Word order',        icon: Shuffle,      color: 'pink',    group: 'core',  desc: 'Arrange shuffled words into a sentence.' },
   { v: 'listening',        label: 'Listening',         icon: Headphones,   color: 'cyan',    group: 'core',  desc: 'Audio plays; learner answers a question.' },
-  { v: 'speaking',         label: 'Speaking',          icon: Mic,          color: 'rose',    group: 'core',  desc: 'Learner records themselves saying a phrase.' },
+  { v: 'speaking',         label: 'Speaking',          icon: Mic,          color: 'rose',    group: 'core',  desc: 'Learner says the phrase; the app checks it with speech recognition.' },
+  { v: 'clip',             label: 'Video clip',        icon: Clapperboard, color: 'teal',    group: 'core',  desc: 'Real-speech clip from Hear it, then a question.' },
 
   // ── Game types (self-graded, no answer check) ──
   { v: 'unscramble',       label: 'Letter scramble',   icon: Type,         color: 'orange',  group: 'game',  desc: 'Unscramble letters into a word.' },
@@ -27,7 +28,7 @@ export const CORE_TYPES = EXERCISE_TYPES.filter(t => t.group === 'core').map(t =
 
 // Types that use flat options[] of strings
 export const STRING_OPTIONS_TYPES = [
-  'multiple-choice', 'match', 'word-order', 'fill-blank', 'word-search', 'spin-wheel',
+  'multiple-choice', 'clip', 'match', 'word-order', 'fill-blank', 'word-search', 'spin-wheel',
 ];
 // Types that use options[] of { answer, clue }
 export const OBJECT_OPTIONS_TYPES = ['crossword'];
