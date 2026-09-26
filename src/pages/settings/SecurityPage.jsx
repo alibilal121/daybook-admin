@@ -57,14 +57,15 @@ export default function SecurityPage() {
   };
 
   const handleDisable = async () => {
-    if (!confirm('Disable 2FA? Your admin account will be less secure.')) return;
+    const code = window.prompt('To turn off 2FA, enter the 6-digit code from your authenticator app (or a backup code):');
+    if (!code || !code.trim()) return;
     try {
-      await api.post('/admin/2fa/disable');
+      await api.post('/admin/2fa/disable', { code: code.trim() });
       setStatus({ enabled: false });
       setBackupCodes(null);
       toast.success('2FA disabled');
-    } catch {
-      toast.error('Failed to disable');
+    } catch (e) {
+      toast.error(e.response?.data?.error || 'Failed to disable');
     }
   };
 
