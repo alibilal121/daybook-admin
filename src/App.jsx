@@ -82,6 +82,7 @@ const ChatConversations = lazy(() => import('./pages/chat/ChatConversations'));
 const ChatMessages = lazy(() => import('./pages/chat/ChatMessages'));
 const ChatBans = lazy(() => import('./pages/chat/ChatBans'));
 const ChatBlocks = lazy(() => import('./pages/chat/ChatBlocks'));
+const ChatReports = lazy(() => import('./pages/chat/ChatReports'));
 const RevenueDashboard = lazy(() => import('./pages/payments/RevenueDashboard'));
 const MarketplaceOverview = lazy(() => import('./pages/marketplace/MarketplaceOverview'));
 const PendingBooks = lazy(() => import('./pages/marketplace/PendingBooks'));
@@ -274,6 +275,7 @@ function App() {
         <Route path="/chat/messages" element={<PrivateRoute><Layout><ChatMessages /></Layout></PrivateRoute>} />
         <Route path="/chat/bans" element={<PrivateRoute><Layout><ChatBans /></Layout></PrivateRoute>} />
         <Route path="/chat/blocks" element={<PrivateRoute><Layout><ChatBlocks /></Layout></PrivateRoute>} />
+        <Route path="/chat/reports" element={<PrivateRoute><Layout><ChatReports /></Layout></PrivateRoute>} />
 
         <Route path="/settings" element={<PrivateRoute><Layout><Settings /></Layout></PrivateRoute>} />
         <Route path="/settings/game" element={<PrivateRoute><Layout><GameSettings /></Layout></PrivateRoute>} />

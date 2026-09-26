@@ -112,6 +112,7 @@ export const NAV_SECTIONS = [
       { to: '/chat', label: 'Overview', labelKey: 'admin.nav.overview' },
       { to: '/chat/conversations', label: 'Conversations', labelKey: 'admin.nav.conversations' },
       { to: '/chat/messages', label: 'Search messages', labelKey: 'admin.nav.searchMessages' },
+      { to: '/chat/reports', label: 'Reports', labelKey: 'admin.nav.reports' },
       { to: '/chat/bans', label: 'Bans', labelKey: 'admin.nav.bans' },
     ],
   },
