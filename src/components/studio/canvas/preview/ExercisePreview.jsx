@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import ClipPlayer from '../../../clips/ClipPlayer';
 import { Volume2, Mic, Check, X, Shuffle, Link2, Grid3x3, Disc3, Heart, Search, Type, Blocks } from 'lucide-react';
 
 // ═════════════════════════════════════════════════════════════════════
@@ -344,6 +345,35 @@ function SpinWheelPreview({ ex }) {
 // ═════════════════════════════════════════════════════════════════════
 //  Dispatcher
 // ═════════════════════════════════════════════════════════════════════
+function ClipPreview({ ex }) {
+  let meta = ex.metadata;
+  if (typeof meta === 'string') { try { meta = JSON.parse(meta); } catch { meta = {}; } }
+  const clip = meta?.clip;
+  return (
+    <div className="space-y-3">
+      <div className="text-sm font-semibold text-zinc-900">{ex.question || 'Watch the clip'}</div>
+      {clip ? (
+        <ClipPlayerPreview clip={clip} />
+      ) : (
+        <div className="flex aspect-video items-center justify-center rounded-xl bg-zinc-100 text-xs text-zinc-400">No clip chosen</div>
+      )}
+      <MultipleChoicePreview ex={{ ...ex, question: '' }} />
+    </div>
+  );
+}
+
+function ClipPlayerPreview({ clip }) {
+  const ref = useRef(null);
+  return (
+    <div className="space-y-1.5">
+      <ClipPlayer ref={ref} video={clip.video} />
+      <button type="button" onClick={() => ref.current?.playRange(clip.start_ms, clip.end_ms)} className="w-full rounded-lg bg-teal-50 py-1.5 text-xs font-medium text-teal-700 hover:bg-teal-100">
+        ▶ Play clip
+      </button>
+    </div>
+  );
+}
+
 const PREVIEWS = {
   'multiple-choice':  { title: 'Multiple choice',  render: MultipleChoicePreview },
   'fill-blank':       { title: 'Fill in the blank', render: FillBlankPreview },
@@ -352,6 +382,7 @@ const PREVIEWS = {
   'word-order':       { title: 'Word order',        render: WordOrderPreview },
   'listening':        { title: 'Listening',         render: ListeningPreview },
   'speaking':         { title: 'Speaking',          render: SpeakingPreview },
+  'clip':             { title: 'Video clip',        render: ClipPreview },
   'unscramble':       { title: 'Letter scramble',   render: UnscramblePreview },
   'sentence-builder': { title: 'Sentence builder',  render: SentenceBuilderPreview },
   'word-guess':       { title: 'Word guess',        render: WordGuessPreview },

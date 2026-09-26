@@ -155,7 +155,7 @@ export function SpeakingEditor({ ex, onUpdate }) {
     <div className="space-y-3">
       <div className="text-[11px] text-zinc-500 bg-rose-50 border border-rose-100 rounded-lg px-2.5 py-1.5 flex items-start gap-1.5">
         <Mic size={12} className="mt-0.5 shrink-0 text-rose-500" />
-        <span>The learner records themselves. This is <strong>self-graded</strong> by the learner — no automatic check.</span>
+        <span>The learner says the phrase and the app checks it with the device's speech recognition. If a device can't listen, the learner can skip without losing a heart.</span>
       </div>
       <Field label="Phrase the learner should say" hint="Shown on the recording screen">
         <TextInput

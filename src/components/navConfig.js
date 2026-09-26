@@ -35,6 +35,7 @@ export const NAV_SECTIONS = [
       { to: '/learning/learners', label: 'All learners', labelKey: 'admin.nav.allLearners' },
       { to: '/learning/achievements', label: 'Achievements', labelKey: 'admin.nav.achievements' },
       { to: '/learning/speaking', label: 'Speaking queue', labelKey: 'admin.nav.speakingQueue' },
+      { to: '/learning/clips', label: 'Hear it clips', labelKey: 'admin.nav.hearItClips' },
       { to: '/content/radio', label: 'DuoRadio', labelKey: 'admin.nav.duoRadio' },
       { to: '/roleplay-config', label: 'AI roleplay', labelKey: 'admin.nav.aiRoleplay' },
       { to: '/ai', label: 'AI Content', labelKey: 'admin.nav.aiContent' },

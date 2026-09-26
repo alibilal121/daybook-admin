@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { clipsApi } from '../../api/clipsApi';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useParams, Link } from 'react-router-dom';
 import api from '../../api/client';
@@ -36,6 +37,15 @@ export default function VocabularyManager() {
   };
 
   useEffect(() => { load(); }, [courseId]);
+
+  // "Hear it" coverage: how many published clip lines contain each word.
+  const [clipCounts, setClipCounts] = useState({});
+  useEffect(() => {
+    if (!course?.language || !words.length) return;
+    clipsApi.coverage(words.slice(0, 100).map((w) => w.word), course.language)
+      .then(setClipCounts)
+      .catch(() => setClipCounts({}));
+  }, [course?.language, words]);
 
   const handleAdd = async (e) => {
     e.preventDefault();
@@ -210,7 +220,18 @@ export default function VocabularyManager() {
           <tbody className="divide-y">
             {filtered.map(w => (
               <tr key={w.id} className="hover:bg-zinc-50">
-                <td className="px-5 py-3 font-medium">{w.word}</td>
+                <td className="px-5 py-3 font-medium">
+                  {w.word}
+                  {clipCounts[w.word] !== undefined && (
+                    <Link
+                      to="/learning/clips"
+                      title="Published Hear-it clips containing this word"
+                      className={`ms-2 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${clipCounts[w.word] ? 'bg-teal-50 text-teal-700' : 'bg-zinc-100 text-zinc-400'}`}
+                    >
+                      🎬 {clipCounts[w.word]}
+                    </Link>
+                  )}
+                </td>
                 <td className="px-5 py-3">{w.translation}</td>
                 <td className="px-5 py-3 text-slate">{w.pronunciation || '—'}</td>
                 <td className="px-5 py-3 text-slate text-xs">{w.part_of_speech || '—'}</td>

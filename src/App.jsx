@@ -36,6 +36,8 @@ const LessonPreview = lazy(() => import('./pages/learning/LessonPreview'));
 const ExerciseManager = lazy(() => import('./pages/learning/ExerciseManager'));
 const StudioFlow = lazy(() => import('./pages/learning/StudioFlow'));
 const MediaLibrary = lazy(() => import('./pages/learning/MediaLibrary'));
+const ClipsLibrary = lazy(() => import('./pages/learning/ClipsLibrary'));
+const ClipVideoEditor = lazy(() => import('./pages/learning/ClipVideoEditor'));
 const LearningAnalytics = lazy(() => import('./pages/learning/LearningAnalytics'));
 const VocabularyManager = lazy(() => import('./pages/learning/VocabularyManager'));
 const StoryEditor = lazy(() => import('./pages/learning/StoryEditor'));
@@ -189,6 +191,8 @@ function App() {
         <Route path="/learning/lessons/:lessonId/preview" element={<PrivateRoute><Layout><LessonPreview /></Layout></PrivateRoute>} />
         <Route path="/learning/stories/:storyId" element={<PrivateRoute><Layout><StoryDetail /></Layout></PrivateRoute>} />
         <Route path="/learning/media" element={<PrivateRoute><Layout><MediaLibrary /></Layout></PrivateRoute>} />
+        <Route path="/learning/clips" element={<PrivateRoute><Layout><ClipsLibrary /></Layout></PrivateRoute>} />
+        <Route path="/learning/clips/:id" element={<PrivateRoute><Layout><ClipVideoEditor /></Layout></PrivateRoute>} />
         <Route path="/learning/import-course" element={<PrivateRoute><Layout><CourseImport /></Layout></PrivateRoute>} />
         <Route path="/learning/analytics" element={<PrivateRoute><Layout><LearningAnalytics /></Layout></PrivateRoute>} />
         <Route path="/learning/exercises" element={<PrivateRoute><Layout><ExerciseManager /></Layout></PrivateRoute>} />
