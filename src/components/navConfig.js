@@ -2,7 +2,7 @@ import {
   Activity, Blocks, BookUser, Clapperboard, BookOpen,
   CreditCard, GraduationCap, HeartPulse, Inbox, Map as MapIcon,
   LayoutDashboard, MessagesSquare, ScrollText, Settings,
-  ShieldCheck, Sparkles, Trophy, Users,
+  ShieldCheck, Sparkles, Trophy, Users, Bot,
   Mail, ShieldAlert, Smartphone, Globe, Ban, ShoppingBag } from 'lucide-react';
 
 /**
@@ -182,6 +182,16 @@ export const NAV_SECTIONS = [
       { to: '/health', label: 'System health', labelKey: 'admin.nav.systemHealth', icon: HeartPulse },
       { to: '/activity', label: 'User activity', labelKey: 'admin.nav.userActivity', icon: Activity },
       { to: '/admin-activity', label: 'Admin activity', labelKey: 'admin.nav.adminActivity', icon: ScrollText },
+    ],
+  },
+  {
+    feature: 'system',
+    id: 'agents',
+    label: 'Agents',
+    icon: Bot,
+    collapsible: true,
+    items: [
+      { to: '/agents/office', label: 'Office', icon: Bot },
     ],
   },
   {

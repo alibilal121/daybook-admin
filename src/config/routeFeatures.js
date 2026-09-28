@@ -54,6 +54,7 @@ export const ROUTE_FEATURES = [
   { prefix: '/activity',               feature: 'system' },
   { prefix: '/admin-activity',         feature: 'system' },
   { prefix: '/health',                 feature: 'system' },
+  { prefix: '/agents',                 feature: 'system' },
   { prefix: '/security',               feature: 'system' },
   { prefix: '/settings',               feature: 'system' },
 

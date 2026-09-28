@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "feature_agents": [
+    {
+      "id": "F1",
+      "agent": "f01-accounts-security",
+      "title": "Accounts & Security",
+      "emoji": "🔐",
+      "room": "Security Office",
+      "color": "#2f6f5e",
+      "label": "area:F1",
+      "branch_prefix": "accounts",
+      "order": "API → Web, Admin, App",
+      "always_risky": true
+    },
+    {
+      "id": "F2",
+      "agent": "f02-language-learning",
+      "title": "Language Learning",
+      "emoji": "📘",
+      "room": "Learning Floor",
+      "color": "#3f8f6b",
+      "label": "area:F2",
+      "branch_prefix": "learning",
+      "order": "API → Web, App",
+      "always_risky": false
+    },
+    {
+      "id": "F3",
+      "agent": "f03-content-studio",
+      "title": "Content Studio",
+      "emoji": "🎨",
+      "room": "Studio",
+      "color": "#b0763a",
+      "label": "area:F3",
+      "branch_prefix": "studio",
+      "order": "API → Admin",
+      "always_risky": false
+    },
+    {
+      "id": "F4",
+      "agent": "f04-review-srs",
+      "title": "Review & SRS",
+      "emoji": "🔁",
+      "room": "Learning Floor",
+      "color": "#4a9a8a",
+      "label": "area:F4",
+      "branch_prefix": "review",
+      "order": "API → Web, App",
+      "always_risky": false
+    },
+    {
+      "id": "F5",
+      "agent": "f05-practice",
+      "title": "Practice",
+      "emoji": "🎤",
+      "room": "Practice Room",
+      "color": "#5b7fb0",
+      "label": "area:F5",
+      "branch_prefix": "practice",
+      "order": "API → Web, App (Admin for grading and config)",
+      "always_risky": false
+    },
+    {
+      "id": "F6",
+      "agent": "f06-economy-gamification",
+      "title": "Economy & Gamification",
+      "emoji": "💎",
+      "room": "Game Room",
+      "color": "#8a5bb0",
+      "label": "area:F6",
+      "branch_prefix": "economy",
+      "order": "API → Web, App, Admin",
+      "always_risky": true
+    },
+    {
+      "id": "F7",
+      "agent": "f07-school-curriculum",
+      "title": "School Curriculum",
+      "emoji": "🏫",
+      "room": "School Wing",
+      "color": "#2f7fa0",
+      "label": "area:F7",
+      "branch_prefix": "school",
+      "order": "API → Admin → Web, App",
+      "always_risky": false
+    },
+    {
+      "id": "F8",
+      "agent": "f08-adventure",
+      "title": "Adventure",
+      "emoji": "🗺️",
+      "room": "Game Room",
+      "color": "#a0662f",
+      "label": "area:F8",
+      "branch_prefix": "adventure",
+      "order": "API → Web, App, Admin",
+      "always_risky": false
+    },
+    {
+      "id": "F9",
+      "agent": "f09-marketplace-payments",
+      "title": "Marketplace & Payments",
+      "emoji": "🛒",
+      "room": "Shop",
+      "color": "#b04a4a",
+      "label": "area:F9",
+      "branch_prefix": "market",
+      "order": "API → Admin → Web, App",
+      "always_risky": true
+    },
+    {
+      "id": "F10",
+      "agent": "f10-chat-social",
+      "title": "Chat & Social",
+      "emoji": "💬",
+      "room": "Comms Hub",
+      "color": "#3a8fb0",
+      "label": "area:F10",
+      "branch_prefix": "chat",
+      "order": "API → Web, App, Admin",
+      "always_risky": false
+    },
+    {
+      "id": "F11",
+      "agent": "f11-notifications",
+      "title": "Notifications",
+      "emoji": "🔔",
+      "room": "Comms Hub",
+      "color": "#c0902f",
+      "label": "area:F11",
+      "branch_prefix": "notify",
+      "order": "API → Admin → Web, App",
+      "always_risky": false
+    },
+    {
+      "id": "F12",
+      "agent": "f12-i18n-design",
+      "title": "i18n, Content Pages & Design",
+      "emoji": "🌍",
+      "room": "Design Corner",
+      "color": "#2f8f8f",
+      "label": "area:F12",
+      "branch_prefix": "i18n",
+      "order": "API → Admin → Web, App",
+      "always_risky": false
+    },
+    {
+      "id": "F13",
+      "agent": "f13-hear-it",
+      "title": "Hear it (clips)",
+      "emoji": "🎬",
+      "room": "Media Lab",
+      "color": "#6b5bb0",
+      "label": "area:F13",
+      "branch_prefix": "hearit",
+      "order": "Pipeline/API → Admin → Web, App",
+      "always_risky": false
+    },
+    {
+      "id": "F14",
+      "agent": "f14-daybook-life",
+      "title": "Daybook Life",
+      "emoji": "🌱",
+      "room": "Life Corner",
+      "color": "#6b8f3a",
+      "label": "area:F14",
+      "branch_prefix": "life",
+      "order": "API → Web, App",
+      "always_risky": false
+    },
+    {
+      "id": "F15",
+      "agent": "f15-admin-ops",
+      "title": "Admin Platform & Ops",
+      "emoji": "🛠️",
+      "room": "Control Room",
+      "color": "#4a4a6b",
+      "label": "area:F15",
+      "branch_prefix": "ops",
+      "order": "API → Admin (+ owner for infra)",
+      "always_risky": false
+    }
+  ],
+  "codebase_owners": [
+    {
+      "id": "API",
+      "agent": "owner-api",
+      "title": "API owner",
+      "emoji": "⚙️",
+      "room": "Engine Room",
+      "repo": "erydu-api"
+    },
+    {
+      "id": "WEB",
+      "agent": "owner-web",
+      "title": "Web owner",
+      "emoji": "🖥️",
+      "room": "Engine Room",
+      "repo": "daybook-web"
+    },
+    {
+      "id": "ADMIN",
+      "agent": "owner-admin",
+      "title": "Admin owner",
+      "emoji": "🧭",
+      "room": "Engine Room",
+      "repo": "daybook-admin"
+    },
+    {
+      "id": "APP",
+      "agent": "owner-app",
+      "title": "App owner",
+      "emoji": "📱",
+      "room": "Engine Room",
+      "repo": "daybook-app"
+    },
+    {
+      "id": "PIPE",
+      "agent": "owner-pipeline",
+      "title": "Pipeline owner",
+      "emoji": "🎞️",
+      "room": "Media Lab",
+      "repo": "daybook-pipeline"
+    }
+  ]
+}
