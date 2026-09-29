@@ -20,6 +20,7 @@ const AdminActivity = lazy(() => import('./pages/AdminActivity'));
 const Analytics = lazy(() => import('./pages/Analytics'));
 const ContentManager = lazy(() => import('./pages/ContentManager'));
 const SystemHealth = lazy(() => import('./pages/SystemHealth'));
+const AgentOffice = lazy(() => import('./pages/agents/AgentOffice'));
 import Layout from './components/Layout';
 
 const LearningManager = lazy(() => import('./pages/learning/LearningManager'));
@@ -140,10 +141,13 @@ const AdventureAnalytics = lazy(() => import('./pages/adventure/AdventureAnalyti
 const AdventureQuestsAdmin = lazy(() => import('./pages/adventure/quests/QuestsAdmin'));
 
 function PrivateRoute({ children, roles }) {
-  const { token, user } = useAuth();
+  const { token, user, loading } = useAuth();
   if (!token) return <Navigate to="/login" replace />;
   // If a roles array is provided, enforce role membership
   if (Array.isArray(roles) && roles.length > 0) {
+    // On a direct load the profile is still on its way: wait for it
+    // instead of bouncing to "/".
+    if (loading || !user) return <PageLoader />;
     const userRole = user?.role;
     if (!userRole || !roles.includes(userRole)) {
       return <Navigate to="/" replace />;
@@ -176,6 +180,8 @@ function App() {
         <Route path="/analytics" element={<PrivateRoute><Layout><Analytics /></Layout></PrivateRoute>} />
         <Route path="/content" element={<PrivateRoute><Layout><ContentManager /></Layout></PrivateRoute>} />
         <Route path="/health" element={<PrivateRoute><Layout><SystemHealth /></Layout></PrivateRoute>} />
+        <Route path="/agents" element={<Navigate to="/agents/office" replace />} />
+        <Route path="/agents/office" element={<PrivateRoute roles={['admin', 'developer']}><Layout><AgentOffice /></Layout></PrivateRoute>} />
 
         {/* Learning - content */}
         <Route path="/learning" element={<PrivateRoute><Layout><LearningManager /></Layout></PrivateRoute>} />
