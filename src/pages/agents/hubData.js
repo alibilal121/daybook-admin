@@ -133,8 +133,15 @@ export function routineFor(a) {
         `5. WORK: follow your prompt. Use branch agent/${id}/<topic> and open a PR. Never push to main, never merge, never deploy, never commit secrets, never touch the live server or database.`,
       ];
   }
-  const n = mid.length ? 6 : 6;
-  return [head, IDENTITY, FREEZE, ...mid, ...tail(n)].join('\n');
+  if (a.routine === 'reporter') {
+    // A reporter never opens PRs or issues and always sends a report, even on a quiet day.
+    const last = [
+      '6. TIME: finish within about 25 minutes. If unfinished, send what you have and list what is left. Never open a PR or an issue.',
+      `7. END with: changed / checks run / not verified / needs from others, plus one line: "Tasks today: N, points: P".`,
+    ];
+    return [head, IDENTITY, FREEZE, ...mid, ...last].join('\n');
+  }
+  return [head, IDENTITY, FREEZE, ...mid, ...tail(6)].join('\n');
 }
 
 /** Everything to paste into the agent's chat to set it up in one go. */
