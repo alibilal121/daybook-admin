@@ -20,7 +20,7 @@ const AdminActivity = lazy(() => import('./pages/AdminActivity'));
 const Analytics = lazy(() => import('./pages/Analytics'));
 const ContentManager = lazy(() => import('./pages/ContentManager'));
 const SystemHealth = lazy(() => import('./pages/SystemHealth'));
-const AgentOffice = lazy(() => import('./pages/agents/AgentOffice'));
+const AgentOffice = lazy(() => import('./pages/agents/AgentHub'));
 import Layout from './components/Layout';
 
 const LearningManager = lazy(() => import('./pages/learning/LearningManager'));

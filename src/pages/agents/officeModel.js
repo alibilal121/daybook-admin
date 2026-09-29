@@ -1,6 +1,7 @@
 // Agent Office model: roster, state rules (same as the API's
 // services/agentOfficeService.js stateFrom), replay, demo day, summaries.
 import roster from '../../config/agentOfficeRoster.json';
+import { STATIC_AGENTS } from './hubData';
 
 const READ_TOOLS = new Set(['Read', 'Grep', 'Glob', 'LS', 'NotebookRead', 'WebFetch', 'WebSearch']);
 const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
@@ -26,6 +27,11 @@ export function stateFrom(last, now = Date.now()) {
   return 'idle';
 }
 
+/** The state an agent is shown in: paused agents are drawn (and counted) offline. `state` itself is untouched. */
+export function effectiveState(a) {
+  return a && a.paused ? 'offline' : a.state;
+}
+
 export const STATES = {
   offline: { label: 'Offline', color: '#9ca3af' },
   idle:    { label: 'Idle',    color: '#a3a3a3' },
@@ -41,13 +47,25 @@ export const STATES = {
 
 const FEATURE_OF = Object.fromEntries(roster.feature_agents.map((a) => [a.agent, a]));
 
-/** Roster agents in the same shape GET /state returns. */
+/** All 63 registry agents in the same shape GET /state returns (demo and offline fallback). */
 export function rosterAgents() {
-  let sort = 0;
-  return [
-    ...roster.codebase_owners.map((a) => ({ agent: a.agent, title: a.title, emoji: a.emoji, room: a.room, color: '#2B6E63', repo: a.repo, sort: ++sort, feature: null })),
-    ...roster.feature_agents.map((a) => ({ agent: a.agent, title: `${a.id} ${a.title}`, emoji: a.emoji, room: a.room, color: a.color, repo: null, sort: ++sort, feature: a.id })),
-  ];
+  return STATIC_AGENTS.map((a) => ({ ...a }));
+}
+
+/**
+ * Registry agents (hub, with owner edits) overlaid with what the live state knows
+ * (health, last event, budget). Agents the live API returns that are not in the
+ * registry are kept at the end, so nothing disappears.
+ */
+export function mergeBase(registry, live) {
+  const by = new Map((live || []).map((l) => [l.agent, l]));
+  const merged = registry.map((r) => {
+    const l = by.get(r.agent);
+    if (!l) return r;
+    by.delete(r.agent);
+    return { ...r, health: l.health || r.health, last_event: l.last_event || r.last_event, budget: l.budget || r.budget };
+  });
+  return [...merged, ...withRoster([...by.values()])];
 }
 
 /** Fill missing presentation fields (color/feature) from the roster. */
@@ -200,12 +218,15 @@ export function createDemo(agents) {
   let id = 0;
   let pr = 40;
   const phase = {}; // agent → steps left in the current session
+  // Not all 63 work at once: the first 10 plus a random third of the rest.
+  const pool = agents.filter((a) => a.pilot || Math.random() < 0.3);
+  const active = pool.length ? pool : agents;
 
   function step(a, t) {
     const files = (a.feature && DEMO_FILES[a.feature]) || OWNER_FILES;
     const base = {
-      id: ++id, agent: a.agent, repo: a.repo || REPO_OF[a.agent] || pick(['erydu-api', 'daybook-web', 'daybook-admin', 'daybook-app']),
-      branch: `${a.agent.split('-').slice(1, 2)[0] || 'work'}/demo`, created_at: new Date(t).toISOString(),
+      id: ++id, agent: a.agent, repo: a.repo || REPO_OF[a.agent] || pick(a.repos && a.repos.length ? a.repos : ['erydu-api', 'daybook-web', 'daybook-admin', 'daybook-app']),
+      branch: `agent/${a.agent}/demo`, created_at: new Date(t).toISOString(),
       tool: null, target: null, pr_number: null,
     };
     if (!phase[a.agent]) {
@@ -232,14 +253,14 @@ export function createDemo(agents) {
     seed(now = Date.now()) {
       const from = Math.min(now - 4 * 3600e3, startOfDay(now) + 8 * 3600e3);
       const out = [];
-      const workers = agents.filter(() => Math.random() < 0.75);
+      const workers = active.filter(() => Math.random() < 0.8);
       for (let t = from; t < now - 60e3; t += 20e3 + Math.random() * 70e3) {
-        out.push(step(pick(workers), t));
+        out.push(step(pick(workers.length ? workers : active), t));
       }
       return out;
     },
     next(now = Date.now()) {
-      return step(pick(agents), now);
+      return step(pick(active), now);
     },
   };
 }

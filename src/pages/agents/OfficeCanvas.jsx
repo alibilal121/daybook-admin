@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { roomsOf } from './officeModel';
+import { roomsOf, effectiveState } from './officeModel';
 
 // Pixel office drawn on a canvas. Each room holds its agents' desks; each
 // agent is a small pixel character whose pose follows its state. The lamp on
@@ -164,7 +164,7 @@ function drawCharacter(ctx, cx, cy, a, frame, dim) {
 
 function drawDesk(ctx, d, frame, selected) {
   const a = d.agent;
-  const s = a.state;
+  const s = effectiveState(a);
   const x = d.x;
   const y = d.y;
   const offline = s === 'offline';
@@ -224,6 +224,19 @@ function drawDesk(ctx, d, frame, selected) {
   const short = (a.title || a.agent).replace(/^F\d+\s+/, '');
   const label = `${a.emoji || ''} ${short.length > 13 ? `${short.slice(0, 12)}…` : short}`;
   ctx.fillText(label, x + 42, y + 72);
+
+  // setup dot (top-left of the desk): grey = not started, amber = in progress, green = complete
+  const done = a.setup ? Object.values(a.setup).filter(Boolean).length : 0;
+  const total = a.setup ? Object.keys(a.setup).length : 0;
+  if (total) {
+    px(ctx, x + 4, y - 12, 8, 8, done === total ? '#16a34a' : done === 0 ? '#a8a29e' : '#d97706');
+  }
+  if (a.paused) {
+    ctx.font = 'bold 10px system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#b45309';
+    ctx.fillText('PAUSED', x + 80, y - 4);
+  }
 }
 
 function drawRoom(ctx, r, i) {
@@ -244,7 +257,7 @@ function drawRoom(ctx, r, i) {
   ctx.textAlign = 'left';
   ctx.fillStyle = '#292524';
   ctx.fillText(r.name, r.x + 8, r.y + 16);
-  const busy = r.agents.filter((a) => a.state !== 'offline').length;
+  const busy = r.agents.filter((a) => effectiveState(a) !== 'offline').length;
   ctx.textAlign = 'right';
   ctx.fillStyle = '#57534e';
   ctx.font = '11px system-ui, sans-serif';
@@ -267,6 +280,12 @@ export default function OfficeCanvas({ agents, room, selected, onSelect }) {
 
     const draw = (ts) => {
       raf = requestAnimationFrame(draw);
+      // Hidden tab (an ancestor has `hidden` / display:none): no layout, no drawing.
+      // Keep requesting frames; reset `size` so the first visible frame re-lays out.
+      if (canvas.offsetParent === null || canvas.clientWidth === 0) {
+        size = '';
+        return;
+      }
       if (ts - lastTick < 1000 / FPS) return;
       lastTick = ts;
       frame += 1;
@@ -322,7 +341,7 @@ export default function OfficeCanvas({ agents, room, selected, onSelect }) {
       className="block w-full h-auto cursor-pointer rounded-lg"
       style={{ imageRendering: 'pixelated' }}
       role="img"
-      aria-label="Agent office: each feature agent at a desk, animated by what it is doing"
+      aria-label="Agent office: each agent at a desk, animated by what it is doing"
     />
   );
 }
