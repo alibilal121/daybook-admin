@@ -1,0 +1,170 @@
+{
+ "version": 1,
+ "note": "Branch name must be agent/<agent-id>/<topic>. The scope check fails a PR whose files fall outside that agent's allow list.",
+ "common_allow": [
+  "docs/agents/reports/{agent}/**"
+ ],
+ "forbidden_for_agents": [
+  {
+   "glob": ".env*",
+   "except": []
+  },
+  {
+   "glob": "**/*.pem",
+   "except": []
+  },
+  {
+   "glob": "**/*.key",
+   "except": []
+  },
+  {
+   "glob": ".github/**",
+   "except": [
+    "ci-builder"
+   ]
+  },
+  {
+   "glob": "AGENTS.md",
+   "except": []
+  },
+  {
+   "glob": "CLAUDE.md",
+   "except": []
+  },
+  {
+   "glob": "docs/agents/scopes.json",
+   "except": []
+  },
+  {
+   "glob": "package.json",
+   "except": [
+    "owner-admin"
+   ]
+  },
+  {
+   "glob": "package-lock.json",
+   "except": [
+    "owner-admin"
+   ]
+  },
+  {
+   "glob": "vite.config.js",
+   "except": [
+    "owner-admin"
+   ]
+  },
+  {
+   "glob": "index.html",
+   "except": [
+    "owner-admin"
+   ]
+  },
+  {
+   "glob": "src/api/**",
+   "except": [
+    "owner-admin"
+   ]
+  },
+  {
+   "glob": "src/components/**",
+   "except": [
+    "owner-admin"
+   ]
+  },
+  {
+   "glob": "src/App.jsx",
+   "except": [
+    "owner-admin"
+   ]
+  },
+  {
+   "glob": "src/contexts/**",
+   "except": [
+    "owner-admin"
+   ]
+  }
+ ],
+ "agents": {
+  "owner-admin": {
+   "allow": [
+    "src/**",
+    "public/**",
+    "index.html",
+    "vite.config.js",
+    "package.json",
+    "package-lock.json"
+   ]
+  },
+  "ci-builder": {
+   "allow": [
+    ".github/**"
+   ]
+  },
+  "test-automation": {
+   "allow": [
+    "src/**/*.test.*",
+    "test/**"
+   ]
+  },
+  "f08-adventure": {
+   "allow": [
+    "src/pages/adventure/**"
+   ]
+  },
+  "f15-admin-ops": {
+   "allow": [
+    "src/pages/agents/**",
+    "src/pages/docs/**",
+    "src/pages/integrations/**",
+    "src/pages/settings/**"
+   ]
+  },
+  "f03-content-studio": {
+   "allow": [
+    "src/pages/ai/**",
+    "src/pages/content/**"
+   ]
+  },
+  "f10-chat-social": {
+   "allow": [
+    "src/pages/chat/**"
+   ]
+  },
+  "f07-school-curriculum": {
+   "allow": [
+    "src/pages/curriculum/**"
+   ]
+  },
+  "f06-economy-gamification": {
+   "allow": [
+    "src/pages/gamification/**"
+   ]
+  },
+  "f12-i18n-design": {
+   "allow": [
+    "src/pages/i18n/**"
+   ]
+  },
+  "f02-language-learning": {
+   "allow": [
+    "src/pages/learning/**"
+   ]
+  },
+  "f09-marketplace-payments": {
+   "allow": [
+    "src/pages/marketplace/**",
+    "src/pages/payments/**"
+   ]
+  },
+  "f11-notifications": {
+   "allow": [
+    "src/pages/notifications/**"
+   ]
+  },
+  "f05-practice": {
+   "allow": [
+    "src/pages/roleplay/**"
+   ]
+  }
+ }
+}
