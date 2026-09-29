@@ -69,7 +69,7 @@ export function AuthProvider({ children }) {
       setToken(impersonationToken)
       setUser(impersonatedUser)
       setIsImpersonating(true)
-      window.location.href = '/#/'
+      window.location.href = `${import.meta.env.BASE_URL}#/`
     } catch (err) {
       alert('Failed to impersonate user')
     }

@@ -21,7 +21,7 @@ api.interceptors.response.use(
 
     if (status === 401) {
       localStorage.removeItem('admin_token');
-      window.location.href = '/login';
+      window.location.href = `${import.meta.env.BASE_URL}#/login`;
     }
 
     if (status === 403 && data?.requires_2fa) {

@@ -84,7 +84,7 @@ export default function TwoFAChallenge() {
             type="button"
             onClick={() => {
               localStorage.removeItem('admin_token');
-              window.location.href = '/login';
+              window.location.href = `${import.meta.env.BASE_URL}#/login`;
             }}
             className="w-full text-xs text-slate-500 hover:text-slate-800"
           >{t('admin.auto.sign_out')}</button>
