@@ -22,6 +22,15 @@ export const clipsApi = {
   },
 };
 
+export const pipelineApi = {
+  status: () => api.get('/admin/clips/pipeline/status').then((r) => r.data),
+  setConfig: (cfg) => api.put('/admin/clips/pipeline/config', cfg).then((r) => r.data),
+  run: (body) => api.post('/admin/clips/pipeline/run', body).then((r) => r.data),
+  stop: (body) => api.post('/admin/clips/pipeline/stop', body).then((r) => r.data),
+  logs: (params) => api.get('/admin/clips/pipeline/logs', { params }).then((r) => r.data),
+  prune: (body) => api.post('/admin/clips/pipeline/prune', body).then((r) => r.data),
+};
+
 /** Absolute URL for an uploaded /media/… file (API host, not the admin host). */
 export function mediaUrl(path) {
   if (!path || /^https?:\/\//.test(path)) return path;

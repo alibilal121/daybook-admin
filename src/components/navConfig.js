@@ -1,7 +1,7 @@
 import {
   Activity, Blocks, BookUser, Clapperboard, BookOpen,
   CreditCard, GraduationCap, HeartPulse, Inbox, Map as MapIcon,
-  LayoutDashboard, MessagesSquare, ScrollText, Settings,
+  LayoutDashboard, MessagesSquare, PlayCircle, ScrollText, Settings,
   ShieldCheck, Sparkles, Trophy, Users, Bot,
   Mail, ShieldAlert, Smartphone, Globe, Ban, ShoppingBag } from 'lucide-react';
 
@@ -36,6 +36,7 @@ export const NAV_SECTIONS = [
       { to: '/learning/achievements', label: 'Achievements', labelKey: 'admin.nav.achievements' },
       { to: '/learning/speaking', label: 'Speaking queue', labelKey: 'admin.nav.speakingQueue' },
       { to: '/learning/clips', label: 'Hear it clips', labelKey: 'admin.nav.hearItClips' },
+      { to: '/learning/clip-pipeline', label: 'Clip Pipeline', icon: PlayCircle, roles: ['admin', 'developer'] },
       { to: '/content/radio', label: 'DuoRadio', labelKey: 'admin.nav.duoRadio' },
       { to: '/roleplay-config', label: 'AI roleplay', labelKey: 'admin.nav.aiRoleplay' },
       { to: '/ai', label: 'AI Content', labelKey: 'admin.nav.aiContent' },
