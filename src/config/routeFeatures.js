@@ -5,8 +5,6 @@
 export const ROUTE_FEATURES = [
   // Core admin pages
   { prefix: '/users',                  feature: 'users' },
-  { prefix: '/widgets',                feature: 'widgets' },
-  { prefix: '/submissions',            feature: 'submissions' },
 
   // Learning — order matters, more-specific prefixes first
   { prefix: '/learning/learners',      feature: 'learners' },

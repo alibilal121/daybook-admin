@@ -1,18 +1,29 @@
 import {
-  Activity, Blocks, BookUser, Clapperboard, BookOpen,
-  CreditCard, GraduationCap, HeartPulse, Inbox, Map as MapIcon,
-  LayoutDashboard, MessagesSquare, PlayCircle, ScrollText, Settings,
-  ShieldCheck, Sparkles, Trophy, Users, Bot,
-  Mail, ShieldAlert, Smartphone, Globe, Ban, ShoppingBag } from 'lucide-react';
+  BookOpen, BookUser, Clapperboard, CreditCard, GraduationCap, LayoutDashboard,
+  Library, MessagesSquare, Settings, ShoppingBag, Sparkles, Trophy, Users,
+} from 'lucide-react';
 
 /**
  * Single source of truth for admin navigation.
  * Sidebar renders it, Header uses it for the breadcrumb.
  *
+ * Layout rule: sidebar section -> screen, nothing deeper. Sub-headings (`group`)
+ * only organise a long section; anything more detailed lives as tabs on the screen.
+ * Inside a section the order is always: Overview, work screens, settings last.
+ *
  * Section types:
  *   (default)          plain links with icons
  *   collapsible: true  expandable group; child links show no icons
  *   divided: true      plain links below a hairline divider
+ *
+ * Access: `feature` on an ITEM must match featureForPath(item.to) in
+ * config/routeFeatures.js, otherwise a user would see a link that bounces them
+ * back to the dashboard. Sections need no feature; a section with no visible
+ * items is hidden automatically.
+ *
+ * Labels: `labelKey` strings come from the translation service and show the raw
+ * key when missing, so only keys that already exist are used. New labels have
+ * no key and show in English until a key is added (see docs/NAV-RESTRUCTURE.md).
  */
 export const NAV_SECTIONS = [
   {
@@ -23,196 +34,228 @@ export const NAV_SECTIONS = [
       { to: '/users', label: 'Users', labelKey: 'admin.nav.users', icon: Users, feature: 'users' },
     ],
   },
+
+  // ── Learners: who is learning and how they are doing ─────────────────────
+  {
+    id: 'learners',
+    label: 'Learners',
+    icon: BookUser,
+    collapsible: true,
+    items: [
+      { to: '/learning/learners',      label: 'All learners',      labelKey: 'admin.nav.allLearners',   feature: 'learners' },
+      { to: '/learning/speaking',      label: 'Speaking queue',    labelKey: 'admin.nav.speakingQueue', feature: 'learners' },
+      { to: '/learning/achievements',  label: 'Achievements',      labelKey: 'admin.nav.achievements',  feature: 'learners' },
+      { to: '/learning/analytics',     label: 'Learning analytics',                                    feature: 'learning' },
+    ],
+  },
+
+  // ── Language courses: build and manage what learners study ───────────────
   {
     id: 'learning',
-    feature: 'learning',
-    label: 'Learning', labelKey: 'admin.nav.learning',
+    label: 'Language courses', labelKey: 'admin.nav.learning',
     icon: GraduationCap,
     collapsible: true,
     items: [
-      { to: '/learning', label: 'Dashboard', labelKey: 'admin.nav.dashboard' },
-      { to: '/learning/studio', label: 'Studio', labelKey: 'admin.nav.studio' },
-      { to: '/learning/learners', label: 'All learners', labelKey: 'admin.nav.allLearners' },
-      { to: '/learning/achievements', label: 'Achievements', labelKey: 'admin.nav.achievements' },
-      { to: '/learning/speaking', label: 'Speaking queue', labelKey: 'admin.nav.speakingQueue' },
-      { to: '/learning/clips', label: 'Hear it clips', labelKey: 'admin.nav.hearItClips' },
-      { to: '/learning/clip-pipeline', label: 'Clip Pipeline', icon: PlayCircle, roles: ['admin', 'developer'] },
-      { to: '/content/radio', label: 'DuoRadio', labelKey: 'admin.nav.duoRadio' },
-      { to: '/roleplay-config', label: 'AI roleplay', labelKey: 'admin.nav.aiRoleplay' },
-      { to: '/ai', label: 'AI Content', labelKey: 'admin.nav.aiContent' },
+      { to: '/learning',               label: 'Overview',          labelKey: 'admin.nav.overview',    feature: 'learning' },
+      { to: '/learning/studio',        label: 'Studio',            labelKey: 'admin.nav.studio',      feature: 'learning' },
+      { to: '/learning/courses',       label: 'Courses',                                               feature: 'learning' },
+      { to: '/learning/media',         label: 'Media library',                                         feature: 'learning' },
+      { to: '/learning/clips',         label: 'Hear it clips',     labelKey: 'admin.nav.hearItClips', feature: 'learning' },
+      { to: '/learning/clip-pipeline', label: 'Clip Pipeline',     roles: ['admin', 'developer'],      feature: 'learning' },
+      { to: '/content/radio',          label: 'DuoRadio',          labelKey: 'admin.nav.duoRadio',    feature: 'content-studio' },
+      { to: '/learning/import-course', label: 'Bulk import',                                           feature: 'learning' },
     ],
   },
+
+  // ── AI: generators and settings in one place ─────────────────────────────
   {
-    feature: 'gamification',
+    id: 'ai',
+    label: 'AI tools',
+    icon: Sparkles,
+    collapsible: true,
+    items: [
+      { to: '/ai',                 label: 'Overview',            labelKey: 'admin.nav.overview',      feature: 'ai' },
+      { to: '/ai/vocabulary',      label: 'Generate vocabulary',                                     feature: 'ai' },
+      { to: '/ai/exercises',       label: 'Generate exercises',                                      feature: 'ai' },
+      { to: '/ai/story',           label: 'Generate story',                                          feature: 'ai' },
+      { to: '/roleplay-config',    label: 'AI roleplay',         labelKey: 'admin.nav.aiRoleplay',    feature: 'content-studio' },
+      { to: '/ai/history',         label: 'History',                                                 feature: 'ai' },
+      { to: '/ai/settings',        label: 'AI settings',                                             feature: 'ai' },
+    ],
+  },
+
+  // ── School curriculum ────────────────────────────────────────────────────
+  {
+    id: 'curriculum',
+    label: 'School Curriculum', labelKey: 'admin.nav.schoolCurriculum',
+    icon: Library,
+    collapsible: true,
+    dynamicTree: true,
+    items: [
+      { to: '/curriculum',             label: 'Overview',      labelKey: 'admin.nav.overview',     feature: 'curriculum' },
+
+      { to: '/curriculum/stages',      label: 'Stages',        labelKey: 'admin.nav.stages',       feature: 'curriculum', group: 'Structure' },
+      { to: '/curriculum/grades',      label: 'Grades',        labelKey: 'admin.nav.grades',       feature: 'curriculum', group: 'Structure' },
+      { to: '/curriculum/branches',    label: 'Branches',      labelKey: 'admin.nav.branches',     feature: 'curriculum', group: 'Structure' },
+      { to: '/curriculum/subjects',    label: 'Subjects',      labelKey: 'admin.nav.subjects',     feature: 'curriculum', group: 'Structure' },
+      { to: '/curriculum/terms',       label: 'Terms',         labelKey: 'admin.nav.terms',        feature: 'curriculum', group: 'Structure' },
+      { to: '/curriculum/units',       label: 'Units',         labelKey: 'admin.nav.units',        feature: 'curriculum', group: 'Structure' },
+
+      { to: '/curriculum/studio',      label: 'Lesson studio', labelKey: 'admin.nav.lessonStudio', feature: 'curriculum', group: 'Lessons & exams' },
+      { to: '/curriculum/lessons',     label: 'Lessons list',  labelKey: 'admin.nav.lessonsList',  feature: 'curriculum', group: 'Lessons & exams' },
+      { to: '/curriculum/skills',      label: 'Skills',        labelKey: 'admin.nav.skills',       feature: 'curriculum', group: 'Lessons & exams' },
+      { to: '/curriculum/items',       label: 'Item bank',     labelKey: 'admin.nav.itemBank',     feature: 'curriculum', group: 'Lessons & exams' },
+      { to: '/curriculum/assessments', label: 'Mock exams',    labelKey: 'admin.nav.mockExams',    feature: 'curriculum', group: 'Lessons & exams' },
+
+      { to: '/curriculum/workflow',    label: 'Workflow',      labelKey: 'admin.nav.workflow',     feature: 'curriculum', group: 'Schools & review' },
+      { to: '/curriculum/schools',     label: 'Schools',       labelKey: 'admin.nav.schools',      feature: 'curriculum', group: 'Schools & review' },
+      { to: '/teacher',                label: 'Teacher dashboard',                                feature: 'curriculum', group: 'Schools & review' },
+    ],
+  },
+
+  // ── Engagement & game: rewards, quests, adventure ────────────────────────
+  {
     id: 'economy-game',
     label: 'Economy & Game', labelKey: 'admin.nav.economyGame',
     icon: Trophy,
     collapsible: true,
     items: [
-      { to: '/gamification/xp',           label: 'Rewards (master)',      labelKey: 'admin.nav.rewardsMaster', group: 'Economy' },
-      { to: '/gamification/gems',         label: 'Gems',                  labelKey: 'admin.nav.gems',          group: 'Economy' },
-      { to: '/settings/game',             label: 'Hearts & life',         labelKey: 'admin.nav.heartsLife',    group: 'Economy', icon: HeartPulse },
-      { to: '/gamification/streaks',      label: 'Streaks',               labelKey: 'admin.nav.streaks',       group: 'Economy' },
-      { to: '/adventure/avatars/manage',  label: 'Shop pricing',          labelKey: 'admin.nav.avatarShop',    group: 'Economy' },
+      { to: '/gamification',             label: 'Overview',     labelKey: 'admin.nav.overview',      feature: 'gamification' },
 
-      { to: '/adventure',                 label: 'Adventure — locations', labelKey: 'admin.nav.locations',        group: 'Content' },
-      { to: '/adventure/quests',          label: 'Adventure — quests',    labelKey: 'admin.nav.quests',           group: 'Content' },
-      { to: '/gamification/quests',       label: 'Daily quests',          labelKey: 'admin.nav.dailyQuests',      group: 'Content' },
-      { to: '/adventure/avatars',         label: 'Avatars & cosmetics',   labelKey: 'admin.nav.avatarsCosmetics', group: 'Content' },
+      { to: '/gamification/xp',          label: 'Rewards (master)', labelKey: 'admin.nav.rewardsMaster', feature: 'gamification', group: 'Economy' },
+      { to: '/gamification/gems',        label: 'Gems',         labelKey: 'admin.nav.gems',          feature: 'gamification', group: 'Economy' },
+      { to: '/gamification/streaks',     label: 'Streaks',      labelKey: 'admin.nav.streaks',       feature: 'gamification', group: 'Economy' },
+      { to: '/settings/game',            label: 'Hearts & life', labelKey: 'admin.nav.heartsLife',   feature: 'gamification', group: 'Economy' },
+      { to: '/adventure/avatars/manage', label: 'Shop pricing', labelKey: 'admin.nav.avatarShop',    feature: 'adventure',    group: 'Economy' },
 
-      { to: '/gamification',              label: 'Overview',              labelKey: 'admin.nav.overview',         group: 'Players' },
-      { to: '/gamification/leaderboard',  label: 'Leaderboard',           labelKey: 'admin.nav.leaderboard',      group: 'Players' },
-      { to: '/adventure/analytics',       label: 'Adventure — analytics', labelKey: 'admin.nav.analytics',        group: 'Players' },
+      { to: '/gamification/quests',      label: 'Daily quests', labelKey: 'admin.nav.dailyQuests',   feature: 'gamification', group: 'Competition' },
+      { to: '/gamification/leaderboard', label: 'Leaderboard',  labelKey: 'admin.nav.leaderboard',   feature: 'gamification', group: 'Competition' },
 
-      { to: '/settings/gamification',     label: 'Game settings',         labelKey: 'admin.nav.gameSettings',     group: 'Settings' },
+      { to: '/adventure',                label: 'Locations',                                        feature: 'adventure',    group: 'Adventure' },
+      { to: '/adventure/quests',         label: 'Quests',       labelKey: 'admin.nav.quests',        feature: 'adventure',    group: 'Adventure' },
+      { to: '/adventure/avatars',        label: 'Avatars & cosmetics', labelKey: 'admin.nav.avatarsCosmetics', feature: 'adventure', group: 'Adventure' },
+      { to: '/adventure/analytics',      label: 'Analytics',    labelKey: 'admin.nav.analytics',     feature: 'adventure',    group: 'Adventure' },
+
+      { to: '/settings/gamification',    label: 'Game settings', labelKey: 'admin.nav.gameSettings', feature: 'gamification' },
     ],
   },
+
+  // ── Marketplace: review, catalogue, sales ────────────────────────────────
   {
     id: 'marketplace',
-    feature: 'marketplace',
     label: 'Marketplace', labelKey: 'admin.nav.marketplace',
     icon: ShoppingBag,
     collapsible: true,
     items: [
-      { to: '/marketplace', label: 'Overview', labelKey: 'admin.nav.overview' },
-      { to: '/marketplace/pending', label: 'Pending review', labelKey: 'admin.nav.pendingReview' },
-      { to: '/marketplace/applications', label: 'Teacher applications', labelKey: 'admin.nav.teacherApplications' },
-      { to: '/marketplace/analytics', label: 'Analytics', labelKey: 'admin.nav.analytics' },
-      { to: '/marketplace/featured', label: 'Featured', labelKey: 'admin.nav.featured' },
-      { to: '/marketplace/revenue', label: 'Revenue', labelKey: 'admin.nav.revenue' },
-      { to: '/marketplace/refunds', label: 'Orders & refunds', labelKey: 'admin.nav.ordersRefunds' },
-      { to: '/marketplace/books', label: 'All books', labelKey: 'admin.nav.allBooks' },
-      { to: '/marketplace/coupons', label: 'Coupons', labelKey: 'admin.nav.coupons' },
-      { to: '/marketplace/bundles', label: 'Bundles', labelKey: 'admin.nav.bundles' },
-      { to: '/marketplace/storefront', label: 'Storefront', labelKey: 'admin.nav.storefront' },
-      { to: '/marketplace/creators', label: 'Creators', labelKey: 'admin.nav.creators' },
-      { to: '/marketplace/earnings', label: 'Earnings', labelKey: 'admin.nav.earnings' },
-      { to: '/marketplace/profile', label: 'My profile', labelKey: 'admin.nav.myProfile' },
-      { to: '/marketplace/settings', label: 'Settings', labelKey: 'admin.nav.settings' },
+      { to: '/marketplace',              label: 'Overview',     labelKey: 'admin.nav.overview',            feature: 'marketplace' },
+
+      { to: '/marketplace/pending',      label: 'Pending review', labelKey: 'admin.nav.pendingReview',     feature: 'marketplace', group: 'Review' },
+      { to: '/marketplace/applications', label: 'Teacher applications', labelKey: 'admin.nav.teacherApplications', feature: 'marketplace', group: 'Review' },
+
+      { to: '/marketplace/books',        label: 'All books',    labelKey: 'admin.nav.allBooks',            feature: 'marketplace', group: 'Catalogue' },
+      { to: '/marketplace/featured',     label: 'Featured',     labelKey: 'admin.nav.featured',            feature: 'marketplace', group: 'Catalogue' },
+      { to: '/marketplace/bundles',      label: 'Bundles',      labelKey: 'admin.nav.bundles',             feature: 'marketplace', group: 'Catalogue' },
+      { to: '/marketplace/coupons',      label: 'Coupons',      labelKey: 'admin.nav.coupons',             feature: 'marketplace', group: 'Catalogue' },
+      { to: '/marketplace/storefront',   label: 'Storefront',   labelKey: 'admin.nav.storefront',          feature: 'marketplace', group: 'Catalogue' },
+
+      { to: '/marketplace/analytics',    label: 'Analytics',    labelKey: 'admin.nav.analytics',           feature: 'marketplace', group: 'Sales' },
+      { to: '/marketplace/revenue',      label: 'Revenue',      labelKey: 'admin.nav.revenue',             feature: 'marketplace', group: 'Sales' },
+      { to: '/marketplace/refunds',      label: 'Orders & refunds', labelKey: 'admin.nav.ordersRefunds',   feature: 'marketplace', group: 'Sales' },
+
+      { to: '/marketplace/creators',     label: 'Creators',     labelKey: 'admin.nav.creators',            feature: 'marketplace', group: 'Creators' },
+      { to: '/marketplace/earnings',     label: 'Earnings',     labelKey: 'admin.nav.earnings',            feature: 'marketplace', group: 'Creators' },
+      { to: '/marketplace/profile',      label: 'My profile',   labelKey: 'admin.nav.myProfile',           feature: 'marketplace', group: 'Creators' },
+
+      { to: '/marketplace/settings',     label: 'Settings',     labelKey: 'admin.nav.settings',            feature: 'marketplace' },
     ],
   },
+
+  // ── Payments ─────────────────────────────────────────────────────────────
   {
-    feature: 'payments',
     id: 'payments',
     label: 'Payments', labelKey: 'admin.nav.payments',
     icon: CreditCard,
     collapsible: true,
     items: [
-      { to: '/payments', label: 'Revenue', labelKey: 'admin.nav.revenue' },
-      { to: '/payments/orders', label: 'Orders', labelKey: 'admin.nav.orders' },
-      { to: '/payments/access', label: 'Access', labelKey: 'admin.nav.access' },
-      { to: '/payments/settings', label: 'Settings', labelKey: 'admin.nav.settings' },
+      { to: '/payments',          label: 'Revenue',  labelKey: 'admin.nav.revenue',  feature: 'payments' },
+      { to: '/payments/orders',   label: 'Orders',   labelKey: 'admin.nav.orders',   feature: 'payments' },
+      { to: '/payments/access',   label: 'Access',   labelKey: 'admin.nav.access',   feature: 'payments' },
+      { to: '/payments/settings', label: 'Settings', labelKey: 'admin.nav.settings', feature: 'payments' },
     ],
   },
+
+  // ── Chat & moderation ────────────────────────────────────────────────────
   {
-    feature: 'chat',
     id: 'chat',
     label: 'Chat', labelKey: 'admin.nav.chat',
     icon: MessagesSquare,
     collapsible: true,
     items: [
-      { to: '/chat', label: 'Overview', labelKey: 'admin.nav.overview' },
-      { to: '/chat/conversations', label: 'Conversations', labelKey: 'admin.nav.conversations' },
-      { to: '/chat/messages', label: 'Search messages', labelKey: 'admin.nav.searchMessages' },
-      { to: '/chat/reports', label: 'Reports', labelKey: 'admin.nav.reports' },
-      { to: '/chat/bans', label: 'Bans', labelKey: 'admin.nav.bans' },
+      { to: '/chat',               label: 'Overview',        labelKey: 'admin.nav.overview',       feature: 'chat' },
+      { to: '/chat/conversations', label: 'Conversations',   labelKey: 'admin.nav.conversations',  feature: 'chat' },
+      { to: '/chat/messages',      label: 'Search messages', labelKey: 'admin.nav.searchMessages', feature: 'chat' },
+      { to: '/chat/reports',       label: 'Reports',         labelKey: 'admin.nav.reports',        feature: 'chat' },
+      { to: '/chat/bans',          label: 'Bans',            labelKey: 'admin.nav.bans',           feature: 'chat' },
+      { to: '/chat/blocks',        label: 'User blocks',                                          feature: 'chat' },
     ],
   },
+
+  // ── Pages, guides, notifications, translations ───────────────────────────
   {
     id: 'content-studio',
-    feature: 'content-studio',
     label: 'Pages & Content', labelKey: 'admin.nav.pagesContent',
     icon: Clapperboard,
     collapsible: true,
     items: [
-      { to: '/content/pages',      label: 'Content pages', labelKey: 'admin.nav.contentPages' },
-      { to: '/notifications', label: 'Push notifications', labelKey: 'admin.nav.pushNotifications' },
-      { to: '/i18n', label: 'Translations', labelKey: 'admin.nav.i18n' },
+      { to: '/content/pages',      label: 'Content pages',      labelKey: 'admin.nav.contentPages',      feature: 'content-studio' },
+      { to: '/content/guidebooks', label: 'Guidebooks',                                                 feature: 'content-studio' },
+      { to: '/notifications',      label: 'Push notifications', labelKey: 'admin.nav.pushNotifications', feature: 'content-studio' },
+      { to: '/i18n',               label: 'Translations',       labelKey: 'admin.nav.i18n',              feature: 'content-studio' },
     ],
   },
+
+  // ── System: settings, security, integrations, monitoring ─────────────────
   {
-    feature: 'third-party',
-    id: 'third-party',
-    label: 'Third-party', labelKey: 'admin.nav.thirdParty',
-    collapsible: true,
-    icon: Blocks,
-    divided: true,
-    items: [
-      { to: '/integrations', label: 'Overview', labelKey: 'admin.nav.overview', icon: Blocks },
-      { to: '/settings/email', label: 'Email', labelKey: 'admin.nav.email', icon: Mail },
-      { to: '/integrations/recaptcha', label: 'reCAPTCHA', icon: ShieldAlert },
-      { to: '/integrations/google', label: 'Google Sign-In', labelKey: 'admin.nav.googleSignIn', icon: Globe },
-      { to: '/integrations/apple', label: 'Apple Sign-In', labelKey: 'admin.nav.appleSignIn', icon: Smartphone },
-      { to: '/integrations/sms', label: 'SMS', labelKey: 'admin.nav.sms', icon: Smartphone },
-    ],
-  },
-  {
-    id: 'curriculum',
-    feature: 'curriculum',
-    label: 'School Curriculum', labelKey: 'admin.nav.schoolCurriculum',
-    icon: GraduationCap,
-    collapsible: true,
-    divided: true,
-    dynamicTree: true,
-    items: [
-      { to: '/curriculum',           label: 'Overview', labelKey: 'admin.nav.overview' },
-      { to: '/curriculum/stages',    label: 'Stages', labelKey: 'admin.nav.stages' },
-      { to: '/curriculum/grades',    label: 'Grades', labelKey: 'admin.nav.grades' },
-      { to: '/curriculum/branches',  label: 'Branches', labelKey: 'admin.nav.branches' },
-      { to: '/curriculum/subjects',  label: 'Subjects', labelKey: 'admin.nav.subjects' },
-      { to: '/curriculum/terms',     label: 'Terms', labelKey: 'admin.nav.terms' },
-      { to: '/curriculum/units',     label: 'Units', labelKey: 'admin.nav.units' },
-      { to: '/curriculum/studio',   label: 'Lesson studio', labelKey: 'admin.nav.lessonStudio' },
-      { to: '/curriculum/lessons',   label: 'Lessons list', labelKey: 'admin.nav.lessonsList' },
-      { to: '/curriculum/skills',    label: 'Skills', labelKey: 'admin.nav.skills' },
-      { to: '/curriculum/items',     label: 'Item bank', labelKey: 'admin.nav.itemBank' },
-      { to: '/curriculum/assessments',  label: 'Mock exams', labelKey: 'admin.nav.mockExams' },
-      { to: '/curriculum/workflow',     label: 'Workflow', labelKey: 'admin.nav.workflow' },
-      { to: '/curriculum/schools',      label: 'Schools', labelKey: 'admin.nav.schools' },
-    ],
-  },
-  {
-    feature: 'system',
     id: 'system',
     label: 'Settings', labelKey: 'admin.nav.settingsGroup',
     icon: Settings,
     collapsible: true,
+    divided: true,
     items: [
-      { to: '/settings', label: 'General', labelKey: 'admin.nav.general', icon: Settings },
-      { to: '/security', label: 'Security', labelKey: 'admin.nav.security', icon: ShieldCheck },
-      { to: '/health', label: 'System health', labelKey: 'admin.nav.systemHealth', icon: HeartPulse },
-      { to: '/activity', label: 'User activity', labelKey: 'admin.nav.userActivity', icon: Activity },
-      { to: '/admin-activity', label: 'Admin activity', labelKey: 'admin.nav.adminActivity', icon: ScrollText },
+      { to: '/settings',        label: 'General',  labelKey: 'admin.nav.general',  feature: 'system' },
+      { to: '/security',        label: 'Security', labelKey: 'admin.nav.security', feature: 'system' },
+
+      { to: '/integrations',           label: 'Overview',       labelKey: 'admin.nav.overview',        feature: 'third-party', group: 'Integrations' },
+      { to: '/settings/email',         label: 'Email',          labelKey: 'admin.nav.email',           feature: 'third-party', group: 'Integrations' },
+      { to: '/integrations/recaptcha', label: 'reCAPTCHA',                                            feature: 'third-party', group: 'Integrations' },
+      { to: '/integrations/google',    label: 'Google Sign-In', labelKey: 'admin.nav.googleSignIn',    feature: 'third-party', group: 'Integrations' },
+      { to: '/integrations/apple',     label: 'Apple Sign-In',  labelKey: 'admin.nav.appleSignIn',     feature: 'third-party', group: 'Integrations' },
+      { to: '/integrations/sms',       label: 'SMS',            labelKey: 'admin.nav.sms',             feature: 'third-party', group: 'Integrations' },
+
+      { to: '/health',          label: 'System health',  labelKey: 'admin.nav.systemHealth',  feature: 'system', group: 'Monitoring' },
+      { to: '/activity',        label: 'User activity',  labelKey: 'admin.nav.userActivity',  feature: 'system', group: 'Monitoring' },
+      { to: '/admin-activity',  label: 'Admin activity', labelKey: 'admin.nav.adminActivity', feature: 'system', group: 'Monitoring' },
+      { to: '/agents/office',   label: 'Agents office',  roles: ['admin', 'developer'],        feature: 'system', group: 'Monitoring' },
     ],
   },
-  {
-    feature: 'system',
-    id: 'agents',
-    label: 'Agents',
-    icon: Bot,
-    collapsible: true,
-    items: [
-      { to: '/agents/office', label: 'Office', icon: Bot },
-    ],
-  },
+
+  // ── Docs ─────────────────────────────────────────────────────────────────
   {
     id: 'docs',
-    feature: 'docs',
     label: 'Docs', labelKey: 'admin.nav.docs',
     icon: BookOpen,
     collapsible: true,
     divided: true,
     items: [
-      { to: '/docs',          label: 'Overview', labelKey: 'admin.nav.overview' },
-      { to: '/docs/api',      label: 'API Reference', labelKey: 'admin.nav.apiReference' },
-      { to: '/docs/blocks',   label: 'Block Types', labelKey: 'admin.nav.blockTypes' },
-      { to: '/docs/routes',   label: 'Frontend Routes', labelKey: 'admin.nav.frontendRoutes' },
-      { to: '/docs/database', label: 'Database', labelKey: 'admin.nav.database' },
-      { to: '/docs/features', label: 'Features', labelKey: 'admin.nav.features' },
-      { to: '/docs/changelog', label: 'Changelog', labelKey: 'admin.nav.changelog' },
+      { to: '/docs',           label: 'Overview',        labelKey: 'admin.nav.overview',       feature: 'docs' },
+      { to: '/docs/api',       label: 'API Reference',   labelKey: 'admin.nav.apiReference',   feature: 'docs' },
+      { to: '/docs/blocks',    label: 'Block Types',     labelKey: 'admin.nav.blockTypes',     feature: 'docs' },
+      { to: '/docs/routes',    label: 'Frontend Routes', labelKey: 'admin.nav.frontendRoutes', feature: 'docs' },
+      { to: '/docs/database',  label: 'Database',        labelKey: 'admin.nav.database',       feature: 'docs' },
+      { to: '/docs/features',  label: 'Features',        labelKey: 'admin.nav.features',       feature: 'docs' },
+      { to: '/docs/changelog', label: 'Changelog',       labelKey: 'admin.nav.changelog',      feature: 'docs' },
     ],
   },
-
 ];
 
 /**
