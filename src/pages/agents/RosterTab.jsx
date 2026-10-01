@@ -1,7 +1,7 @@
 import { Fragment, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, ExternalLink, Pause, Play } from 'lucide-react';
 import { STATES } from './officeModel';
-import { TIERS, CLASS_HELP, STEPS, stageOf, ghUrl } from './hubData';
+import { TIERS, CLASS_HELP, STEPS, stageOf, ghUrl, worklogUrl, activityOf } from './hubData';
 import { Bar, Chip, CopyButton, Empty } from './ui';
 import { useLocale } from '../../contexts/LocaleContext';
 
@@ -68,6 +68,7 @@ export default function RosterTab({ agents, update, goto, error }) {
                 <th className="p-3">Group</th>
                 <th className="p-3">Class</th>
                 <th className="p-3">Now</th>
+                <th className="p-3">Last activity</th>
                 <th className="p-3">Tasks today</th>
                 <th className="p-3">GitHub account</th>
                 <th className="p-3">Setup</th>
@@ -106,6 +107,7 @@ export default function RosterTab({ agents, update, goto, error }) {
                           </span>
                         )}
                       </td>
+                      <td className="p-3 whitespace-nowrap">{(() => { const act = activityOf(a); return <Chip tone={act.tone}>{act.label}</Chip>; })()}</td>
                       <td className="p-3"><Bar value={used} max={a.budget.tasks_cap} over={used > a.budget.tasks_cap} /></td>
                       <td className="p-3">
                         <input
@@ -137,7 +139,7 @@ export default function RosterTab({ agents, update, goto, error }) {
                     {isOpen && (
                       <tr className="border-t border-line bg-stone-50">
                         <td />
-                        <td colSpan={8} className="p-4">
+                        <td colSpan={9} className="p-4">
                           <div className="grid gap-4 md:grid-cols-2">
                             <div className="space-y-2">
                               <div><span className="text-xs uppercase text-slate">Mission</span><p>{a.mission}</p></div>
@@ -165,6 +167,7 @@ export default function RosterTab({ agents, update, goto, error }) {
                                 <button type="button" onClick={() => goto('prompts', a.agent)} className="rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-medium hover:bg-stone-50">Open prompt</button>
                                 <button type="button" onClick={() => goto('tasks', a.agent)} className="rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-medium hover:bg-stone-50">New task</button>
                                 <CopyButton text={a.prompt} label="Copy prompt" />
+                                {a.github_login && <a href={worklogUrl(a.agent)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-line bg-white px-3 py-1.5 text-sm hover:bg-stone-50">Worklog <ExternalLink size={12} /></a>}
                                 {a.github_login && <a href={`https://github.com/${a.github_login}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-line bg-white px-3 py-1.5 text-sm hover:bg-stone-50">Profile <ExternalLink size={12} /></a>}
                               </div>
                               <label htmlFor={`notes-${a.agent}`} className="block text-xs uppercase text-slate pt-1">Notes</label>

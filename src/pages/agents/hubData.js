@@ -167,3 +167,18 @@ export function identityMessage(issueRef = '<repo> issue #<n>') {
 export function issueBody(a, t) {
   return `${t.body ? t.body + '\n\n' : ''}---\nAgent: ${a.agent} (${a.name})\nSize: ${t.size} (${SIZE_HELP[t.size]}) · Budget: max 5 tasks/day, ${a.points} points/day (class ${a.klass})\nCreated from the Agent Hub.`;
 }
+
+// Every agent keeps one `WORKLOG: <agent>` issue in erydu-api; one comment per run is its heartbeat.
+export const worklogUrl = (agent) => `${ghUrl('erydu-api', '/issues')}?q=${encodeURIComponent(`is:issue "WORKLOG: ${agent}"`)}`;
+
+/** Activity of an agent that has an account: { label, tone } for the roster. */
+export function activityOf(a, now = Date.now()) {
+  if (a.paused) return { label: 'Paused', tone: 'amber' };
+  if (!a.github_login) return { label: 'Not created', tone: 'gray' };
+  const at = a.last_event && a.last_event.created_at ? new Date(a.last_event.created_at).getTime() : 0;
+  if (!at) return { label: 'No activity seen yet', tone: 'gray' };
+  const h = (now - at) / 36e5;
+  if (h < 1) return { label: 'Active in the last hour', tone: 'green' };
+  if (h < 24) return { label: `${Math.floor(h)} h ago`, tone: 'green' };
+  return { label: `Silent ${Math.floor(h / 24)} d`, tone: 'red' };
+}

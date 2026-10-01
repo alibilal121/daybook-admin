@@ -17,6 +17,9 @@ export function stateFrom(last, now = Date.now()) {
     case 'notification': return 'waiting';
     case 'blocked': return 'blocked';
     case 'subagent_start': return 'helper';
+    case 'review_posted': case 'comment_posted': case 'issue_labeled': case 'issue_opened':
+    case 'commit_pushed': case 'branch_created':
+      return age < 15 * 60 * 1000 ? 'typing' : (age > 8 * 60 * 60 * 1000 ? 'offline' : 'idle');
     default: break;
   }
   if (age > 8 * 60 * 60 * 1000) return 'offline';
@@ -130,6 +133,11 @@ export function describe(e) {
     case 'pr_closed': return `closed PR #${e.pr_number || '?'}`;
     case 'issue_opened': return `got issue #${e.pr_number || '?'}`;
     case 'issue_closed': return `closed issue #${e.pr_number || '?'}`;
+    case 'issue_labeled': return `labelled issue #${e.pr_number || '?'}`;
+    case 'comment_posted': return `commented on #${e.pr_number || '?'}`;
+    case 'review_posted': return `reviewed PR #${e.pr_number || '?'}`;
+    case 'commit_pushed': return `pushed${e.branch ? ` to ${e.branch}` : ''}`;
+    case 'branch_created': return `started branch ${e.branch || ''}`.trim();
     default: return e.kind;
   }
 }
