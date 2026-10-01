@@ -17,8 +17,6 @@ const UserDetail = lazy(() => import('./pages/UserDetail'));
 const Settings = lazy(() => import('./pages/Settings'));
 const ActivityLog = lazy(() => import('./pages/ActivityLog'));
 const AdminActivity = lazy(() => import('./pages/AdminActivity'));
-const Analytics = lazy(() => import('./pages/Analytics'));
-const ContentManager = lazy(() => import('./pages/ContentManager'));
 const SystemHealth = lazy(() => import('./pages/SystemHealth'));
 const AgentOffice = lazy(() => import('./pages/agents/AgentOffice'));
 import Layout from './components/Layout';
@@ -177,8 +175,8 @@ function App() {
         <Route path="/users/:userId" element={<PrivateRoute><Layout><UserDetail /></Layout></PrivateRoute>} />
         <Route path="/activity" element={<PrivateRoute><Layout><ActivityLog /></Layout></PrivateRoute>} />
         <Route path="/admin-activity" element={<PrivateRoute><Layout><AdminActivity /></Layout></PrivateRoute>} />
-        <Route path="/analytics" element={<PrivateRoute><Layout><Analytics /></Layout></PrivateRoute>} />
-        <Route path="/content" element={<PrivateRoute><Layout><ContentManager /></Layout></PrivateRoute>} />
+        <Route path="/analytics" element={<Navigate to="/" replace />} />
+        <Route path="/content" element={<Navigate to="/content/pages" replace />} />
         <Route path="/health" element={<PrivateRoute><Layout><SystemHealth /></Layout></PrivateRoute>} />
         <Route path="/agents" element={<Navigate to="/agents/office" replace />} />
         <Route path="/agents/office" element={<PrivateRoute roles={['admin', 'developer']}><Layout><AgentOffice /></Layout></PrivateRoute>} />
@@ -230,7 +228,7 @@ function App() {
         <Route path="/content/radio/:id" element={<PrivateRoute><Layout><RadioEditor /></Layout></PrivateRoute>} />
 
         <Route path="/notifications" element={<PrivateRoute><Layout><NotificationsPage /></Layout></PrivateRoute>} />
-        <Route path="/speaking-queue" element={<PrivateRoute><Layout><SpeakingQueue /></Layout></PrivateRoute>} />
+        <Route path="/speaking-queue" element={<Navigate to="/learning/speaking" replace />} />
 
         <Route path="/roleplay-config" element={<PrivateRoute><Layout><RoleplayConfig /></Layout></PrivateRoute>} />
 
