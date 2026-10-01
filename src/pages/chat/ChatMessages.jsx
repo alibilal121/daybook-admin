@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Search, Trash2, Ban, MessageSquare } from 'lucide-react';
 import api from '../../api/client';
@@ -97,16 +98,21 @@ export default function ChatMessages() {
                 <div className="flex min-w-0 items-center gap-3">
                   <Avatar name={m.sender_username} size="sm" />
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-semibold text-zinc-900">{m.sender_username}</div>
-                    <div className="truncate text-xs text-zinc-500">
+                    <Link to={`/users/${m.sender_id}`} className="block truncate text-sm font-semibold text-zinc-900 hover:underline">{m.sender_username}</Link>
+                    <Link to={`/chat/conversations?open=${m.conversation_id}`} className="block truncate text-xs text-zinc-500 hover:text-emerald-700 hover:underline">
                       → conv #{m.conversation_id}{m.conv_title ? ` (${m.conv_title})` : ''}
-                    </div>
+                    </Link>
                   </div>
                 </div>
                 <span className="shrink-0 text-xs text-zinc-400">{fmtTime(m.created_at)}</span>
               </div>
               <p className="mb-3 whitespace-pre-wrap break-words text-sm text-zinc-700">{m.body}</p>
               <div className="flex flex-wrap gap-2">
+                <Link to={`/chat/conversations?open=${m.conversation_id}`}>
+                  <Button variant="secondary" size="sm" type="button">
+                    <MessageSquare strokeWidth={1.75} className="h-3.5 w-3.5" /> View full chat
+                  </Button>
+                </Link>
                 <Button variant="secondary" size="sm" onClick={() => setConfirm(m)}>
                   <Trash2 strokeWidth={1.75} className="h-3.5 w-3.5" /> Delete
                 </Button>

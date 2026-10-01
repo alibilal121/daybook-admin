@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocale } from '../contexts/LocaleContext';
 import { useNavigate } from 'react-router-dom';
 import { Bell } from 'lucide-react';
-import { listNotifications, unreadCount, markRead } from '../api/notifications';
+import { listNotifications, unreadCount, markRead, markAllRead } from '../api/notifications';
 
 const POLL_MS = 60_000;
 
@@ -13,6 +13,22 @@ function timeAgo(iso) {
   if (s < 3600) return Math.floor(s / 60) + 'm ago';
   if (s < 86400) return Math.floor(s / 3600) + 'h ago';
   return Math.floor(s / 86400) + 'd ago';
+}
+
+/**
+ * Notification links are written for the learner app (/chat/29?messageId=5, /school, ...).
+ * The admin panel has different routes, so translate the ones we know and return null for
+ * the rest: then the notification is only marked read, instead of opening a blank page.
+ */
+export function adminRouteFor(url) {
+  if (!url || typeof url !== 'string') return null;
+  const path = url.replace(/^\/app(?=\/|$)/, '').split(/[?#]/)[0] || '/';
+  const chat = path.match(/^\/chat\/(\d+)/);
+  if (chat) return `/chat/conversations?open=${chat[1]}`;
+  if (/^\/(chat|marketplace|payments|users|learning|curriculum|teacher)(\/|$)/.test(path)) return path;
+  if (path === '/school') return '/curriculum/schools';
+  if (path === '/teach') return '/teacher';
+  return null;
 }
 
 export default function NotificationBell() {
@@ -51,7 +67,11 @@ export default function NotificationBell() {
     setOpen(next);
     if (next) {
       setLoading(true);
-      try { setItems(await listNotifications({ limit: 12 })); } catch {}
+      try {
+        const [list, n] = await Promise.all([listNotifications({ limit: 12 }), unreadCount()]);
+        setItems(Array.isArray(list) ? list : []);
+        setCount(n);
+      } catch {}
       setLoading(false);
     }
   };
@@ -61,7 +81,16 @@ export default function NotificationBell() {
       try { await markRead(n.id); setCount(c => Math.max(0, c - 1)); } catch {}
     }
     setOpen(false);
-    if (n.action_url) nav(n.action_url);
+    const to = adminRouteFor(n.action_url);
+    if (to) nav(to);
+  };
+
+  const readAll = async () => {
+    try {
+      await markAllRead();
+      setCount(0);
+      setItems(list => list.map(n => (n.read_at ? n : { ...n, read_at: new Date().toISOString() })));
+    } catch {}
   };
 
   return (
@@ -83,10 +112,17 @@ export default function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-80 rounded-xl border border-zinc-200 bg-white shadow-lg shadow-zinc-900/5">
+        <div className="absolute right-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-1.5rem)] rounded-xl border border-zinc-200 bg-white shadow-lg shadow-zinc-900/5">
           <div className="border-b border-zinc-100 px-4 py-3">
             <div className="text-sm font-semibold text-zinc-900">{t('admin.auto.notifications')}</div>
-            <div className="text-xs text-zinc-500">{count} unread</div>
+            <div className="flex items-center justify-between">
+              <div className="text-xs text-zinc-500">{count} unread</div>
+              {count > 0 && (
+                <button type="button" onClick={readAll} className="cursor-pointer text-xs font-medium text-emerald-700 hover:underline">
+                  Mark all as read
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="max-h-96 overflow-y-auto">

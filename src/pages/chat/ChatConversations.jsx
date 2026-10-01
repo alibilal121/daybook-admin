@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Search, MessageSquare, Plus, MoreVertical, Users, Pencil, Trash2 } from 'lucide-react';
 import api from '../../api/client';
@@ -8,6 +9,7 @@ import { Card, Badge, Avatar, Skeleton, EmptyState, PageHeader, Input, Select, B
 import CreateGroupModal from '../../components/chat/CreateGroupModal';
 import ManageMembersDrawer from '../../components/chat/ManageMembersDrawer';
 import RenameGroupModal from '../../components/chat/RenameGroupModal';
+import ConversationViewer, { conversationName } from '../../components/chat/ConversationViewer';
 
 const relativeTime = (iso) => {
   if (!iso) return '—';
@@ -78,6 +80,11 @@ export default function ChatConversations() {
   const [renameConv, setRenameConv] = useState(null);
   const [deleteConv, setDeleteConv] = useState(null);
   const [busy, setBusy] = useState(false);
+
+  // ?open=29 opens that chat (links from notifications and from Search messages).
+  const [params, setParams] = useSearchParams();
+  const openId = params.get('open');
+  const openConv = (id) => setParams(id ? { open: String(id) } : {}, { replace: false });
 
   const load = async () => {
     setLoading(true);
@@ -158,15 +165,18 @@ export default function ChatConversations() {
               </thead>
               <tbody className="divide-y divide-zinc-100">
                 {rows.map(r => (
-                  <tr key={r.id} className="transition-colors hover:bg-zinc-50/60">
+                  <tr key={r.id} onClick={() => openConv(r.id)} className="cursor-pointer transition-colors hover:bg-zinc-50/60">
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
-                        <Avatar name={r.title || `#${r.id}`} />
+                        <Avatar name={conversationName(r) || `#${r.id}`} />
                         <div className="min-w-0">
                           <div className="truncate font-medium text-zinc-900">
-                            {r.title || <span className="italic text-zinc-400">{t('admin.auto.direct_chat')}</span>}
+                            {conversationName(r) || <span className="italic text-zinc-400">{t('admin.auto.direct_chat')}</span>}
                           </div>
                           <div className="font-mono text-xs text-zinc-400">#{r.id}</div>
+                          {r.last_message_preview && (
+                            <div className="mt-0.5 max-w-xs truncate text-xs text-zinc-500">{r.last_message_preview}</div>
+                          )}
                         </div>
                       </div>
                     </td>
@@ -178,7 +188,7 @@ export default function ChatConversations() {
                     <td className="px-5 py-3 text-center tabular-nums text-zinc-700">{r.participant_count ?? '—'}</td>
                     <td className="px-5 py-3 text-center tabular-nums text-zinc-700">{r.message_count ?? '—'}</td>
                     <td className="px-5 py-3 text-end text-xs text-zinc-500">{relativeTime(r.last_message_at)}</td>
-                    <td className="px-3 py-3 text-end">
+                    <td className="px-3 py-3 text-end" onClick={e => e.stopPropagation()}>
                       <RowMenu
                         conv={r}
                         onManage={setManageConv}
@@ -193,6 +203,8 @@ export default function ChatConversations() {
           </div>
         </Card>
       )}
+
+      <ConversationViewer convId={openId} onClose={() => openConv(null)} />
 
       <CreateGroupModal
         open={createOpen}
