@@ -1,6 +1,6 @@
 import {
   BookOpen, BookUser, Clapperboard, CreditCard, GraduationCap, LayoutDashboard,
-  Library, MessagesSquare, Settings, ShoppingBag, Sparkles, Trophy, Users,
+  Bot, Library, MessagesSquare, Plug, Settings, ShoppingBag, Sparkles, Trophy, Users,
 } from 'lucide-react';
 
 /**
@@ -32,6 +32,14 @@ export const NAV_SECTIONS = [
       { to: '/my-content', label: 'My Content', labelKey: 'admin.nav.myContent', icon: BookOpen, roles: ['teacher'] },
       { to: '/', label: 'Dashboard', labelKey: 'admin.nav.dashboard', icon: LayoutDashboard },
       { to: '/users', label: 'Users', labelKey: 'admin.nav.users', icon: Users, feature: 'users' },
+    ],
+  },
+
+  // ── Agents: the AI team, next to the dashboard ───────────────────────────
+  {
+    id: 'agents',
+    items: [
+      { to: '/agents/office', label: 'Agents', icon: Bot, roles: ['admin', 'developer'], feature: 'system' },
     ],
   },
 
@@ -214,7 +222,23 @@ export const NAV_SECTIONS = [
     ],
   },
 
-  // ── System: settings, security, integrations, monitoring ─────────────────
+  // ── Integrations: third-party services ───────────────────────────────────
+  {
+    id: 'integrations',
+    label: 'Integrations',
+    icon: Plug,
+    collapsible: true,
+    items: [
+      { to: '/integrations',           label: 'Overview',       labelKey: 'admin.nav.overview',        feature: 'third-party' },
+      { to: '/settings/email',         label: 'Email',          labelKey: 'admin.nav.email',           feature: 'third-party' },
+      { to: '/integrations/recaptcha', label: 'reCAPTCHA',                                            feature: 'third-party' },
+      { to: '/integrations/google',    label: 'Google Sign-In', labelKey: 'admin.nav.googleSignIn',    feature: 'third-party' },
+      { to: '/integrations/apple',     label: 'Apple Sign-In',  labelKey: 'admin.nav.appleSignIn',     feature: 'third-party' },
+      { to: '/integrations/sms',       label: 'SMS',            labelKey: 'admin.nav.sms',             feature: 'third-party' },
+    ],
+  },
+
+  // ── System: settings, security, monitoring ─────────────────
   {
     id: 'system',
     label: 'Settings', labelKey: 'admin.nav.settingsGroup',
@@ -225,17 +249,9 @@ export const NAV_SECTIONS = [
       { to: '/settings',        label: 'General',  labelKey: 'admin.nav.general',  feature: 'system' },
       { to: '/security',        label: 'Security', labelKey: 'admin.nav.security', feature: 'system' },
 
-      { to: '/integrations',           label: 'Overview',       labelKey: 'admin.nav.overview',        feature: 'third-party', group: 'Integrations' },
-      { to: '/settings/email',         label: 'Email',          labelKey: 'admin.nav.email',           feature: 'third-party', group: 'Integrations' },
-      { to: '/integrations/recaptcha', label: 'reCAPTCHA',                                            feature: 'third-party', group: 'Integrations' },
-      { to: '/integrations/google',    label: 'Google Sign-In', labelKey: 'admin.nav.googleSignIn',    feature: 'third-party', group: 'Integrations' },
-      { to: '/integrations/apple',     label: 'Apple Sign-In',  labelKey: 'admin.nav.appleSignIn',     feature: 'third-party', group: 'Integrations' },
-      { to: '/integrations/sms',       label: 'SMS',            labelKey: 'admin.nav.sms',             feature: 'third-party', group: 'Integrations' },
-
       { to: '/health',          label: 'System health',  labelKey: 'admin.nav.systemHealth',  feature: 'system', group: 'Monitoring' },
       { to: '/activity',        label: 'User activity',  labelKey: 'admin.nav.userActivity',  feature: 'system', group: 'Monitoring' },
       { to: '/admin-activity',  label: 'Admin activity', labelKey: 'admin.nav.adminActivity', feature: 'system', group: 'Monitoring' },
-      { to: '/agents/office',   label: 'Agents office',  roles: ['admin', 'developer'],        feature: 'system', group: 'Monitoring' },
     ],
   },
 
