@@ -3,8 +3,10 @@ import { io } from 'socket.io-client';
 import { Volume2, VolumeX, X, Moon, Radio, FlaskConical, RotateCcw } from 'lucide-react';
 import { agentOfficeApi, API_ORIGIN } from '../../api/agentOffice';
 import OfficeCanvas from './OfficeCanvas';
+import { Bar, CopyButton } from './ui';
+import { TIERS, CLASS_HELP, stageOf } from './hubData';
 import {
-  STATES, rosterAgents, withRoster, roomsOf, deriveAgents, describe, ago,
+  STATES, mergeBase, roomsOf, deriveAgents, describe, ago, effectiveState,
   startOfDay, summarize, createDemo, demoHealth,
 } from './officeModel';
 
@@ -48,10 +50,13 @@ function useSound(enabled) {
 
 const fmtTime = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-export default function AgentOffice() {
+export default function AgentOffice({ registry, onGoto }) {
   const [mode, setMode] = useState('loading'); // loading | live | demo
   const [note, setNote] = useState('');
-  const [base, setBase] = useState([]); // agents (+ health, fallback last_event)
+  const [liveAgents, setLiveAgents] = useState([]); // GET /state agents (health, last_event, budget)
+  const [demoHealthMap, setDemoHealthMap] = useState({});
+  const [tier, setTier] = useState('');
+  const [onlyActive, setOnlyActive] = useState(false);
   const [events, setEvents] = useState([]); // today, oldest first
   const [now, setNow] = useState(Date.now());
   const [replayAt, setReplayAt] = useState(null); // null = live
@@ -64,6 +69,8 @@ export default function AgentOffice() {
   const playRef = useRef(play);
   playRef.current = play;
   const demoRef = useRef(null);
+  const registryRef = useRef(registry);
+  registryRef.current = registry;
 
   const pushEvent = useCallback((e) => {
     setEvents((list) => (list.some((x) => x.id === e.id && x.agent === e.agent && x.created_at === e.created_at)
@@ -77,7 +84,7 @@ export default function AgentOffice() {
       agentOfficeApi.state(),
       agentOfficeApi.events({ since: new Date(startOfDay()).toISOString(), limit: 2000 }),
     ]);
-    setBase(withRoster(st.agents || []));
+    setLiveAgents(st.agents || []);
     setEvents((old) => {
       const known = new Set(ev.map((e) => e.id));
       const extra = old.filter((e) => !known.has(e.id) && e.id > (ev.length ? ev[ev.length - 1].id : 0));
@@ -87,12 +94,10 @@ export default function AgentOffice() {
   }, []);
 
   const startDemo = useCallback((why) => {
-    const agents = rosterAgents();
-    const health = demoHealth(agents);
-    const withH = agents.map((a) => ({ ...a, health: health[a.agent] || null, last_event: null }));
-    const demo = createDemo(withH);
+    const agents = registryRef.current;
+    const demo = createDemo(agents);
     demoRef.current = demo;
-    setBase(withH);
+    setDemoHealthMap(demoHealth(agents));
     setEvents(demo.seed());
     setNote(why || '');
     setMode('demo');
@@ -152,6 +157,9 @@ export default function AgentOffice() {
   useEffect(() => { try { localStorage.setItem('office_sound', sound ? '1' : '0'); } catch { /* ignore */ } }, [sound]);
 
   // ---- derived
+  const base = useMemo(() => (mode === 'demo'
+    ? registry.map((a) => ({ ...a, health: demoHealthMap[a.agent] || null, last_event: null }))
+    : mergeBase(registry, liveAgents)), [mode, registry, liveAgents, demoHealthMap]);
   const dayStart = startOfDay(now);
   const firstEvent = events.length ? new Date(events[0].created_at).getTime() : now - 3600e3;
   const sliderMin = Math.min(Math.max(dayStart, firstEvent - 60e3), now - 60e3);
@@ -162,6 +170,9 @@ export default function AgentOffice() {
   }, [base, replayAt]);
   const agents = useMemo(() => deriveAgents(base, events, t, fallback), [base, events, t, fallback]);
   const rooms = useMemo(() => roomsOf(base).map((r) => r.name), [base]);
+  const shown = useMemo(() => agents.filter((a) => (!tier || a.tier === tier) && (!onlyActive || (!a.paused && a.state !== 'offline'))), [agents, tier, onlyActive]);
+  const setupDone = useMemo(() => agents.filter((a) => stageOf(a.setup).label === 'Complete').length, [agents]);
+  const pausedN = useMemo(() => agents.filter((a) => a.paused).length, [agents]);
   const feed = useMemo(() => {
     const upto = events.filter((e) => new Date(e.created_at).getTime() <= t);
     return upto.slice(-25).reverse();
@@ -169,7 +180,7 @@ export default function AgentOffice() {
   const byName = useMemo(() => Object.fromEntries(agents.map((a) => [a.agent, a])), [agents]);
   const counts = useMemo(() => {
     const c = {};
-    for (const a of agents) c[a.state] = (c[a.state] || 0) + 1;
+    for (const a of agents) { const s = effectiveState(a); c[s] = (c[s] || 0) + 1; }
     return c;
   }, [agents]);
   const sel = selected ? byName[selected] : null;
@@ -187,7 +198,6 @@ export default function AgentOffice() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-extrabold tracking-tight">Agent Office</h1>
         {mode === 'live' ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 text-xs font-semibold">
             <Radio size={12} /> Live{socketOn ? '' : ' (polling)'}
@@ -203,6 +213,18 @@ export default function AgentOffice() {
           </span>
         )}
         <div className="ms-auto flex flex-wrap items-center gap-2">
+          <select
+            value={tier}
+            onChange={(e) => setTier(e.target.value)}
+            className="rounded-lg border border-line bg-white px-2 py-1.5 text-sm"
+            aria-label="Group"
+          >
+            <option value="">All groups</option>
+            {Object.entries(TIERS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+          <label className="inline-flex items-center gap-1.5 text-sm">
+            <input type="checkbox" checked={onlyActive} onChange={(e) => setOnlyActive(e.target.checked)} /> At work only
+          </label>
           <select
             value={room}
             onChange={(e) => setRoom(e.target.value)}
@@ -249,6 +271,8 @@ export default function AgentOffice() {
       {/* stats */}
       <div className="flex flex-wrap gap-2 text-xs">
         <Stat label="At work" value={`${active}/${agents.length}`} />
+        <Stat label="Set up" value={`${setupDone}/${agents.length}`} color="#16a34a" />
+        {pausedN > 0 && <Stat label="Paused" value={pausedN} color="#d97706" />}
         {['typing', 'reading', 'running', 'waiting', 'blocked', 'helper', 'review', 'shipped', 'idle'].map((s) => (
           counts[s] ? <Stat key={s} label={STATES[s].label} value={counts[s]} color={STATES[s].color} /> : null
         ))}
@@ -279,7 +303,7 @@ export default function AgentOffice() {
 
       <div className="flex flex-col lg:flex-row gap-4 items-start">
         <div className="w-full min-w-0 flex-1 rounded-2xl border border-line bg-stone-100 p-2">
-          <OfficeCanvas agents={agents} room={room} selected={selected} onSelect={setSelected} />
+          <OfficeCanvas agents={shown} room={room} selected={selected} onSelect={setSelected} />
           {/* replay */}
           <div className="flex items-center gap-3 px-2 pt-3 pb-1">
             <span className="text-xs text-slate w-12">{fmtTime(sliderMin)}</span>
@@ -312,14 +336,30 @@ export default function AgentOffice() {
               <span className="text-2xl leading-none">{sel.emoji}</span>
               <div className="min-w-0 flex-1">
                 <div className="font-semibold">{sel.title}</div>
-                <div className="text-xs text-slate">{sel.room} · <code>{sel.agent}</code></div>
+                <div className="text-xs text-slate">{sel.room} · <code dir="ltr">{sel.agent}</code></div>
               </div>
               <button type="button" onClick={() => setSelected(null)} aria-label="Close" className="p-1 text-slate"><X size={16} /></button>
             </div>
             <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full" style={{ background: STATES[sel.state].color }} />
-              <span className="font-medium">{STATES[sel.state].label}</span>
+              <span className="h-2.5 w-2.5 rounded-full" style={{ background: sel.paused ? '#d97706' : STATES[effectiveState(sel)].color }} />
+              <span className="font-medium">{sel.paused ? 'Paused' : STATES[effectiveState(sel)].label}</span>
+              <span className="ms-auto text-xs text-slate" title={CLASS_HELP[sel.klass]}>Class {sel.klass}</span>
             </div>
+            {sel.budget && (
+              <div className="space-y-1 text-sm">
+                <div className="flex items-center justify-between"><span className="text-slate text-xs">Tasks today</span><Bar value={sel.budget.tasks_used} max={sel.budget.tasks_cap} over={sel.budget.tasks_used > sel.budget.tasks_cap} /></div>
+                <div className="flex items-center justify-between"><span className="text-slate text-xs">Setup</span><Bar value={stageOf(sel.setup).done} max={stageOf(sel.setup).total} color="#d97706" label={stageOf(sel.setup).label} /></div>
+                <div className="flex items-center justify-between"><span className="text-slate text-xs">Account</span><span className="text-xs">{sel.github_login || 'not created'}</span></div>
+              </div>
+            )}
+            {onGoto && (
+              <div className="flex flex-wrap gap-1.5">
+                <button type="button" onClick={() => onGoto('roster', sel.agent)} className="rounded-lg border border-line px-2 py-1 text-xs font-medium hover:bg-stone-50">Details</button>
+                <button type="button" onClick={() => onGoto('tasks', sel.agent)} className="rounded-lg border border-line px-2 py-1 text-xs font-medium hover:bg-stone-50">New task</button>
+                <button type="button" onClick={() => onGoto('prompts', sel.agent)} className="rounded-lg border border-line px-2 py-1 text-xs font-medium hover:bg-stone-50">Prompts</button>
+                {sel.prompt && <CopyButton text={sel.prompt} label="Copy prompt" className="!px-2 !py-1 !text-xs" />}
+              </div>
+            )}
             <div className="text-sm">
               <div className="text-slate text-xs mb-0.5">Last</div>
               {sel.last_event ? (
