@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -78,7 +79,7 @@ export default function Analytics() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.my_analytics')}</h2>
+          <PageTitle as="h2">{t('admin.auto.my_analytics')}</PageTitle>
           <p className="text-sm text-zinc-500 mt-1">{t('admin.auto.how_your_books_are_performing_on_the_marketplace')}</p>
         </div>
       </div>

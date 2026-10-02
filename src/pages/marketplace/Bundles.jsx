@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -107,8 +108,8 @@ export default function Bundles() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight inline-flex items-center gap-2">
-            <Package size={22} className="text-blue-600" />{t('admin.auto.bundles')}</h2>
+          <PageTitle as="h2" className="inline-flex items-center gap-2">
+            <Package size={22} className="text-blue-600" />{t('admin.auto.bundles')}</PageTitle>
           <p className="text-sm text-zinc-500 mt-1">Group 2+ of your books and offer them together at a discount.</p>
         </div>
         <button onClick={startNew} className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 inline-flex items-center gap-2" disabled={books.length < 2}>

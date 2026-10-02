@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { getCreators, verifyCreator, suspendCreator, unsuspendCreator } from '../../api/marketplace';
@@ -38,7 +39,7 @@ export default function Creators() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.creators')}</h2>
+          <PageTitle as="h2">{t('admin.auto.creators')}</PageTitle>
           <p className="text-sm text-zinc-500 mt-1">{t('admin.auto.teachers_and_developers_who_can_author_marketplace_books')}</p>
         </div>
         <button onClick={load} className="text-xs px-3 py-2 rounded-lg border hover:bg-zinc-50">{t('admin.auto.refresh')}</button>

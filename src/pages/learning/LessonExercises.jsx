@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useParams, Link } from 'react-router-dom';
@@ -99,9 +100,9 @@ export default function LessonExercises() {
 
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-ink">
+          <PageTitle as="h1">
             Exercises — {lesson?.title || lessonId}
-          </h1>
+          </PageTitle>
           <p className="text-sm text-slate">
             {exercises.length} exercise{exercises.length === 1 ? '' : 's'}
           </p>

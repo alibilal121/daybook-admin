@@ -1,3 +1,4 @@
+import { PageTitle } from '../../../components/ui';
 // LessonStudioIndex.jsx — direct entry to the studio.
 // Shows a filterable list of lessons; clicking one opens the studio.
 
@@ -417,7 +418,7 @@ export default function LessonStudioIndex() {
     <div className="mx-auto max-w-6xl">
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{t('admin.auto.lesson_studio')}</h1>
+          <PageTitle as="h1">{t('admin.auto.lesson_studio')}</PageTitle>
           <p className="mt-1 text-sm text-zinc-500">{t('admin.auto.pick_a_lesson_to_edit_its_content_or_create_a_new_one')}</p>
         </div>
         <button

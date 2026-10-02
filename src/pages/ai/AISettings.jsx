@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -53,7 +54,7 @@ export default function AISettings() {
         <span className="text-ink">{t('admin.auto.settings')}</span>
       </div>
 
-      <h2 className="text-2xl font-extrabold tracking-tight mb-2">{t('admin.auto.ai_settings')}</h2>
+      <PageTitle as="h2" className="mb-2">{t('admin.auto.ai_settings')}</PageTitle>
       <p className="text-sm text-slate mb-6">{t('admin.auto.without_an_api_key_the_built_in_fallback_generator_is_used_a')}</p>
 
       <div className="bg-white rounded-2xl border border-line p-6 max-w-2xl">

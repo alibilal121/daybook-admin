@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import api from '../../api/client';
@@ -36,9 +37,9 @@ export default function GamificationSettings() {
 
   return (
     <div>
-      <h1 className="text-2xl font-extrabold tracking-tight text-ink mb-6">
+      <PageTitle as="h1" className="mb-6">
         ⚙️ Gamification Settings
-      </h1>
+      </PageTitle>
 
       <div className="space-y-5">
         {/* League */}

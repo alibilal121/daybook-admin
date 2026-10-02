@@ -1,3 +1,4 @@
+import { PageTitle } from '../../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { Link, useNavigate } from 'react-router-dom';
@@ -50,7 +51,7 @@ export default function ItemsList() {
     <div className="p-8">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-extrabold text-ink">{t('admin.auto.item_bank')}</h1>
+          <PageTitle as="h1">{t('admin.auto.item_bank')}</PageTitle>
           <p className="text-slate mt-1">{t('admin.auto.questions_across_all_templates_mcq_fill_blank_matching_sorti')}</p>
         </div>
         <button

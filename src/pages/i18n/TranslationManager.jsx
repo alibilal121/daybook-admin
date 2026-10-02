@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link, useNavigate } from 'react-router-dom';
@@ -100,7 +101,7 @@ export default function TranslationManager() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-ink">🌍 Translation Manager</h1>
+          <PageTitle as="h1">🌍 Translation Manager</PageTitle>
           <p className="text-sm text-slate">
             {stats.totalKeys} keys across {stats.languages.length} languages.
           </p>

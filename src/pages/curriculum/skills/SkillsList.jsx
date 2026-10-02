@@ -1,3 +1,4 @@
+import { PageTitle } from '../../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { Link, useNavigate } from 'react-router-dom';
@@ -51,7 +52,7 @@ export default function SkillsList() {
     <div className="p-8">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-extrabold text-ink">{t('admin.auto.skills')}</h1>
+          <PageTitle as="h1">{t('admin.auto.skills')}</PageTitle>
           <p className="text-slate mt-1">{t('admin.auto.atomic_learning_objectives_with_prerequisite_graph')}</p>
         </div>
         <button

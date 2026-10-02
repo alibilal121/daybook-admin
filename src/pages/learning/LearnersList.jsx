@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -31,7 +32,7 @@ export default function LearnersList() {
   return (
     <div>
       <div className="mb-6">
-        <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.learners')}</h2>
+        <PageTitle as="h2">{t('admin.auto.learners')}</PageTitle>
         <p className="text-sm text-slate">{t('admin.auto.see_how_every_learner_is_progressing')}</p>
       </div>
 

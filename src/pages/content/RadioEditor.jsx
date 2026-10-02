@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useParams, useNavigate, Link } from 'react-router-dom';
@@ -125,9 +126,9 @@ export default function RadioEditor() {
         <span className="text-ink">{isNew ? 'New' : 'Edit'}</span>
       </div>
 
-      <h1 className="text-2xl font-extrabold tracking-tight text-ink mb-6">
+      <PageTitle as="h1" className="mb-6">
         {isNew ? 'New Episode' : 'Edit Episode'}
-      </h1>
+      </PageTitle>
 
       <form onSubmit={handleSave} className="space-y-5">
         {/* Episode metadata */}

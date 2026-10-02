@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link, useNavigate } from 'react-router-dom';
@@ -39,7 +40,7 @@ export default function RadioEpisodes() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-ink">DuoRadio</h1>
+          <PageTitle as="h1">DuoRadio</PageTitle>
           <p className="text-sm text-slate">{t('admin.auto.podcast_style_audio_episodes_with_transcripts')}</p>
         </div>
         <Link

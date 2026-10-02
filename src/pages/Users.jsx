@@ -4,15 +4,27 @@ import api from '../api/client'
 import { toast } from 'react-toastify'
 import UserTable from '../components/UserTable'
 import { workload } from '../api/assignments'
+import { Plus, RefreshCw, Search, Users as UsersIcon } from 'lucide-react'
+import useAdminCopy from '../hooks/useAdminCopy'
+import { Button, EmptyState, Input, PageHeader, Select } from '../components/ui'
+import { ErrorState, LoadingState, Pagination } from '../components/ui/ListStates'
+import { filterUsers, paginate } from '../lib/adminLists'
 
 export default function Users() {
   const { t } = useLocale();
+  const copy = useAdminCopy();
+  const [query, setQuery] = useState('')
+  const [roleFilter, setRoleFilter] = useState('')
+  const [page, setPage] = useState(1)
+  const [error, setError] = useState(false)
   const [users, setUsers] = useState([])
   const [loading, setLoading] = useState(true)
   const [showAdd, setShowAdd] = useState(false)
   const [workloadByUser, setWorkloadByUser] = useState({})
 
   const fetchUsers = async () => {
+    setLoading(true)
+    setError(false)
     try {
       const [usersRes, wlRes] = await Promise.all([
         api.get('/admin/users'),
@@ -23,6 +35,7 @@ export default function Users() {
       for (const row of (wlRes || [])) map[row.id] = row
       setWorkloadByUser(map)
     } catch (err) {
+      setError(true)
       toast.error('Failed to load users')
     } finally {
       setLoading(false)
@@ -55,24 +68,39 @@ export default function Users() {
     }
   }
 
+  const filtered = filterUsers(users, query, roleFilter)
+  const pagination = paginate(filtered, page)
+
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.users.title')}</h2>
-        <button
-          onClick={() => setShowAdd(true)}
-          className="inline-flex items-center gap-2 px-4 h-10 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition"
-        >
-          + Add worker
-        </button>
+    <div className="mx-auto w-full max-w-7xl">
+      <PageHeader title={t('admin.users.title')} description={copy('admin.redesign.usersDescription')}
+        actions={<>
+          <Button variant="secondary" onClick={fetchUsers} disabled={loading}>
+            <RefreshCw aria-hidden="true" className="h-4 w-4" />{copy('admin.redesign.refresh')}
+          </Button>
+          <Button onClick={() => setShowAdd(true)}>
+            <Plus aria-hidden="true" className="h-4 w-4" />{copy('admin.redesign.addWorker')}
+          </Button>
+        </>} />
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <div className="relative min-w-0 flex-1 sm:max-w-md">
+          <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-2.5 h-4 w-4 text-zinc-400" />
+          <Input value={query} onChange={event => { setQuery(event.target.value); setPage(1); }}
+            className="ps-9" aria-label={copy('admin.redesign.searchUsers')} placeholder={copy('admin.redesign.searchUsers')} />
+        </div>
+        <Select value={roleFilter} onChange={event => { setRoleFilter(event.target.value); setPage(1); }}
+          aria-label={copy('admin.redesign.allRoles')}>
+          <option value="">{copy('admin.redesign.allRoles')}</option>
+          {['user', 'teacher', 'developer', 'admin'].map(role => <option key={role} value={role}>{copy(`admin.redesign.${role}`)}</option>)}
+        </Select>
       </div>
-      <UserTable
-        users={users}
-        loading={loading}
-        workloadByUser={workloadByUser}
-        onRoleChange={handleRoleChange}
-        onContentRoleChange={handleContentRoleChange}
-      />
+      {loading ? <LoadingState /> : error ? <ErrorState onRetry={fetchUsers} /> :
+        filtered.length === 0 ? <EmptyState icon={UsersIcon} title={copy('admin.redesign.noUsers')}
+          description={copy('admin.redesign.noUsersDescription')} /> :
+        <UserTable users={pagination.rows} loading={false} workloadByUser={workloadByUser}
+          onRoleChange={handleRoleChange} onContentRoleChange={handleContentRoleChange} />}
+      {!loading && !error && <Pagination page={pagination.page} totalPages={pagination.totalPages}
+        count={filtered.length} onPageChange={setPage} />}
       {showAdd && (
         <AddWorkerModal
           onClose={() => setShowAdd(false)}

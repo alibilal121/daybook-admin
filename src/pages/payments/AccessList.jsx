@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -45,7 +46,7 @@ export default function AccessList() {
         <span className="text-ink">{t('admin.auto.access_grants')}</span>
       </div>
 
-      <h2 className="text-2xl font-extrabold tracking-tight mb-6">{t('admin.auto.access_grants')}</h2>
+      <PageTitle as="h2" className="mb-6">{t('admin.auto.access_grants')}</PageTitle>
 
       <input placeholder="Search by user or email…"
         value={search} onChange={e => setSearch(e.target.value)}

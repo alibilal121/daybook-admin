@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useParams, Link, useNavigate } from 'react-router-dom';
@@ -69,7 +70,7 @@ export default function CoursePreview() {
       {/* Hero */}
       <div className="bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl p-8 text-white mb-6">
         <div className="text-6xl mb-4">{course.icon}</div>
-        <h1 className="text-2xl font-extrabold tracking-tight mb-2">{course.name}</h1>
+        <PageTitle as="h1" className="mb-2">{course.name}</PageTitle>
         <p className="text-white/90 mb-4">{course.description}</p>
         <div className="flex gap-3 text-sm">
           <span className="bg-white/20 px-3 py-1 rounded-full">{course.language}</span>

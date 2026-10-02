@@ -1,3 +1,4 @@
+import { PageTitle } from '../components/ui';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -69,9 +70,9 @@ export default function Dashboard() {
 
       {/* ─── Title ─── */}
       <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-900">
+        <PageTitle as="h1">
           {t('admin.dash.title')}
-        </h1>
+        </PageTitle>
         <p className="text-sm text-zinc-500 mt-1">
           {t('admin.dash.subtitle')}
         </p>

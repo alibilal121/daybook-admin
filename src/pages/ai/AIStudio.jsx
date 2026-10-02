@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { Link } from 'react-router-dom';
 import { useLocale } from '../../contexts/LocaleContext';
 import { BookOpen, Target, GraduationCap, Settings, History } from 'lucide-react';
@@ -7,7 +8,7 @@ export default function AIStudio() {
   return (
     <div>
       <div className="mb-6">
-        <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.ai_content_assist')}</h2>
+        <PageTitle as="h2">{t('admin.auto.ai_content_assist')}</PageTitle>
         <p className="text-sm text-slate">{t('admin.auto.generate_vocabulary_exercises_and_stories_with_ai_works_offl')}</p>
       </div>
 

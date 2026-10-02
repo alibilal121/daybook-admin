@@ -1,3 +1,4 @@
+import { PageTitle } from '../../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { Link, useNavigate } from 'react-router-dom';
@@ -38,7 +39,7 @@ export default function AssessmentsList() {
     <div className="p-8">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-extrabold text-ink">{t('admin.auto.mock_exams')}</h1>
+          <PageTitle as="h1">{t('admin.auto.mock_exams')}</PageTitle>
           <p className="text-slate mt-1">{t('admin.auto.timed_assessments_built_from_item_blueprints')}</p>
         </div>
         <button

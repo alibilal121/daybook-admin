@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -85,7 +86,7 @@ export default function XPRulesEditor() {
 
       {/* header */}
       <div className="mb-6">
-        <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900">Rewards (master)</h1>
+        <PageTitle as="h1">Rewards (master)</PageTitle>
         <p className="text-sm text-zinc-500 mt-1">
           One screen for every XP and gem amount in the app — language, school, adventure, side quests, roleplay, radio, and speaking.
           Changes apply immediately across every system.

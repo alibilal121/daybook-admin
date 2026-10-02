@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import api from '../../api/client';
@@ -35,7 +36,7 @@ export default function LearningAnalytics() {
 
   return (
     <div>
-      <h2 className="text-2xl font-extrabold tracking-tight mb-6">{t('admin.auto.learning_analytics')}</h2>
+      <PageTitle as="h2" className="mb-6">{t('admin.auto.learning_analytics')}</PageTitle>
 
       {/* Overview */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">

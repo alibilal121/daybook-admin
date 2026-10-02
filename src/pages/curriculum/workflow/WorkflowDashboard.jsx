@@ -1,3 +1,4 @@
+import { PageTitle } from '../../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -45,7 +46,7 @@ export default function WorkflowDashboard() {
 
   return (
     <div className="p-8 max-w-5xl">
-      <h1 className="text-2xl font-extrabold text-ink mb-1">{t('admin.auto.content_workflow')}</h1>
+      <PageTitle as="h1" className="mb-1">{t('admin.auto.content_workflow')}</PageTitle>
       <p className="text-slate mb-8">Track draft → review → approved → published across all content.</p>
 
       {data.pending_total > 0 && (

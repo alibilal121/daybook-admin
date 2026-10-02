@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import TwoFAChallenge from './components/TwoFAChallenge';
 const Login = lazy(() => import('./pages/Login'));
+const Workspace = lazy(() => import('./pages/Workspace'));
 const DocsOverview = lazy(() => import('./pages/docs/Overview'));
 const DocsApiReference = lazy(() => import('./pages/docs/ApiReference'));
 const DocsBlockTypes = lazy(() => import('./pages/docs/BlockTypes'));
@@ -170,6 +171,7 @@ function App() {
         <Route path="/docs/features"  element={<PrivateRoute><Layout><DocsFeatures /></Layout></PrivateRoute>} />
         <Route path="/docs/changelog" element={<PrivateRoute><Layout><DocsChangelog /></Layout></PrivateRoute>} />
         <Route path="/" element={<PrivateRoute><Layout><Dashboard /></Layout></PrivateRoute>} />
+        <Route path="/workspace/:workspace" element={<PrivateRoute><Layout><Workspace /></Layout></PrivateRoute>} />
         <Route path="/my-content" element={<PrivateRoute roles={['teacher']}><Layout><MyContent /></Layout></PrivateRoute>} />
         <Route path="/users" element={<PrivateRoute><Layout><Users /></Layout></PrivateRoute>} />
         <Route path="/users/:userId" element={<PrivateRoute><Layout><UserDetail /></Layout></PrivateRoute>} />
@@ -183,7 +185,7 @@ function App() {
 
         {/* Learning - content */}
         <Route path="/learning" element={<PrivateRoute><Layout><LearningManager /></Layout></PrivateRoute>} />
-        <Route path="/learning/studio" element={<PrivateRoute><Layout><Studio /></Layout></PrivateRoute>} />
+        <Route path="/learning/studio" element={<PrivateRoute><Layout fullHeight><Studio /></Layout></PrivateRoute>} />
         <Route path="/learning/courses" element={<PrivateRoute><Layout><CoursesList /></Layout></PrivateRoute>} />
         <Route path="/learning/courses/:courseId" element={<PrivateRoute><Layout><CourseDetail /></Layout></PrivateRoute>} />
         <Route path="/learning/courses/:courseId/preview" element={<PrivateRoute><Layout><CoursePreview /></Layout></PrivateRoute>} />
@@ -260,8 +262,9 @@ function App() {
         <Route path="/marketplace/coupons" element={<PrivateRoute><Layout><MarketplaceCoupons /></Layout></PrivateRoute>} />
         <Route path="/marketplace/bundles" element={<PrivateRoute><Layout><MarketplaceBundles /></Layout></PrivateRoute>} />
         <Route path="/marketplace/storefront" element={<PrivateRoute><Layout><MarketplaceStorefront /></Layout></PrivateRoute>} />
-        <Route path="/marketplace/pending" element={<PrivateRoute><Layout><PendingBooks /></Layout></PrivateRoute>} />
-        <Route path="/marketplace/books" element={<PrivateRoute><Layout><PendingBooks /></Layout></PrivateRoute>} />
+        <Route path="/marketplace/pending" element={<PrivateRoute><Layout><PendingBooks key="pending-books" /></Layout></PrivateRoute>} />
+        <Route path="/marketplace/books" element={<PrivateRoute><Layout><PendingBooks key="all-books" pendingOnly={false} /></Layout></PrivateRoute>} />
+        <Route path="/marketplace/books/:id/view" element={<PrivateRoute><Layout><BookReview key="book-details" readOnly /></Layout></PrivateRoute>} />
         <Route path="/marketplace/books/:id/edit" element={<PrivateRoute><Layout><BookEditor /></Layout></PrivateRoute>} />
         <Route path="/marketplace/lessons/:id/content" element={<PrivateRoute><Layout><LessonStudio /></Layout></PrivateRoute>} />
         <Route path="/marketplace/review/:id" element={<PrivateRoute><Layout><BookReview /></Layout></PrivateRoute>} />

@@ -1,3 +1,4 @@
+import { PageTitle } from '../components/ui';
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
@@ -68,7 +69,7 @@ export default function MyContent() {
   return (
     <div className="max-w-5xl">
       <header className="mb-8">
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-900">My content</h1>
+        <PageTitle as="h1">My content</PageTitle>
         <p className="text-sm text-zinc-500 mt-1">
           Everything you're assigned to edit or publish.
           {user?.username ? ` Signed in as ${user.username}.` : ''}

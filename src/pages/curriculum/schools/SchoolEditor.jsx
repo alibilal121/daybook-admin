@@ -1,3 +1,4 @@
+import { PageTitle } from '../../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { useParams, useNavigate, Link } from 'react-router-dom';
@@ -83,7 +84,7 @@ export default function SchoolEditor() {
       </div>
 
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-extrabold text-ink">{isNew ? 'New School' : 'Edit School'}</h1>
+        <PageTitle as="h1">{isNew ? 'New School' : 'Edit School'}</PageTitle>
         <div className="flex gap-2">
           {!isNew && (
             <button onClick={addClass}

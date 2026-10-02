@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -40,7 +41,7 @@ export default function GemsManager() {
         <span className="text-ink">{t('admin.auto.gems_rewards')}</span>
       </div>
 
-      <h2 className="text-2xl font-extrabold tracking-tight mb-2">{t('admin.auto.gems_rewards')}</h2>
+      <PageTitle as="h2" className="mb-2">{t('admin.auto.gems_rewards')}</PageTitle>
       <p className="text-sm text-slate mb-6">{t('admin.auto.adjust_user_gems_for_support_cases')}</p>
 
       <input placeholder="Search users…" value={search}

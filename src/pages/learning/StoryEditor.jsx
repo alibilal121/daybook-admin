@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useParams, Link } from 'react-router-dom';
@@ -68,7 +69,7 @@ export default function StoryEditor() {
 
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight">{t('common.stories')}</h2>
+          <PageTitle as="h2">{t('common.stories')}</PageTitle>
           <p className="text-sm text-slate">Dialogue-based learning for {course?.name}</p>
         </div>
         <button onClick={() => setShowNew(true)}

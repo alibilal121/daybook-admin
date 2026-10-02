@@ -1,3 +1,4 @@
+import { PageTitle } from '../../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { useParams, Link } from 'react-router-dom';
@@ -97,7 +98,7 @@ export default function PrerequisiteGraph() {
 
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-ink">{t('admin.auto.prerequisite_graph')}</h1>
+          <PageTitle as="h1">{t('admin.auto.prerequisite_graph')}</PageTitle>
           <p className="text-slate mt-1">
             {nodes.length} node{nodes.length === 1 ? '' : 's'} · {edges.length} edge{edges.length === 1 ? '' : 's'} ·
             {' '}<span className="font-mono text-xs text-slate">{root?.nodes[0]?.title}</span>

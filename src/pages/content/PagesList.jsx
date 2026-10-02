@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -53,7 +54,7 @@ export default function PagesList() {
     <div className="mx-auto max-w-6xl p-8">
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{t('admin.auto.content_pages')}</h1>
+          <PageTitle as="h1">{t('admin.auto.content_pages')}</PageTitle>
           <p className="mt-1 text-sm text-zinc-500">{t('admin.auto.legal_help_and_about_pages_edit_content_without_redeploying')}</p>
         </div>
         <Link

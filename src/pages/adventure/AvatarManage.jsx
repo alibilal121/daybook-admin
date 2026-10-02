@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, Eye, EyeOff, X } from 'lucide-react';
 import { toast } from 'react-toastify';
@@ -96,7 +97,7 @@ export default function AvatarManage() {
     <div className="max-w-6xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900">Avatar shop</h1>
+          <PageTitle as="h1">Avatar shop</PageTitle>
           <p className="text-sm text-zinc-500 mt-1">Manage avatar bases and cosmetics.</p>
         </div>
         <button

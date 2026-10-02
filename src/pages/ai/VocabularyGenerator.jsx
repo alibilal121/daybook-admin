@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -51,7 +52,7 @@ export default function VocabularyGenerator() {
         <span className="text-ink">{t('admin.auto.vocabulary')}</span>
       </div>
 
-      <h2 className="text-2xl font-extrabold tracking-tight mb-2">{t('admin.auto.generate_vocabulary')}</h2>
+      <PageTitle as="h2" className="mb-2">{t('admin.auto.generate_vocabulary')}</PageTitle>
       <p className="text-sm text-slate mb-6">{t('admin.auto.describe_a_topic_the_ai_creates_a_word_list')}</p>
 
       <div className="bg-white rounded-2xl border border-line p-6 mb-6">

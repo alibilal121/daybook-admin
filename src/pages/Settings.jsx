@@ -1,3 +1,4 @@
+import { PageTitle } from '../components/ui';
 import { useState } from 'react'
 import { useLocale } from '../contexts/LocaleContext';
 import { useAuth } from '../contexts/AuthContext'
@@ -39,7 +40,7 @@ export default function Settings() {
 
   return (
     <div>
-      <h2 className="text-2xl font-extrabold tracking-tight mb-6">{t('admin.settings.title')}</h2>
+      <PageTitle as="h2" className="mb-6">{t('admin.settings.title')}</PageTitle>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white shadow rounded-lg p-6">
           <h3 className="text-lg font-semibold mb-4">{t('admin.settings.changePassword')}</h3>

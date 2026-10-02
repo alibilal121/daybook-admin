@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useParams, Link, useNavigate } from 'react-router-dom';
@@ -117,7 +118,7 @@ export default function BookEditor() {
 
       <div className="flex justify-between items-start mb-6">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight">{book.title_ar}</h2>
+          <PageTitle as="h2">{book.title_ar}</PageTitle>
           {book.title_en && <div className="text-zinc-500">{book.title_en}</div>}
           <div className="text-xs text-zinc-400 mt-1 font-mono">{book.id}</div>
         </div>

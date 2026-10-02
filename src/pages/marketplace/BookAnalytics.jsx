@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useParams, Link } from 'react-router-dom';
@@ -80,7 +81,7 @@ export default function BookAnalytics() {
           {data.book.cover_url ? <img src={data.book.cover_url} alt="" className="w-full h-full object-cover" /> : '📚'}
         </div>
         <div className="min-w-0 flex-1">
-          <h2 className="text-2xl font-extrabold tracking-tight">{data.book.title_ar || data.book.title_en}</h2>
+          <PageTitle as="h2">{data.book.title_ar || data.book.title_en}</PageTitle>
           {data.book.title_en && data.book.title_ar && <div className="text-zinc-500">{data.book.title_en}</div>}
           <div className="mt-2 flex items-center gap-3 text-xs">
             <span className={`inline-block px-2 py-0.5 rounded-full border ${

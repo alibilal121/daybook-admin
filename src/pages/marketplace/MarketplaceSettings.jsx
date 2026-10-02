@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { getSettings, updateSettings } from '../../api/marketplace';
@@ -31,7 +32,7 @@ export default function MarketplaceSettings() {
 
   return (
     <div className="max-w-2xl">
-      <h2 className="text-2xl font-extrabold tracking-tight mb-6">{t('admin.auto.marketplace_settings')}</h2>
+      <PageTitle as="h2" className="mb-6">{t('admin.auto.marketplace_settings')}</PageTitle>
 
       <div className="bg-white rounded-xl border border-zinc-200 p-6">
         <Field label="Default commission (%)" hint="Percentage kept by the platform. Can be overridden per-book.">

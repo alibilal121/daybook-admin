@@ -1,3 +1,4 @@
+import { PageTitle } from '../../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { useParams, Link } from 'react-router-dom';
@@ -56,7 +57,7 @@ export default function ClassDetail() {
         <span className="text-ink">{cls.name}</span>
       </div>
 
-      <h1 className="text-2xl font-extrabold text-ink mb-1">{cls.name}</h1>
+      <PageTitle as="h1" className="mb-1">{cls.name}</PageTitle>
       <p className="text-slate mb-8">
         {cls.grade_id} · {cls.students?.length || 0} student{(cls.students?.length || 0) === 1 ? '' : 's'}
         {cls.teacher_username && ' · teacher ' + cls.teacher_username}

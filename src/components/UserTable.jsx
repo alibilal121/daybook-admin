@@ -21,56 +21,58 @@ export default function UserTable({ users, loading, workloadByUser = {}, onRoleC
   const { impersonate } = useAuth()
 
   if (loading) return <div>{t('admin.auto.loading')}</div>
-  if (!users.length) return <div className="text-gray-500">{t('admin.auto.no_users_found')}</div>
+  if (!users.length) return <div className="text-zinc-500">{t('admin.auto.no_users_found')}</div>
 
   return (
-    <div className="bg-white shadow rounded-lg overflow-x-auto">
-      <table className="min-w-full divide-y divide-gray-200">
-        <thead className="bg-gray-50">
+    <div className="overflow-x-auto rounded-xl border border-zinc-200 bg-white shadow-sm">
+      <table className="min-w-full divide-y divide-zinc-200 text-sm">
+        <thead className="bg-zinc-50">
           <tr>
-            <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-            <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{t('admin.auto.username')}</th>
-            <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{t('admin.auto.email')}</th>
-            <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{t('admin.auto.role')}</th>
-            <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{t('admin.auto.content_role')}</th>
-            <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">Assigned</th>
-            <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{t('admin.auto.actions')}</th>
+            <th scope="col" className="px-4 py-3 text-start text-xs font-medium text-zinc-500 uppercase tracking-wider">ID</th>
+            <th scope="col" className="px-4 py-3 text-start text-xs font-medium text-zinc-500 uppercase tracking-wider">{t('admin.auto.username')}</th>
+            <th scope="col" className="px-4 py-3 text-start text-xs font-medium text-zinc-500 uppercase tracking-wider">{t('admin.auto.email')}</th>
+            <th scope="col" className="px-4 py-3 text-start text-xs font-medium text-zinc-500 uppercase tracking-wider">{t('admin.auto.role')}</th>
+            <th scope="col" className="px-4 py-3 text-start text-xs font-medium text-zinc-500 uppercase tracking-wider">{t('admin.auto.content_role')}</th>
+            <th scope="col" className="px-4 py-3 text-start text-xs font-medium text-zinc-500 uppercase tracking-wider">Assigned</th>
+            <th scope="col" className="px-4 py-3 text-start text-xs font-medium text-zinc-500 uppercase tracking-wider">{t('admin.auto.actions')}</th>
           </tr>
         </thead>
-        <tbody className="bg-white divide-y divide-gray-200">
+        <tbody className="bg-white divide-y divide-zinc-100">
           {users.map((user) => {
             const isMaster = user.id === 1 || user.role === 'admin'
             const isFullAccess = user.role === 'admin' || user.role === 'developer'
             return (
-              <tr key={user.id}>
-                <td className="px-6 py-4 whitespace-nowrap text-sm">{user.id}</td>
-                <td className="px-6 py-4 whitespace-nowrap">{user.username}</td>
-                <td className="px-6 py-4 whitespace-nowrap">{user.email}</td>
-                <td className="px-6 py-4 whitespace-nowrap">
+              <tr key={user.id} className="hover:bg-zinc-50">
+                <td className="px-4 py-4 whitespace-nowrap text-sm">{user.id}</td>
+                <td className="px-4 py-4 whitespace-nowrap">{user.username}</td>
+                <td className="px-4 py-4 whitespace-nowrap">{user.email}</td>
+                <td className="px-4 py-4 whitespace-nowrap">
                   <select
+                    aria-label={`${t('admin.auto.role')}: ${user.username}`}
                     value={user.role}
                     onChange={(e) => onRoleChange(user.id, e.target.value)}
                     disabled={isMaster}
-                    className="border rounded px-2 py-1 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="h-9 rounded-lg border border-zinc-200 bg-white px-2 text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {ROLE_OPTIONS.map((o) => (
                       <option key={o.value} value={o.value}>{o.label}</option>
                     ))}
                   </select>
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap">
+                <td className="px-4 py-4 whitespace-nowrap">
                   <select
+                    aria-label={`${t('admin.auto.content_role')}: ${user.username}`}
                     value={user.content_role || 'none'}
                     onChange={(e) => onContentRoleChange?.(user.id, e.target.value)}
                     disabled={isFullAccess}
-                    className="border rounded px-2 py-1 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="h-9 rounded-lg border border-zinc-200 bg-white px-2 text-sm focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {CONTENT_ROLE_OPTIONS.map((o) => (
                       <option key={o.value} value={o.value}>{o.label}</option>
                     ))}
                   </select>
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap">
+                <td className="px-4 py-4 whitespace-nowrap">
                   {(() => {
                     const wl = workloadByUser[user.id]
                     const n = wl?.assignment_count ?? 0
@@ -88,12 +90,12 @@ export default function UserTable({ users, loading, workloadByUser = {}, onRoleC
                     )
                   })()}
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm space-x-2">
+                <td className="px-4 py-4 whitespace-nowrap text-sm">
                   <Link to={`/users/${user.id}`} className="text-blue-600 hover:text-blue-800">{t('admin.auto.view')}</Link>
                   {user.role !== 'admin' && (
                     <button
                       onClick={() => impersonate(user.id)}
-                      className="text-purple-600 hover:text-purple-800"
+                      className="ms-3 rounded text-purple-600 hover:text-purple-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600"
                     >
                       🔑 Impersonate
                     </button>

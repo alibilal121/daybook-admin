@@ -1,3 +1,4 @@
+import { PageTitle } from '../../../components/ui';
 import { useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { Link, useNavigate } from 'react-router-dom';
@@ -73,7 +74,7 @@ export default function ItemImport() {
         <span className="text-ink">{t('admin.auto.bulk_import')}</span>
       </div>
 
-      <h1 className="text-2xl font-extrabold text-ink mb-1">{t('admin.auto.bulk_item_import')}</h1>
+      <PageTitle as="h1" className="mb-1">{t('admin.auto.bulk_item_import')}</PageTitle>
       <p className="text-slate mb-6">{t('admin.auto.upload_a_csv_file_exported_from_excel_preview_before_committ')}</p>
 
       {!preview && !commitResult && (

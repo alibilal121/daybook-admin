@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -24,7 +25,7 @@ export default function RevenueDashboard() {
   return (
     <div>
       <div className="mb-6">
-        <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.revenue')}</h2>
+        <PageTitle as="h2">{t('admin.auto.revenue')}</PageTitle>
         <p className="text-sm text-slate">{t('admin.auto.track_sales_refunds_and_top_courses')}</p>
       </div>
 

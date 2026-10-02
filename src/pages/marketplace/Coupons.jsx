@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import {
@@ -99,8 +100,8 @@ export default function Coupons() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight inline-flex items-center gap-2">
-            <Ticket size={22} className="text-blue-600" />{t('admin.auto.coupons')}</h2>
+          <PageTitle as="h2" className="inline-flex items-center gap-2">
+            <Ticket size={22} className="text-blue-600" />{t('admin.auto.coupons')}</PageTitle>
           <p className="text-sm text-zinc-500 mt-1">{t('admin.auto.create_discount_codes_for_your_books_students_enter_them_at_')}</p>
         </div>
         <button onClick={() => setShowNew(true)} className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 inline-flex items-center gap-2">

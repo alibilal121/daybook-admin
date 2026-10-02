@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useParams, Link } from 'react-router-dom';
@@ -89,7 +90,7 @@ export default function StoryDetail() {
       </div>
 
       <div className="bg-white rounded-2xl border border-line p-6 mb-6">
-        <h1 className="text-2xl font-extrabold tracking-tight mb-1">{story.title}</h1>
+        <PageTitle as="h1" className="mb-1">{story.title}</PageTitle>
         <p className="text-sm text-slate">{story.description}</p>
       </div>
 

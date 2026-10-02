@@ -1,3 +1,4 @@
+import { PageTitle } from '../../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -45,7 +46,7 @@ export default function PendingReview() {
         <span className="text-ink">{t('admin.auto.pending_review')}</span>
       </div>
 
-      <h1 className="text-2xl font-extrabold text-ink mb-1">{t('admin.auto.pending_review')}</h1>
+      <PageTitle as="h1" className="mb-1">{t('admin.auto.pending_review')}</PageTitle>
       <p className="text-slate mb-6">{t('admin.auto.items_waiting_for_your_approval')}</p>
 
       <div className="bg-white rounded-2xl border border-line overflow-hidden">

@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -36,7 +37,7 @@ export default function StreakSettings() {
         <span className="text-ink">{t('admin.auto.streak_settings')}</span>
       </div>
 
-      <h2 className="text-2xl font-extrabold tracking-tight mb-2">{t('admin.auto.streak_settings')}</h2>
+      <PageTitle as="h2" className="mb-2">{t('admin.auto.streak_settings')}</PageTitle>
       <p className="text-sm text-slate mb-6">{t('admin.auto.control_how_streaks_are_earned_and_saved')}</p>
 
       <div className="bg-white rounded-2xl border border-line p-6 max-w-2xl">

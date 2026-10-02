@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useCallback, useState } from 'react';
 import { useHub } from './useHub';
 import AgentOffice from './AgentOffice';
@@ -20,7 +21,7 @@ export default function AgentHub() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-extrabold tracking-tight">Agent Office</h1>
+        <PageTitle as="h1">Agent Office</PageTitle>
         <span className="text-sm text-slate">{hub.registry.length} agents</span>
         {hub.freeze && <span className="rounded-full border border-red-300 bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700">Frozen</span>}
         {!hub.checking && !hub.remoteMode && (

@@ -1,3 +1,4 @@
+import { PageTitle } from '../../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -82,8 +83,8 @@ export default function QuestsAdmin() {
       </div>
 
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.adventure_quests')}<span className="ml-3 text-sm font-normal text-slate">({quests.length} total)</span>
-        </h2>
+        <PageTitle as="h2">{t('admin.auto.adventure_quests')}<span className="ml-3 text-sm font-normal text-slate">({quests.length} total)</span>
+        </PageTitle>
         <div className="flex gap-2">
           <input
             placeholder="Filter by chain group…"

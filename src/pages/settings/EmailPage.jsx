@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { toast } from 'react-toastify';
@@ -20,7 +21,7 @@ export default function EmailPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 lg:px-8 lg:py-8">
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{t('admin.auto.email')}</h1>
+        <PageTitle as="h1">{t('admin.auto.email')}</PageTitle>
         <p className="mt-1 text-sm text-zinc-500">{t('admin.auto.configure_smtp_toggle_email_types_and_edit_templates')}</p>
       </div>
 

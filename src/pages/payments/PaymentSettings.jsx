@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -54,7 +55,7 @@ export default function PaymentSettings() {
         <span className="text-ink">{t('admin.auto.settings')}</span>
       </div>
 
-      <h2 className="text-2xl font-extrabold tracking-tight mb-2">{t('admin.auto.stripe_settings')}</h2>
+      <PageTitle as="h2" className="mb-2">{t('admin.auto.stripe_settings')}</PageTitle>
       <p className="text-sm text-slate mb-6">{t('admin.auto.without_stripe_keys_orders_can_be_created_in_manual_mode_and')}</p>
 
       <div className="bg-white rounded-2xl border border-line p-6 max-w-2xl space-y-5">

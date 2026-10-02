@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect, useRef } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import api from '../../api/client';
@@ -61,7 +62,7 @@ export default function MediaLibrary() {
   return (
     <div>
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.media_library')}</h2>
+        <PageTitle as="h2">{t('admin.auto.media_library')}</PageTitle>
         <div>
           <input
             type="file"

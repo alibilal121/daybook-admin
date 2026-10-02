@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
 import api from '../../api/client';
@@ -170,7 +171,7 @@ export default function NotificationsPage() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink">Push Notifications</h1>
+        <PageTitle as="h1">Push Notifications</PageTitle>
         <p className="text-sm text-slate">{t('admin.auto.send_pushes_schedule_campaigns_and_control_automated_reminde')}</p>
       </div>
 

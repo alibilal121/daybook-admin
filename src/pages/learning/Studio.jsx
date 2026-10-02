@@ -80,7 +80,7 @@ export default function Studio() {
   const showSave = selected?.type === 'lesson';
 
   return (
-    <div className="flex flex-col h-[calc(100vh-56px)] -m-6">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <StudioHeader
         breadcrumb={breadcrumb}
         dirty={editorMeta.dirty}
@@ -89,7 +89,7 @@ export default function Studio() {
         onSave={showSave ? handleSave : undefined}
       />
 
-      <main className="flex-1 flex flex-col min-h-0 bg-zinc-50/50">
+      <div className="flex-1 flex flex-col min-h-0 bg-zinc-50/50">
         {!selected ? (
           <StudioHome
             onSelect={pushNode}
@@ -120,7 +120,7 @@ export default function Studio() {
             onSelectUnit={(u) => pushNode({ type: 'unit', id: u.id, data: u.data })}
           />
         ) : null}
-      </main>
+      </div>
 
       {modal && (
         <NewNodeModal

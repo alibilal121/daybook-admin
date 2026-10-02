@@ -5,7 +5,8 @@ import {
 
 /**
  * Single source of truth for admin navigation.
- * Sidebar renders it, Header uses it for the breadcrumb.
+ * Full tool registry. Workspace definitions below organize these tools;
+ * sidebar shortcuts, workspace pages, breadcrumbs and search share access filtering.
  *
  * Layout rule: sidebar section -> screen, nothing deeper. Sub-headings (`group`)
  * only organise a long section; anything more detailed lives as tabs on the screen.
@@ -25,7 +26,7 @@ import {
  * key when missing, so only keys that already exist are used. New labels have
  * no key and show in English until a key is added (see docs/NAV-RESTRUCTURE.md).
  */
-export const NAV_SECTIONS = [
+const TOOL_SECTIONS = [
   {
     id: 'main',
     items: [
@@ -274,58 +275,95 @@ export const NAV_SECTIONS = [
   },
 ];
 
-/**
- * The nav entry for a pathname, using the longest matching route.
- * "/settings/gamification" resolves to Gamification › Settings, not System › Settings,
- * and "/learning/courses/42/edit" still highlights Courses.
- */
+
+const WORKSPACES = [
+  { id: 'overview', name: 'overview', icon: LayoutDashboard, sources: ['main'], primary: ['/'] },
+  { id: 'learning', name: 'learning', icon: GraduationCap, sources: ['learning', 'curriculum', 'ai'],
+    primary: ['/learning/studio', '/curriculum/studio', '/curriculum/workflow'] },
+  { id: 'people', name: 'people', icon: Users, sources: ['learners', 'chat'],
+    primary: ['/users', '/learning/learners', '/chat/reports'] },
+  { id: 'commerce', name: 'commerce', icon: ShoppingBag, sources: ['marketplace', 'payments'],
+    primary: ['/marketplace/books', '/marketplace/pending', '/payments/orders'] },
+  { id: 'engagement', name: 'engagement', icon: Trophy, sources: ['economy-game', 'content-studio'],
+    primary: ['/gamification', '/adventure', '/notifications'] },
+  { id: 'system', name: 'system', icon: Settings, sources: ['agents', 'integrations', 'system', 'docs'],
+    primary: ['/agents/office', '/settings', '/health'] },
+];
+const TOOL_GROUPS = {
+  main: 'overview', learning: 'languageCourses', curriculum: 'schoolCurriculum', ai: 'aiTools',
+  learners: 'learnerTools', chat: 'chatTools', marketplace: 'marketplace', payments: 'payments',
+  'economy-game': 'gameTools', 'content-studio': 'contentTools', agents: 'agents',
+  integrations: 'integrations', system: 'monitoring', docs: 'docs',
+};
+export const NAV_SECTIONS = WORKSPACES.map(workspace => ({
+  id: workspace.id, label: workspace.name, labelKey: `admin.redesign.${workspace.name}`,
+  descriptionKey: `admin.redesign.${workspace.name}Description`, icon: workspace.icon,
+  collapsible: workspace.id !== 'overview',
+  items: TOOL_SECTIONS.flatMap(section => {
+    const sourceItems = section.id === 'main'
+      ? section.items.filter(item => workspace.id === 'people' ? item.to === '/users' : item.to !== '/users')
+      : section.items;
+    if (!workspace.sources.includes(section.id) && !(workspace.id === 'people' && section.id === 'main')) return [];
+    return sourceItems
+      // Courses is an existing redirect to Studio. Keep the URL, remove the duplicate menu entry.
+      .filter(item => item.to !== '/learning/courses')
+      .map(item => ({ ...item, toolGroup: TOOL_GROUPS[section.id], group: undefined,
+        primary: !workspace.id || workspace.id === 'overview' || workspace.primary.includes(item.to),
+        ...(item.to === '/learning/studio' ? { aliases: ['/learning/courses'], labelKey: 'admin.redesign.studio' } : {}),
+      }));
+  }),
+}));
+export function navLabel(entry, translate = key => key) {
+  const value = entry.labelKey ? translate(entry.labelKey) : null;
+  return value && value !== entry.labelKey ? value : entry.label;
+}
+export function canAccessNav(item, features, role) {
+  if (item.roles && !item.roles.includes(role)) return false;
+  return !item.feature || features === 'all' || (Array.isArray(features) && features.includes(item.feature));
+}
+export function getVisibleNav(features = null, role) {
+  return NAV_SECTIONS.map(section => ({
+    ...section, items: section.items.filter(item => canAccessNav(item, features, role)),
+  })).filter(section => section.items.length > 0);
+}
+export function workspaceLink(section) {
+  return { to: `/workspace/${section.id}`, label: 'All tools', labelKey: 'admin.redesign.allTools', primary: true };
+}
 export function findActiveNav(pathname) {
   let match = null;
-
   for (const section of NAV_SECTIONS) {
+    if (pathname === `/workspace/${section.id}` && section.collapsible) return { section, item: workspaceLink(section) };
     for (const item of section.items) {
-      const hit =
-        item.to === '/'
-          ? pathname === '/'
-          : pathname === item.to || pathname.startsWith(`${item.to}/`);
-
-      if (hit && (!match || item.to.length > match.item.to.length)) {
-        match = { section, item };
+      for (const path of [item.to, ...(item.aliases || [])]) {
+        const hit = path === '/' ? pathname === '/' : pathname === path || pathname.startsWith(`${path}/`);
+        if (hit && (!match || path.length > match.length)) match = { section, item, length: path.length };
       }
     }
   }
-
   return match;
 }
-
-/** Pages matching a query, best matches first (label prefix, label, section, then path). */
-export function searchNav(query, features = null) {
-  const q = query.trim().toLowerCase();
-  if (!q) return [];
-
-  const canSee = (obj) => {
-    if (!obj.feature) return true;
-    if (features === null) return false;
-    if (features === 'all') return true;
-    return Array.isArray(features) && features.includes(obj.feature);
-  };
-  const results = [];
-
-  for (const section of NAV_SECTIONS) {
-    if (!canSee(section)) continue;
-    for (const item of section.items) {
-      if (!canSee(item)) continue;
-      const label = item.label.toLowerCase();
-      let rank = -1;
-
-      if (label.startsWith(q)) rank = 0;
-      else if (label.includes(q)) rank = 1;
-      else if (section.label?.toLowerCase().includes(q)) rank = 2;
-      else if (item.to.toLowerCase().includes(q)) rank = 3;
-
-      if (rank >= 0) results.push({ section, item, rank });
-    }
-  }
-
-  return results.sort((a, b) => a.rank - b.rank);
+export function getSidebarNav(features, role, pathname) {
+  const active = findActiveNav(pathname);
+  return getVisibleNav(features, role).map(section => ({
+    ...section,
+    items: [
+      ...(section.collapsible ? [workspaceLink(section)] : []),
+      ...section.items.filter(item => item.primary || active?.item.to === item.to),
+    ],
+  }));
+}
+export function matchesNavQuery(item, section, query, translate = key => key) {
+  const needle = query.trim().toLocaleLowerCase();
+  return !needle || [navLabel(item, translate), item.label, navLabel(section, translate), item.to,
+    translate(`admin.redesign.${item.toolGroup}`)]
+    .some(value => value?.toLocaleLowerCase().includes(needle));
+}
+export function searchNav(query, features = null, role, translate = key => key) {
+  if (!query.trim()) return [];
+  const needle = query.trim().toLocaleLowerCase();
+  return getVisibleNav(features, role).flatMap(section =>
+    section.items.filter(item => matchesNavQuery(item, section, query, translate)).map(item => ({
+      section, item, rank: navLabel(item, translate).toLocaleLowerCase().startsWith(needle) ? 0 : 1,
+    }))
+  ).sort((a, b) => a.rank - b.rank);
 }

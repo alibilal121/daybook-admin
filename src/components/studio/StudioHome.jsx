@@ -6,9 +6,12 @@ import {
 } from 'lucide-react';
 import { useLocale } from '../../contexts/LocaleContext';
 import api from '../../api/client';
+import { Button, Input, PageHeader } from '../ui';
+import useAdminCopy from '../../hooks/useAdminCopy';
 
 export default function StudioHome({ onSelect, onNewCourse, onImport, onMedia, refreshKey = 0 }) {
   const { t } = useLocale();
+  const copy = useAdminCopy();
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -30,48 +33,19 @@ export default function StudioHome({ onSelect, onNewCourse, onImport, onMedia, r
   });
 
   return (
-    <div className="flex-1 overflow-y-auto bg-zinc-50/50 p-6">
-      <div className="max-w-5xl mx-auto">
+    <div className="min-h-0 flex-1 overflow-y-auto bg-zinc-50/50 px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-7xl">
 
-        <div className="flex items-center justify-between gap-3 mb-5 flex-wrap">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-zinc-900 flex items-center gap-2">
-              <BookOpen size={20} className="text-emerald-600" />
-              {t('admin.studio.yourCourses')}
-            </h1>
-            <p className="text-xs text-zinc-500 mt-1">
-              {t('admin.studio.homeSubtitle')}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="relative">
-              <Search size={13} className="absolute start-2.5 top-1/2 -translate-y-1/2 text-zinc-400" />
-              <input
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                placeholder={t('admin.studio.search')}
-                className="h-9 ps-8 pe-3 w-48 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-200"
-              />
-            </div>
-            <button
-              onClick={onImport}
-              className="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg border border-zinc-200 bg-white text-zinc-700 text-xs font-medium hover:bg-zinc-50"
-            >
-              <Upload size={13} /> {t('admin.studio.import')}
-            </button>
-            <button
-              onClick={onMedia}
-              className="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg border border-zinc-200 bg-white text-zinc-700 text-xs font-medium hover:bg-zinc-50"
-            >
-              <ImageIcon size={13} /> {t('admin.studio.media')}
-            </button>
-            <button
-              onClick={onNewCourse}
-              className="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700"
-            >
-              <Plus size={13} /> {t('admin.studio.newCourse')}
-            </button>
-          </div>
+        <PageHeader title={copy('admin.redesign.studio')} description={copy('admin.redesign.studioDescription')}
+          actions={<>
+            <Button variant="secondary" onClick={onImport}><Upload aria-hidden="true" size={15} />{t('admin.studio.import')}</Button>
+            <Button variant="secondary" onClick={onMedia}><ImageIcon aria-hidden="true" size={15} />{t('admin.studio.media')}</Button>
+            <Button onClick={onNewCourse}><Plus aria-hidden="true" size={15} />{t('admin.studio.newCourse')}</Button>
+          </>} />
+        <div className="relative mb-6 max-w-md">
+          <Search aria-hidden="true" size={15} className="pointer-events-none absolute start-3 top-2.5 text-zinc-400" />
+          <Input value={search} onChange={event => setSearch(event.target.value)} className="ps-9"
+            aria-label={t('admin.studio.search')} placeholder={t('admin.studio.search')} />
         </div>
 
         {loading ? (
@@ -99,7 +73,7 @@ export default function StudioHome({ onSelect, onNewCourse, onImport, onMedia, r
               <button
                 key={c.id}
                 onClick={() => onSelect({ type: 'course', id: c.id, data: c })}
-                className="group text-start bg-white rounded-xl border border-zinc-200 p-4 hover:border-emerald-300 hover:bg-emerald-50/20 transition"
+                className="group text-start bg-white rounded-xl border border-zinc-200 p-4 hover:border-emerald-300 hover:bg-emerald-50/20 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600"
               >
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div className="text-3xl">{c.icon || '📘'}</div>

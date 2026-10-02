@@ -97,6 +97,10 @@ export function EmptyState({ icon: Icon, title, description, action }) {
   );
 }
 
+export function PageTitle({ as: Tag = 'h1', children, className = '' }) {
+  return <Tag className={"text-2xl font-semibold tracking-tight text-zinc-900 " + className}>{children}</Tag>;
+}
+
 export function PageHeader({ breadcrumbs, title, description, actions }) {
   const { t } = useLocale();
   return (
@@ -113,10 +117,10 @@ export function PageHeader({ breadcrumbs, title, description, actions }) {
       )}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{title}</h1>
+          <PageTitle>{title}</PageTitle>
           {description && <p className="mt-1 text-sm text-zinc-500">{description}</p>}
         </div>
-        {actions && <div className="flex items-center gap-2">{actions}</div>}
+        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
     </div>
   );

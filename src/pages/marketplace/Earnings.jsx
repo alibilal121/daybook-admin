@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { getEarnings, markPaid } from '../../api/marketplace';
@@ -47,7 +48,7 @@ export default function Earnings() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.earnings')}</h2>
+          <PageTitle as="h2">{t('admin.auto.earnings')}</PageTitle>
           <p className="text-sm text-zinc-500 mt-1">{t('admin.auto.creator_revenue_share_and_payouts')}</p>
         </div>
         <div className="flex gap-2">

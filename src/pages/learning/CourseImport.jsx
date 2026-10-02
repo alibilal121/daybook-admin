@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useNavigate, Link } from 'react-router-dom';
@@ -69,7 +70,7 @@ export default function CourseImport() {
       </div>
 
       <div className="mb-6">
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink">📥 Import Course</h1>
+        <PageTitle as="h1">📥 Import Course</PageTitle>
         <p className="text-sm text-slate">{t('admin.auto.upload_a_json_file_exported_from_another_daybook_instance_or')}</p>
       </div>
 

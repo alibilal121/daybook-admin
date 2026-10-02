@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link, useNavigate } from 'react-router-dom';
@@ -70,7 +71,7 @@ function AdminOverview() {
   return (
     <div>
       <div className="mb-6">
-        <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.marketplace')}</h2>
+        <PageTitle as="h2">{t('admin.auto.marketplace')}</PageTitle>
         <p className="text-sm text-zinc-500 mt-1">{t('admin.auto.teacher_authored_books_sold_to_students')}</p>
       </div>
 
@@ -159,7 +160,7 @@ function TeacherDashboard() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.my_books')}</h2>
+          <PageTitle as="h2">{t('admin.auto.my_books')}</PageTitle>
           <p className="text-sm text-zinc-500 mt-1">{t('admin.auto.create_and_manage_the_books_you_sell_on_the_marketplace')}</p>
         </div>
         <button onClick={() => setShowNew(true)} className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 inline-flex items-center gap-2">

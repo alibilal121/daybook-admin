@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -210,7 +211,7 @@ export default function Applications() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.teacher_applications')}</h2>
+          <PageTitle as="h2">{t('admin.auto.teacher_applications')}</PageTitle>
           <p className="text-sm text-zinc-500 mt-1">{t('admin.auto.review_and_approve_teachers_who_want_to_sell_on_the_marketpl')}</p>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { PageTitle } from '../components/ui';
 import { useState, useEffect } from 'react'
 import { useLocale } from '../contexts/LocaleContext';
 import api from '../api/client'
@@ -28,7 +29,7 @@ export default function ActivityLog() {
 
   return (
     <div>
-      <h2 className="text-2xl font-extrabold tracking-tight mb-6">{t('admin.auto.activity_log')}</h2>
+      <PageTitle as="h2" className="mb-6">{t('admin.auto.activity_log')}</PageTitle>
       <div className="bg-white shadow rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">

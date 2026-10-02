@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -43,7 +44,7 @@ export default function IntegrationsPage() {
     <div className="mx-auto max-w-5xl px-4 py-6 lg:px-8 lg:py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{t('admin.auto.integrations')}</h1>
+        <PageTitle as="h1">{t('admin.auto.integrations')}</PageTitle>
         <p className="mt-1 text-sm text-zinc-500">{t('admin.auto.third_party_services_connected_to_your_daybook_app_configure')}</p>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <div className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-sm">

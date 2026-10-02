@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -54,7 +55,7 @@ export default function ExerciseGenerator() {
         <span className="text-ink">{t('admin.auto.exercises')}</span>
       </div>
 
-      <h2 className="text-2xl font-extrabold tracking-tight mb-2">{t('admin.auto.generate_exercises')}</h2>
+      <PageTitle as="h2" className="mb-2">{t('admin.auto.generate_exercises')}</PageTitle>
       <p className="text-sm text-slate mb-6">{t('admin.auto.paste_a_word_list_one_per_line_format')}<code>word = translation</code>).
       </p>
 

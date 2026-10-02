@@ -13,7 +13,7 @@ export default function StudioHeader({
   if (breadcrumb.length === 0) return null;
 
   return (
-    <header className="flex items-center gap-3 px-6 h-11 border-b border-zinc-200 bg-white shrink-0">
+    <header className="flex min-h-12 shrink-0 flex-wrap items-center gap-3 border-b border-zinc-200 bg-white px-4 py-2 sm:px-6 lg:px-8">
       <div className="flex items-center gap-2 text-sm min-w-0">
         {breadcrumb.map((crumb, i) => (
           <span key={i} className="flex items-center gap-2 min-w-0">
@@ -36,7 +36,7 @@ export default function StudioHeader({
 
       <div className="flex-1" />
 
-      <div className="text-[11px] text-zinc-400 flex items-center gap-1.5">
+      <div role="status" className="flex items-center gap-1.5 text-xs text-zinc-500">
         {saving ? (
           <><Loader2 size={11} className="animate-spin" /> {t('admin.studio.saving')}</>
         ) : dirty ? (

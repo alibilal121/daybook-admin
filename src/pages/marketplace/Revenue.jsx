@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import {
@@ -70,7 +71,7 @@ export default function Revenue() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.revenue_report')}</h2>
+          <PageTitle as="h2">{t('admin.auto.revenue_report')}</PageTitle>
           <p className="text-sm text-zinc-500 mt-1">{t('admin.auto.platform_wide_earnings_from_marketplace_book_sales')}</p>
         </div>
       </div>

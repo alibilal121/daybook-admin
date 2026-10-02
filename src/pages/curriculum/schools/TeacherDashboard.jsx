@@ -1,3 +1,4 @@
+import { PageTitle } from '../../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -22,7 +23,7 @@ export default function TeacherDashboard() {
 
   return (
     <div className="p-8 max-w-5xl">
-      <h1 className="text-2xl font-extrabold text-ink mb-1">{t('admin.auto.my_classes')}</h1>
+      <PageTitle as="h1" className="mb-1">{t('admin.auto.my_classes')}</PageTitle>
       <p className="text-slate mb-8">{t('admin.auto.view_your_students_progress')}</p>
 
       {classes.length === 0 ? (

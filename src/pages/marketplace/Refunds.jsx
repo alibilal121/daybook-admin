@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -91,7 +92,7 @@ export default function Refunds() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.orders_refunds')}</h2>
+          <PageTitle as="h2">{t('admin.auto.orders_refunds')}</PageTitle>
           <p className="text-sm text-zinc-500 mt-1">{t('admin.auto.review_marketplace_orders_and_issue_refunds')}</p>
         </div>
         <button onClick={load} className="text-xs px-3 py-2 rounded-lg border hover:bg-zinc-50 inline-flex items-center gap-1">

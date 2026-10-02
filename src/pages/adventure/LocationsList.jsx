@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link, useNavigate } from 'react-router-dom';
@@ -32,7 +33,7 @@ export default function LocationsList() {
     <div className="p-8">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-extrabold text-ink">{t('admin.auto.adventure_locations')}</h1>
+          <PageTitle as="h1">{t('admin.auto.adventure_locations')}</PageTitle>
           <p className="text-slate mt-1">{t('admin.auto.map_nodes_students_discover_as_they_complete_lessons')}</p>
         </div>
         <button

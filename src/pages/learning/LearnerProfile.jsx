@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useParams, Link } from 'react-router-dom';
@@ -45,7 +46,7 @@ export default function LearnerProfile() {
         <div className="flex items-center gap-4">
           <div className="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center text-white"><User size={32} /></div>
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight">{user.username}</h1>
+            <PageTitle as="h1">{user.username}</PageTitle>
             <div className="text-white/80 text-sm">{user.email}</div>
             <div className="text-white/60 text-xs mt-1">
               Joined {new Date(user.created_at).toLocaleDateString()}

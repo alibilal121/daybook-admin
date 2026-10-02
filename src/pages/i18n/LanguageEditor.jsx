@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useParams, Link, useNavigate } from 'react-router-dom';
@@ -104,9 +105,9 @@ export default function LanguageEditor() {
 
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-ink">
+          <PageTitle as="h1">
             Edit {code.toUpperCase()} translations
-          </h1>
+          </PageTitle>
           <p className="text-sm text-slate">
             {filledCount} / {totalCount} filled · {completeness}% complete
             {missingCount > 0 && (

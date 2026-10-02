@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -22,7 +23,7 @@ export default function ChatStats() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink">Chat Moderation</h1>
+        <PageTitle as="h1">Chat Moderation</PageTitle>
         <p className="text-sm text-slate">{t('admin.auto.monitor_and_moderate_all_user_conversations')}</p>
       </div>
 

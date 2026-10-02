@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { toast } from 'react-toastify';
@@ -109,9 +110,9 @@ export default function RoleplayConfig() {
 
   return (
     <div>
-      <h1 className="text-2xl font-extrabold tracking-tight text-ink mb-1">
+      <PageTitle as="h1" className="mb-1">
         AI Roleplay Config
-      </h1>
+      </PageTitle>
       <p className="text-sm text-slate mb-6">{t('admin.auto.control_who_can_access_ai_roleplay_and_what_rewards_they_ear')}</p>
 
       {/* Stats */}

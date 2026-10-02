@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { toast } from 'react-toastify';
@@ -117,7 +118,7 @@ export default function GameSettings() {
 
   return (
     <div className="p-8 max-w-2xl">
-      <h1 className="text-2xl font-extrabold text-ink mb-1">{t('admin.auto.game_settings')}</h1>
+      <PageTitle as="h1" className="mb-1">{t('admin.auto.game_settings')}</PageTitle>
       <p className="text-slate mb-6">
         Control how hearts and refills work for all learners. Changes apply
         immediately to every client (web and mobile).

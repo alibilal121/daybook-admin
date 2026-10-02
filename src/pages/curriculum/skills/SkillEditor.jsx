@@ -1,3 +1,4 @@
+import { PageTitle } from '../../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { useParams, useNavigate, Link } from 'react-router-dom';
@@ -139,9 +140,9 @@ export default function SkillEditor() {
       </div>
 
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-extrabold text-ink">
+        <PageTitle as="h1">
           {isNew ? 'New Skill' : 'Edit Skill'}
-        </h1>
+        </PageTitle>
         <div className="flex gap-2">
           {!isNew && (
             <Link

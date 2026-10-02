@@ -1,3 +1,4 @@
+import { PageTitle } from '../../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { useSearchParams } from 'react-router-dom';
@@ -65,7 +66,7 @@ export default function CrudPage({ title, subtitle, api, columns, fields, filter
     <div className="p-8">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-extrabold text-ink">{title}</h1>
+          <PageTitle as="h1">{title}</PageTitle>
           {subtitle && <p className="text-slate mt-1">{subtitle}</p>}
         </div>
         <button onClick={() => setEditing({})} className="h-10 px-5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700">+ New</button>

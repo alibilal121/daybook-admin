@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -35,7 +36,7 @@ export default function CurriculumOverview() {
 
   return (
     <div className="p-8">
-      <h1 className="text-2xl font-extrabold text-ink mb-1">{t('admin.auto.school_curriculum')}</h1>
+      <PageTitle as="h1" className="mb-1">{t('admin.auto.school_curriculum')}</PageTitle>
       <p className="text-slate mb-8">{t('admin.auto.iraqi_k_12_grades_subjects_skills_items_mock_exams')}</p>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

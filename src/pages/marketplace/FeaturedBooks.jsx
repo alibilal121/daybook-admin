@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -67,7 +68,7 @@ export default function FeaturedBooks() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.featured_books')}</h2>
+          <PageTitle as="h2">{t('admin.auto.featured_books')}</PageTitle>
           <p className="text-sm text-zinc-500 mt-1">{t('admin.auto.hand_pick_books_shown_at_the_top_of_the_storefront_drag_to_r')}</p>
         </div>
         <button onClick={() => setShowPicker(true)} className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 inline-flex items-center gap-2">

@@ -1,3 +1,4 @@
+import { PageTitle } from '../components/ui';
 import { useState, useEffect } from 'react'
 import { useLocale } from '../contexts/LocaleContext';
 import api from '../api/client'
@@ -39,7 +40,7 @@ export default function SystemHealth() {
 
   return (
     <div>
-      <h2 className="text-2xl font-extrabold tracking-tight mb-6">{t('admin.auto.system_health')}</h2>
+      <PageTitle as="h2" className="mb-6">{t('admin.auto.system_health')}</PageTitle>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <div className="bg-white rounded-2xl border border-line p-6">
           <h3 className="text-slate text-sm">{t('admin.auto.api_status')}</h3>

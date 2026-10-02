@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Save, Loader2, Sparkles, ImageIcon, X } from 'lucide-react';
@@ -77,8 +78,8 @@ export default function Storefront() {
     <div className="max-w-3xl">
       <div className="flex justify-between items-start mb-6">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight inline-flex items-center gap-2">
-            <Sparkles size={22} className="text-emerald-600" />{t('admin.auto.storefront')}</h2>
+          <PageTitle as="h2" className="inline-flex items-center gap-2">
+            <Sparkles size={22} className="text-emerald-600" />{t('admin.auto.storefront')}</PageTitle>
           <p className="text-sm text-zinc-500 mt-1">{t('admin.auto.customize_the_marketplace_home_page_hero')}</p>
         </div>
         <button onClick={save} disabled={saving}

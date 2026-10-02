@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -69,7 +70,7 @@ export default function QuestsManager() {
       </div>
 
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.daily_quests')}</h2>
+        <PageTitle as="h2">{t('admin.auto.daily_quests')}</PageTitle>
         <button onClick={() => setShowNew(true)}
           className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
           + New Quest

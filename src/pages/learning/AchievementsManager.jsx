@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import api from '../../api/client';
@@ -81,7 +82,7 @@ export default function AchievementsManager() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.achievements')}</h2>
+          <PageTitle as="h2">{t('admin.auto.achievements')}</PageTitle>
           <p className="text-sm text-slate">{t('admin.auto.reward_learners_for_hitting_milestones')}</p>
         </div>
         <button onClick={() => { setShowNew(true); setEditing(null); setForm(emptyForm); }}

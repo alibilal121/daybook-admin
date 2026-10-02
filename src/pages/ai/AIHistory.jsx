@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -26,7 +27,7 @@ export default function AIHistory() {
         <span className="text-ink">{t('admin.auto.history')}</span>
       </div>
 
-      <h2 className="text-2xl font-extrabold tracking-tight mb-6">{t('admin.auto.generation_history')}</h2>
+      <PageTitle as="h2" className="mb-6">{t('admin.auto.generation_history')}</PageTitle>
 
       <div className="bg-white rounded-2xl border border-line overflow-x-auto">
         <table className="w-full text-sm">

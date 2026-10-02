@@ -1,11 +1,14 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle, XCircle, AlertTriangle, BookOpen } from 'lucide-react';
 import { getBookFull, verifyBook, approveBook, rejectBook } from '../../api/marketplace';
 import { toast } from 'react-toastify';
+import useAdminCopy from '../../hooks/useAdminCopy';
 
-export default function BookReview() {
+export default function BookReview({ readOnly = false }) {
+  const copy = useAdminCopy();
   const { t } = useLocale();
   const { id } = useParams();
   const nav = useNavigate();
@@ -54,12 +57,12 @@ export default function BookReview() {
 
   return (
     <div>
-      <Link to="/marketplace/pending" className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900 mb-4">
-        <ArrowLeft size={14} />{t('admin.auto.back_to_pending')}</Link>
+      <Link to={readOnly ? "/marketplace/books" : "/marketplace/pending"} className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900 mb-4">
+        <ArrowLeft size={14} className="rtl:rotate-180" />{readOnly ? copy('admin.redesign.allBooks') : t('admin.auto.back_to_pending')}</Link>
 
       <div className="flex justify-between items-start mb-6">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight">{book.title_ar}</h2>
+          <PageTitle as="h2">{book.title_ar}</PageTitle>
           {book.title_en && <div className="text-zinc-500">{book.title_en}</div>}
           <div className="text-sm text-zinc-500 mt-2">
             by <span className="font-medium text-zinc-900">{book.creator_name}</span>
@@ -67,7 +70,7 @@ export default function BookReview() {
             {book.subject_name && <> · {book.subject_name}</>}
           </div>
         </div>
-        <div className="flex gap-2">
+        {!readOnly && <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setShowReject(true)}
             disabled={busy}
@@ -82,7 +85,7 @@ export default function BookReview() {
             title={!verify?.ready ? 'Fix verification problems first' : ''}
           >
             <CheckCircle size={16} />{t('admin.auto.approve_publish')}</button>
-        </div>
+        </div>}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -147,7 +150,7 @@ export default function BookReview() {
         </div>
       </div>
 
-      {showReject && (
+      {showReject && !readOnly && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setShowReject(false)}>
           <div className="bg-white rounded-xl max-w-md w-full p-6" onClick={e => e.stopPropagation()}>
             <h3 className="font-semibold mb-3">{t('admin.auto.reject_book')}</h3>

@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -51,7 +52,7 @@ export default function StoryGenerator() {
         <span className="text-ink">{t('admin.auto.story')}</span>
       </div>
 
-      <h2 className="text-2xl font-extrabold tracking-tight mb-2">{t('admin.auto.generate_story')}</h2>
+      <PageTitle as="h2" className="mb-2">{t('admin.auto.generate_story')}</PageTitle>
       <p className="text-sm text-slate mb-6">{t('admin.auto.create_a_dialogue_based_learning_story')}</p>
 
       <div className="bg-white rounded-2xl border border-line p-6 mb-6">

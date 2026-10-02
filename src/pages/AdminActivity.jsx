@@ -1,3 +1,4 @@
+import { PageTitle } from '../components/ui';
 import { useState, useEffect } from 'react'
 import { useLocale } from '../contexts/LocaleContext';
 import api from '../api/client'
@@ -58,7 +59,7 @@ export default function AdminActivity() {
   return (
     <div>
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.admin_activity_log')}</h2>
+        <PageTitle as="h2">{t('admin.auto.admin_activity_log')}</PageTitle>
         <div className="flex gap-2">
           <select
             value={filter}

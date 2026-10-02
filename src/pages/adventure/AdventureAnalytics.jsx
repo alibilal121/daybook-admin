@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { adventureApi } from '../../api/adventure';
@@ -101,7 +102,7 @@ export default function AdventureAnalytics() {
 
   return (
     <div className="p-8 max-w-6xl">
-      <h1 className="text-2xl font-extrabold text-ink mb-1">{t('admin.auto.adventure_analytics')}</h1>
+      <PageTitle as="h1" className="mb-1">{t('admin.auto.adventure_analytics')}</PageTitle>
       <p className="text-slate mb-8">{t('admin.auto.progression_quests_and_gem_economy')}</p>
 
       {/* Top stats */}

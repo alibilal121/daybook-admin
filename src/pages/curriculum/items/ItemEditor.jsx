@@ -1,3 +1,4 @@
+import { PageTitle } from '../../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { useParams, useNavigate, Link } from 'react-router-dom';
@@ -181,7 +182,7 @@ export default function ItemEditor() {
       </div>
 
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-extrabold text-ink">{isNew ? 'New Item' : 'Edit Item'}</h1>
+        <PageTitle as="h1">{isNew ? 'New Item' : 'Edit Item'}</PageTitle>
         <div className="flex gap-2">
           <button onClick={validateOnly} className="h-10 px-5 rounded-xl border border-line font-bold text-ink hover:bg-zinc-50">
             ✓ Validate

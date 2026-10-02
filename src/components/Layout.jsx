@@ -14,7 +14,7 @@ const ROOT_STYLE = {
   height: '100dvh',
 };
 
-export default function Layout({ children }) {
+export default function Layout({ children, fullHeight = false }) {
   const { t, isRtl } = useLocale();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { isImpersonating, stopImpersonation, user, features } = useAuth();
@@ -47,7 +47,7 @@ export default function Layout({ children }) {
     >
       <Sidebar open={sidebarOpen} setOpen={setSidebarOpen} />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <Header toggleSidebar={() => setSidebarOpen((isOpen) => !isOpen)} />
 
         {isImpersonating && (
@@ -71,7 +71,7 @@ export default function Layout({ children }) {
           </div>
         )}
 
-        <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        <main className={fullHeight ? "flex min-h-0 flex-1 flex-col overflow-hidden" : "min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8"}>{children}</main>
       </div>
     </div>
   );

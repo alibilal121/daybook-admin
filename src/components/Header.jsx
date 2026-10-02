@@ -3,7 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { ChevronDown, ChevronRight, LogOut, Menu, Settings } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import NotificationBell from './NotificationBell';
-import { findActiveNav } from './navConfig';
+import { findActiveNav, navLabel } from './navConfig';
+import useAdminCopy from '../hooks/useAdminCopy';
 import { useLocale } from '../contexts/LocaleContext';
 import LanguageSwitcher from './LanguageSwitcher';
 
@@ -75,7 +76,7 @@ function AccountMenu() {
         aria-controls={open ? 'account-menu' : undefined}
         aria-label={t('admin.header.accountMenu')}
         className={cx(
-          'flex cursor-pointer items-center gap-2 rounded-full p-1 transition-colors hover:bg-zinc-100 sm:pr-2.5',
+          'flex cursor-pointer items-center gap-2 rounded-full p-1 transition-colors hover:bg-zinc-100 sm:pe-2.5',
           open && 'bg-zinc-100',
           focusRing,
         )}
@@ -96,7 +97,7 @@ function AccountMenu() {
       {open && (
         <div
           id="account-menu"
-          className="absolute right-0 top-full mt-2 w-64 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg shadow-zinc-900/5"
+          className="absolute end-0 top-full mt-2 w-64 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg shadow-zinc-900/5"
         >
           <div className="flex items-center gap-3 px-2.5 py-2">
             <Avatar name={name} />
@@ -139,6 +140,7 @@ function AccountMenu() {
 
 export default function Header({ toggleSidebar }) {
   const { t } = useLocale();
+  const copy = useAdminCopy();
   const { pathname } = useLocation();
   const active = findActiveNav(pathname);
 
@@ -149,7 +151,7 @@ export default function Header({ toggleSidebar }) {
         onClick={toggleSidebar}
         aria-label={t('admin.header.openNav')}
         className={cx(
-          '-ml-1.5 cursor-pointer rounded-lg p-1.5 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 md:hidden',
+          '-ms-1.5 cursor-pointer rounded-lg p-1.5 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 md:hidden',
           focusRing,
         )}
       >
@@ -160,14 +162,14 @@ export default function Header({ toggleSidebar }) {
         <ol className="flex items-center gap-1.5 text-sm">
           {active?.section.label && (
             <>
-              <li className="truncate text-zinc-500">{active.section.labelKey ? t(active.section.labelKey) : active.section.label}</li>
+              <li className="truncate text-zinc-500">{navLabel(active.section, copy)}</li>
               <li aria-hidden="true" className="shrink-0">
-                <ChevronRight className="h-3.5 w-3.5 text-zinc-300" />
+                <ChevronRight className="h-3.5 w-3.5 text-zinc-300 rtl:rotate-180" />
               </li>
             </>
           )}
-          <li aria-current="page" className="shrink-0 font-medium text-zinc-900">
-            {active ? (active.item.labelKey ? t(active.item.labelKey) : active.item.label) : t('admin.header.adminPanel')}
+          <li aria-current="page" className="min-w-0 truncate font-medium text-zinc-900">
+            {active ? navLabel(active.item, copy) : t('admin.header.adminPanel')}
           </li>
         </ol>
       </nav>

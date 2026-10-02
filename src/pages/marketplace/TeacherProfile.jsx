@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { getMyProfile, updateMyProfile, mediaUrl } from '../../api/marketplace';
@@ -46,7 +47,7 @@ export default function TeacherProfile() {
       <div className="flex items-center gap-3 mb-6">
         <UserCircle size={32} className="text-blue-600" />
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.creator_profile')}</h2>
+          <PageTitle as="h2">{t('admin.auto.creator_profile')}</PageTitle>
           <p className="text-sm text-zinc-500">{t('admin.auto.shown_on_your_marketplace_books_and_used_to_send_payouts')}</p>
         </div>
       </div>

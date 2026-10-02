@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { clipsApi } from '../../api/clipsApi';
 import { useLocale } from '../../contexts/LocaleContext';
@@ -128,7 +129,7 @@ export default function VocabularyManager() {
 
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight">{t('common.vocabulary')}</h2>
+          <PageTitle as="h2">{t('common.vocabulary')}</PageTitle>
           <p className="text-sm text-slate">{words.length} words in {course?.name}</p>
         </div>
         <div className="flex gap-2">

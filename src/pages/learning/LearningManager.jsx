@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -38,7 +39,7 @@ export default function LearningManager() {
   return (
     <div>
       <div className="mb-6">
-        <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.learningManager.title')}</h2>
+        <PageTitle as="h2">{t('admin.learningManager.title')}</PageTitle>
         <p className="text-sm text-slate mt-1">{t('admin.auto.complete_control_over_your_learning_platform_content_analyti')}</p>
       </div>
 

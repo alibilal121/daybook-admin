@@ -1,3 +1,4 @@
+import { PageTitle } from '../../components/ui';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import api from '../../api/client';
@@ -47,7 +48,7 @@ export default function SpeakingQueue() {
   return (
     <div>
       <div className="mb-6">
-        <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.speaking_submissions')}</h2>
+        <PageTitle as="h2">{t('admin.auto.speaking_submissions')}</PageTitle>
         <p className="text-sm text-slate">{t('admin.auto.listen_to_learners_speaking_exercises_and_grade_them')}</p>
       </div>
 
