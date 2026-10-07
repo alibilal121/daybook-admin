@@ -1,0 +1,325 @@
+/* ═══════════════════════════════════════════════════════════════
+   Erydu Lesson Framework — figures-stages
+   Auto-extracted from lesson-g12-bio-1-1-10
+   2026-10-05T14:07:48.891Z
+   ═══════════════════════════════════════════════════════════════ */
+
+.lesson-custom-scope .f-body{left:8%;top:30%;width:9rem;height:6.1rem;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 170 110%22%3E%3Cdefs%3E%3CradialGradient id=%22a%22 cx=%22.4%22 cy=%22.3%22 r=%22.9%22%3E%3Cstop offset=%220%22 stop-color=%22%239bc06b%22/%3E%3Cstop offset=%221%22 stop-color=%22%23456b2c%22/%3E%3C/radialGradient%3E%3C/defs%3E%0A%3Cellipse cx=%2286%22 cy=%2258%22 rx=%2278%22 ry=%2244%22 fill=%22url(%23a)%22 stroke=%22%232f4d1d%22 stroke-width=%224%22/%3E%3Cellipse cx=%2286%22 cy=%2276%22 rx=%2252%22 ry=%2222%22 fill=%22%23d9e7a8%22 opacity=%22.55%22/%3E%0A%3Ccircle cx=%2252%22 cy=%2240%22 r=%2211%22 fill=%22%23fff%22 stroke=%22%232f4d1d%22 stroke-width=%223%22/%3E%3Ccircle cx=%2255%22 cy=%2241%22 r=%225.5%22 fill=%22%231b2a10%22/%3E%3Cg fill=%22%232f4d1d%22 opacity=%22.4%22%3E%3Ccircle cx=%22100%22 cy=%2236%22 r=%225%22/%3E%3Ccircle cx=%22120%22 cy=%2252%22 r=%224%22/%3E%3Ccircle cx=%2290%22 cy=%2254%22 r=%224%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+
+.lesson-custom-scope .f-tail{left:calc(8% + 7.5rem);top:calc(30% + 1.4rem);width:10rem;height:3.3rem;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 220 70%22%3E%3Cdefs%3E%3ClinearGradient id=%22a%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%235f8a3c%22/%3E%3Cstop offset=%221%22 stop-color=%22%23b9d68a%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%3Cpath d=%22M0,35 C40,4 130,2 218,34 C130,66 40,68 0,35Z%22 fill=%22url(%23a)%22 stroke=%22%232f4d1d%22 stroke-width=%224%22/%3E%3Cpath d=%22M10,35 C70,30 140,32 200,34%22 fill=%22none%22 stroke=%22%232f4d1d%22 stroke-width=%223%22 opacity=%22.5%22/%3E%3C/svg%3E") center/contain no-repeat;transform-origin:0 50%;transition:transform .8s ease}
+
+.lesson-custom-scope .f-legs{left:calc(8% + 1.6rem);top:calc(30% + 4.5rem);width:5.4rem;height:3.7rem;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 150 100%22%3E%3Cg fill=%22%236f9a45%22 stroke=%22%232f4d1d%22 stroke-width=%224%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20,10 C50,10 66,30 62,52 L98,74 L88,86 L48,70 C24,62 8,40 20,10Z%22/%3E%3Cpath d=%22M100,10 C128,12 142,34 136,54 L146,84 L132,90 L112,64 C94,52 86,30 100,10Z%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;opacity:0;transform:scale(.4);transform-origin:50% 0;transition:opacity .6s,transform .6s}
+
+.lesson-custom-scope .f-lens{right:4%;top:8%;width:7.4rem;height:7.4rem;border-radius:50%;border:.28rem solid #cfeee6;background:radial-gradient(circle at 40% 35%,#173f3b,#0a2724)}
+
+.lesson-custom-scope .f-cell{right:calc(4% + 1.2rem);top:calc(8% + 1.2rem);width:5rem;height:5rem;border-radius:50%;background:radial-gradient(circle at 38% 30%,#e3f8ef,#86d3bb);border:.15rem solid #2c9a83;transition:opacity .8s,transform .8s}
+
+.lesson-custom-scope .f-ly{right:calc(4% + 2.4rem);top:calc(8% + 3.1rem);width:1.1rem;height:1.1rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe3a8,#f59e0b);border:.07rem solid #7c3a06;z-index:2}
+
+.lesson-custom-scope .f-en{right:calc(4% + 2.75rem);top:calc(8% + 3.45rem);width:.5rem;height:.5rem;border-radius:50%;background:#7c3a06;box-shadow:-1.5rem -.2rem 0 #7c3a06,.2rem 1.6rem 0 #7c3a06,1.4rem -.6rem 0 #7c3a06,-.6rem -1.7rem 0 #7c3a06,1rem 1.3rem 0 #7c3a06,-1.4rem 1rem 0 #7c3a06;opacity:0;transition:opacity .6s,transform .8s;z-index:3}
+
+.lesson-custom-scope .s2[open] ~ .fig3 .f-tail{transform:scaleX(.45)}
+
+.lesson-custom-scope .s2[open] ~ .fig3 .f-legs{opacity:1;transform:none}
+
+.lesson-custom-scope .s2[open] ~ .fig3 .f-cell{opacity:1}
+
+.lesson-custom-scope .s2[open] ~ .fig3 .f-en{opacity:1;transform:scale(1.25)}
+
+.lesson-custom-scope .s3[open] ~ .fig3 .f-tail{transform:scaleX(0)}
+
+.lesson-custom-scope .s3[open] ~ .fig3 .f-legs{opacity:1;transform:none}
+
+.lesson-custom-scope .s3[open] ~ .fig3 .f-cell{opacity:.3;transform:scale(.8)}
+
+.lesson-custom-scope .s3[open] ~ .fig3 .f-en{opacity:1;transform:scale(1.9)}
+
+
+/* ═══════ fig.cell-solutions ═══════ */
+.lesson-custom-scope .fig3 .f-cell {
+  left: calc(50% - 6rem); top: calc(50% - 6rem);
+  width: 12rem; height: 12rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #e3f8ef, #86d3bb);
+  border: .3rem solid #2c9a83;
+  box-shadow: inset 0 0 2rem rgba(255,255,255,.45), 0 0 2rem rgba(45,212,191,.35);
+  transition: transform 1.2s ease, filter 1.2s ease, box-shadow 1.2s ease;
+}
+.lesson-custom-scope .fig3 .f-nucleus {
+  left: calc(50% - 1.8rem); top: calc(50% - 1.8rem);
+  width: 3.6rem; height: 3.6rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #c8bcf8, #6a55c7);
+  border: .15rem solid #4a39a8;
+  transition: transform 1.2s ease;
+}
+.lesson-custom-scope .fig3 .f-arrow-in,
+.lesson-custom-scope .fig3 .f-arrow-out {
+  width: 3rem; height: 3rem;
+  opacity: 0;
+  transition: opacity .6s;
+}
+.lesson-custom-scope .fig3 .f-arrow-in-1  { left: 14%; top: 18%; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2040%2040'%3E%3Cpath%20d%3D'M%205%2C5%20L%2032%2C32%20M%2032%2C32%20L%2032%2C15%20M%2032%2C32%20L%2015%2C32'%20stroke%3D'%234da6d9'%20stroke-width%3D'4'%20fill%3D'none'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E")  center/contain no-repeat; }
+.lesson-custom-scope .fig3 .f-arrow-in-2  { left: 70%; top: 68%; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2040%2040'%3E%3Cpath%20d%3D'M%2035%2C35%20L%208%2C8%20M%208%2C8%20L%208%2C25%20M%208%2C8%20L%2025%2C8'%20stroke%3D'%234da6d9'%20stroke-width%3D'4'%20fill%3D'none'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E")  center/contain no-repeat; }
+.lesson-custom-scope .fig3 .f-arrow-out-1 { left: 70%; top: 18%; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2040%2040'%3E%3Cpath%20d%3D'M%208%2C32%20L%2035%2C5%20M%2035%2C5%20L%2018%2C5%20M%2035%2C5%20L%2035%2C22'%20stroke%3D'%23d4903c'%20stroke-width%3D'4'%20fill%3D'none'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; }
+.lesson-custom-scope .fig3 .f-arrow-out-2 { left: 14%; top: 68%; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2040%2040'%3E%3Cpath%20d%3D'M%2032%2C8%20L%205%2C35%20M%205%2C35%20L%2022%2C35%20M%205%2C35%20L%205%2C18'%20stroke%3D'%23d4903c'%20stroke-width%3D'4'%20fill%3D'none'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; }
+.lesson-custom-scope .s2[open] ~ .fig3 .f-arrow-in  { animation: cs-pulse 1.6s ease-in-out infinite; }
+.lesson-custom-scope .s3[open] ~ .fig3 .f-arrow-out { animation: cs-pulse 1.6s ease-in-out infinite; }
+@keyframes cs-pulse {
+  0%, 100% { opacity: 1;   }
+  50%      { opacity: .35; }
+}
+
+
+/* ═══════ fig.endocytosis-exocytosis ═══════ */
+.lesson-custom-scope .fig3 .ee-membrane {
+  left: 10%; right: 10%; top: calc(50% - 1rem); height: 2rem;
+  background: linear-gradient(180deg, #f5c896, #d4903c);
+  border-radius: 1rem;
+  border: .15rem solid #8b5a2b;
+}
+.lesson-custom-scope .fig3 .ee-particle {
+  left: calc(50% - 1.2rem); top: calc(50% - 5.2rem);
+  width: 2.4rem; height: 2.4rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe4e6, #be123c);
+  border: .15rem solid #881337;
+  opacity: 0;
+  transition: opacity .6s, transform 1s;
+}
+.lesson-custom-scope .fig3 .ee-droplet {
+  left: calc(50% - 1.6rem); top: calc(50% - 5.6rem);
+  width: 3.2rem; height: 3.2rem;
+  background: radial-gradient(circle at 35% 30%, #dbeafe, #3b82f6);
+  border: .15rem solid #1e40af;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  opacity: 0;
+  transition: opacity .6s, transform 1s;
+}
+.lesson-custom-scope .fig3 .ee-vesicle {
+  left: calc(50% - 1.4rem); top: calc(50% + 2rem);
+  width: 2.8rem; height: 2.8rem;
+  border-radius: 50%;
+  border: .15rem dashed #6a55c7;
+  background: rgba(200,188,248,.35);
+  transition: transform 1.2s ease, opacity .6s;
+}
+.lesson-custom-scope .fig3 .ee-release {
+  left: calc(50% - 1.4rem); top: calc(50% - 9rem);
+  width: 2.8rem; height: 2.8rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe4e6, #be123c);
+  opacity: 0;
+  transition: opacity .6s;
+}
+.lesson-custom-scope .s1[open] ~ .fig3 .ee-particle,
+.lesson-custom-scope .s2[open] ~ .fig3 .ee-droplet,
+.lesson-custom-scope .s3[open] ~ .fig3 .ee-release { opacity: 1; }
+.lesson-custom-scope .s1[open] ~ .fig3 .ee-particle  { transform: translateY(3rem); }
+.lesson-custom-scope .s2[open] ~ .fig3 .ee-droplet   { transform: rotate(-45deg) translateY(3rem); }
+
+
+/* ═══════ fig.respiration-paths ═══════ */
+.lesson-custom-scope .fig3 .rp-start {
+  left: calc(50% - 3rem); top: calc(50% - 5rem);
+  width: 6rem; height: 6rem; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffd0b0, #c95b3a);
+  border: .2rem solid #8b2c1a;
+  transition: transform 1s ease, opacity .6s;
+}
+.lesson-custom-scope .fig3 .rp-arrow-left,
+.lesson-custom-scope .fig3 .rp-arrow-right {
+  top: 50%; width: 8rem; height: .3rem;
+  background: linear-gradient(90deg, rgba(139,44,26,.1), rgba(139,44,26,.75));
+  border-radius: .15rem;
+  opacity: 0;
+  transition: opacity .6s;
+}
+.lesson-custom-scope .fig3 .rp-arrow-left  { left: calc(50% - 11rem); transform: rotate(180deg); }
+.lesson-custom-scope .fig3 .rp-arrow-right { left: calc(50% + 3rem); }
+
+.lesson-custom-scope .fig3 .rp-yeast,
+.lesson-custom-scope .fig3 .rp-muscle {
+  width: 5rem; height: 5rem;
+  background-size: contain; background-repeat: no-repeat; background-position: center;
+  opacity: 0;
+  transition: opacity .6s, transform .8s;
+}
+.lesson-custom-scope .fig3 .rp-yeast  { left: 6%;  top: 15%; background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20100%20100'%3E%3Ccircle%20cx%3D'40'%20cy%3D'45'%20r%3D'22'%20fill%3D'%23f0c674'%20stroke%3D'%238b5a2b'%20stroke-width%3D'3'%2F%3E%3Ccircle%20cx%3D'70'%20cy%3D'35'%20r%3D'15'%20fill%3D'%23f0c674'%20stroke%3D'%238b5a2b'%20stroke-width%3D'3'%2F%3E%3Ccircle%20cx%3D'55'%20cy%3D'70'%20r%3D'18'%20fill%3D'%23f0c674'%20stroke%3D'%238b5a2b'%20stroke-width%3D'3'%2F%3E%3Ccircle%20cx%3D'36'%20cy%3D'40'%20r%3D'4'%20fill%3D'%238b5a2b'%2F%3E%3Ccircle%20cx%3D'46'%20cy%3D'50'%20r%3D'4'%20fill%3D'%238b5a2b'%2F%3E%3Ccircle%20cx%3D'66'%20cy%3D'32'%20r%3D'3'%20fill%3D'%238b5a2b'%2F%3E%3Ccircle%20cx%3D'72'%20cy%3D'40'%20r%3D'3'%20fill%3D'%238b5a2b'%2F%3E%3C%2Fsvg%3E"); }
+.lesson-custom-scope .fig3 .rp-muscle { left: 6%;  top: 60%; background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20100%20100'%3E%3Cellipse%20cx%3D'50'%20cy%3D'50'%20rx%3D'38'%20ry%3D'22'%20fill%3D'%23e8998a'%20stroke%3D'%238b2c1a'%20stroke-width%3D'3'%2F%3E%3Cpath%20d%3D'M%2020%2C50%20Q%2050%2C30%2080%2C50%20M%2020%2C50%20Q%2050%2C70%2080%2C50'%20fill%3D'none'%20stroke%3D'%238b2c1a'%20stroke-width%3D'2'%2F%3E%3Ccircle%20cx%3D'50'%20cy%3D'50'%20r%3D'3'%20fill%3D'%238b2c1a'%2F%3E%3C%2Fsvg%3E"); }
+
+.lesson-custom-scope .fig3 .rp-mito {
+  left: calc(50% + 8%); top: 15%;
+  width: 12rem; height: 6rem;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20300%20160'%3E%3Cdefs%3E%3CradialGradient%20id%3D'mg'%20cx%3D'.4'%20cy%3D'.3'%20r%3D'.9'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%23ffd0b0'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23c95b3a'%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Cellipse%20cx%3D'150'%20cy%3D'80'%20rx%3D'130'%20ry%3D'60'%20fill%3D'url(%23mg)'%20stroke%3D'%238b2c1a'%20stroke-width%3D'4'%2F%3E%3Cpath%20d%3D'M%2040%2C80%20Q%2080%2C40%20120%2C80%20T%20200%2C80%20T%20260%2C80'%20fill%3D'none'%20stroke%3D'%238b2c1a'%20stroke-width%3D'3'%2F%3E%3Cpath%20d%3D'M%2040%2C65%20Q%2080%2C25%20120%2C65%20T%20200%2C65'%20fill%3D'none'%20stroke%3D'%238b2c1a'%20stroke-width%3D'2'%20opacity%3D'.6'%2F%3E%3Cpath%20d%3D'M%2040%2C95%20Q%2080%2C135%20120%2C95%20T%20200%2C95'%20fill%3D'none'%20stroke%3D'%238b2c1a'%20stroke-width%3D'2'%20opacity%3D'.6'%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;
+  opacity: 0;
+  transition: opacity .6s, transform .8s;
+}
+.lesson-custom-scope .fig3 .rp-krebs {
+  left: calc(50% + 22%); top: 55%;
+  width: 5rem; height: 5rem; border-radius: 50%;
+  border: .3rem dashed #c95b3a;
+  background: rgba(201,91,58,.15);
+  opacity: 0;
+  transition: opacity .6s, transform 1.2s;
+}
+
+.lesson-custom-scope .fig3 .rp-atp-anaer,
+.lesson-custom-scope .fig3 .rp-atp-aer {
+  padding: .4rem 1rem;
+  background: radial-gradient(circle at 35% 30%, #fff3b0, #e8b923);
+  border: .15rem solid #9a7a0b;
+  border-radius: .6rem;
+  color: #3b2100;
+  opacity: 0;
+  transition: opacity .6s;
+}
+.lesson-custom-scope .fig3 .rp-atp-anaer { left: 6%; top: 42%; }
+.lesson-custom-scope .fig3 .rp-atp-aer   { left: calc(50% + 24%); top: 80%; }
+
+/* Stage openers */
+.lesson-custom-scope .s1[open] ~ .fig3 .rp-start          { opacity: 1; }
+.lesson-custom-scope .s2[open] ~ .fig3 .rp-arrow-left,
+.lesson-custom-scope .s2[open] ~ .fig3 .rp-yeast,
+.lesson-custom-scope .s2[open] ~ .fig3 .rp-muscle,
+.lesson-custom-scope .s2[open] ~ .fig3 .rp-atp-anaer      { opacity: 1; }
+.lesson-custom-scope .s3[open] ~ .fig3 .rp-arrow-right,
+.lesson-custom-scope .s3[open] ~ .fig3 .rp-mito,
+.lesson-custom-scope .s3[open] ~ .fig3 .rp-krebs,
+.lesson-custom-scope .s3[open] ~ .fig3 .rp-atp-aer        { opacity: 1; }
+.lesson-custom-scope .s3[open] ~ .fig3 .rp-krebs           { transform: rotate(360deg); }
+
+.lesson-custom-scope .fig3 .rp-tag-start { left: 4%; top: 4%; }
+.lesson-custom-scope .fig3 .rp-tag-left  { left: 4%; top: 82%; }
+.lesson-custom-scope .fig3 .rp-tag-right { left: calc(50% + 8%); top: 82%; }
+
+
+/* ═══════ fig.mitosis-phases ═══════ */
+.lesson-custom-scope .fig3 .mp-cell {
+  left: calc(50% - 7rem); top: calc(50% - 7rem);
+  width: 14rem; height: 14rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #e6f7ff, #a8d8f0);
+  border: .3rem solid #1F6FEB;
+  transition: border-radius 1.2s ease, transform 1.2s ease;
+}
+.lesson-custom-scope .fig3 .mp-chr {
+  width: 1.6rem; height: 2.6rem;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2060%2090'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'0'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%23E8622C'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23B8431A'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D'M%2030%2C10%20L%2030%2C80%20M%2010%2C30%20L%2050%2C30%20M%2010%2C30%20Q%2010%2C10%2030%2C10%20Q%2050%2C10%2050%2C30%20M%2010%2C30%20Q%2010%2C55%2030%2C55%20Q%2050%2C55%2050%2C30'%20fill%3D'none'%20stroke%3D'url(%23g)'%20stroke-width%3D'7'%20stroke-linecap%3D'round'%2F%3E%3Ccircle%20cx%3D'30'%20cy%3D'30'%20r%3D'5'%20fill%3D'%230B1D4D'%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;
+  transition: left 1.2s ease, top 1.2s ease, opacity .6s;
+  opacity: 0;
+}
+.lesson-custom-scope .fig3 .mp-chr1 { left: 20%; top: 25%; }
+.lesson-custom-scope .fig3 .mp-chr2 { left: 70%; top: 30%; }
+.lesson-custom-scope .fig3 .mp-chr3 { left: 25%; top: 65%; }
+.lesson-custom-scope .fig3 .mp-chr4 { left: 75%; top: 60%; }
+
+.lesson-custom-scope .fig3 .mp-spindle {
+  left: 50%; top: 15%;
+  width: .15rem; height: 70%;
+  background: rgba(31,111,235,.4);
+  opacity: 0;
+  transition: opacity .8s;
+}
+.lesson-custom-scope .fig3 .mp-nucleus1,
+.lesson-custom-scope .fig3 .mp-nucleus2 {
+  width: 4rem; height: 4rem; border-radius: 50%;
+  border: .2rem dashed #1F6FEB;
+  background: rgba(168,216,240,.35);
+  opacity: 0;
+  transition: opacity .8s;
+}
+.lesson-custom-scope .fig3 .mp-nucleus1 { left: calc(50% - 2rem); top: 10%; }
+.lesson-custom-scope .fig3 .mp-nucleus2 { left: calc(50% - 2rem); top: 70%; }
+
+/* Stage 1 — Interphase: 4 chromosomes visible, scattered */
+.lesson-custom-scope .s1[open] ~ .fig3 .mp-chr { opacity: 1; }
+
+/* Stage 2 — Prophase: chromosomes condense, move toward center */
+.lesson-custom-scope .s2[open] ~ .fig3 .mp-chr { opacity: 1; }
+.lesson-custom-scope .s2[open] ~ .fig3 .mp-chr1 { left: 30%; top: 30%; }
+.lesson-custom-scope .s2[open] ~ .fig3 .mp-chr2 { left: 60%; top: 30%; }
+.lesson-custom-scope .s2[open] ~ .fig3 .mp-chr3 { left: 30%; top: 55%; }
+.lesson-custom-scope .s2[open] ~ .fig3 .mp-chr4 { left: 60%; top: 55%; }
+.lesson-custom-scope .s2[open] ~ .fig3 .mp-nucleus1 { opacity: 1; }
+
+/* Stage 3 — Metaphase: chromosomes lined up at equator */
+.lesson-custom-scope .s3[open] ~ .fig3 .mp-chr { opacity: 1; }
+.lesson-custom-scope .s3[open] ~ .fig3 .mp-chr1 { left: 42%; top: 25%; }
+.lesson-custom-scope .s3[open] ~ .fig3 .mp-chr2 { left: 42%; top: 40%; }
+.lesson-custom-scope .s3[open] ~ .fig3 .mp-chr3 { left: 42%; top: 55%; }
+.lesson-custom-scope .s3[open] ~ .fig3 .mp-chr4 { left: 42%; top: 70%; }
+.lesson-custom-scope .s3[open] ~ .fig3 .mp-spindle { opacity: 1; }
+
+/* Stage 4 — Anaphase: chromosomes move to poles */
+.lesson-custom-scope .s4[open] ~ .fig3 .mp-chr { opacity: 1; }
+.lesson-custom-scope .s4[open] ~ .fig3 .mp-chr1 { left: 30%; top: 12%; }
+.lesson-custom-scope .s4[open] ~ .fig3 .mp-chr2 { left: 58%; top: 12%; }
+.lesson-custom-scope .s4[open] ~ .fig3 .mp-chr3 { left: 30%; top: 78%; }
+.lesson-custom-scope .s4[open] ~ .fig3 .mp-chr4 { left: 58%; top: 78%; }
+.lesson-custom-scope .s4[open] ~ .fig3 .mp-spindle { opacity: 1; }
+
+/* Stage 5 — Telophase: two nuclei form */
+.lesson-custom-scope .s5[open] ~ .fig3 .mp-chr { opacity: 1; }
+.lesson-custom-scope .s5[open] ~ .fig3 .mp-nucleus1 { opacity: 1; }
+.lesson-custom-scope .s5[open] ~ .fig3 .mp-nucleus2 { opacity: 1; }
+.lesson-custom-scope .s5[open] ~ .fig3 .mp-cell   { border-radius: 45% 45% 55% 55% / 60% 60% 40% 40%; }
+
+/* ═══════ fig.meiosis-phases ═══════ */
+.lesson-custom-scope .fig3 .me-parent,
+.lesson-custom-scope .fig3 .me-cell1,
+.lesson-custom-scope .fig3 .me-cell2,
+.lesson-custom-scope .fig3 .me-cell3,
+.lesson-custom-scope .fig3 .me-cell4 {
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #e6f7ff, #a8d8f0);
+  border: .25rem solid #1F6FEB;
+  opacity: 0;
+  transition: opacity .8s;
+}
+.lesson-custom-scope .fig3 .me-parent { left: calc(50% - 4rem); top: calc(50% - 4rem); width: 8rem; height: 8rem; }
+.lesson-custom-scope .fig3 .me-cell1  { left: 15%; top: 30%; width: 5rem; height: 5rem; }
+.lesson-custom-scope .fig3 .me-cell2  { left: 70%; top: 30%; width: 5rem; height: 5rem; }
+.lesson-custom-scope .fig3 .me-cell3  { left: 8%;  top: 55%; width: 4rem; height: 4rem; }
+.lesson-custom-scope .fig3 .me-cell4  { left: 80%; top: 55%; width: 4rem; height: 4rem; }
+
+.lesson-custom-scope .fig3 .me-chr {
+  width: 1rem; height: 1.7rem;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2060%2090'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'0'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%23E8622C'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23B8431A'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D'M%2030%2C10%20L%2030%2C80%20M%2010%2C30%20L%2050%2C30%20M%2010%2C30%20Q%2010%2C10%2030%2C10%20Q%2050%2C10%2050%2C30%20M%2010%2C30%20Q%2010%2C55%2030%2C55%20Q%2050%2C55%2050%2C30'%20fill%3D'none'%20stroke%3D'url(%23g)'%20stroke-width%3D'7'%20stroke-linecap%3D'round'%2F%3E%3Ccircle%20cx%3D'30'%20cy%3D'30'%20r%3D'5'%20fill%3D'%230B1D4D'%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;
+  opacity: 0;
+  transition: opacity .6s, left 1s ease, top 1s ease;
+}
+.lesson-custom-scope .fig3 .me-chr-1 { left: calc(50% - 2rem); top: calc(50% - 1rem); }
+.lesson-custom-scope .fig3 .me-chr-2 { left: calc(50% + 1rem); top: calc(50% - 1rem); }
+.lesson-custom-scope .fig3 .me-chr-3 { left: calc(50% - 1.5rem); top: calc(50% + .5rem); }
+.lesson-custom-scope .fig3 .me-chr-4 { left: calc(50% + 1.5rem); top: calc(50% + .5rem); }
+
+.lesson-custom-scope .fig3 .me-tag-1 { left: 4%; top: 4%; }
+.lesson-custom-scope .fig3 .me-tag-2 { left: 4%; top: 4%; opacity: 0; transition: opacity .4s; }
+.lesson-custom-scope .fig3 .me-tag-3 { left: 4%; top: 4%; opacity: 0; transition: opacity .4s; }
+
+/* Stage 1 — Parent cell with 4 chromosomes */
+.lesson-custom-scope .s1[open] ~ .fig3 .me-parent { opacity: 1; }
+.lesson-custom-scope .s1[open] ~ .fig3 .me-chr    { opacity: 1; }
+
+/* Stage 2 — Meiosis I: two cells, chromosomes split */
+.lesson-custom-scope .s2[open] ~ .fig3 .me-cell1, .lesson-custom-scope .s2[open] ~ .fig3 .me-cell2 { opacity: 1; }
+.lesson-custom-scope .s2[open] ~ .fig3 .me-chr    { opacity: 1; }
+.lesson-custom-scope .s2[open] ~ .fig3 .me-chr-1  { left: 20%; top: 40%; }
+.lesson-custom-scope .s2[open] ~ .fig3 .me-chr-2  { left: 72%; top: 40%; }
+.lesson-custom-scope .s2[open] ~ .fig3 .me-chr-3  { left: 24%; top: 42%; }
+.lesson-custom-scope .s2[open] ~ .fig3 .me-chr-4  { left: 76%; top: 42%; }
+.lesson-custom-scope .s2[open] ~ .fig3 .me-tag-1  { opacity: 0; }
+.lesson-custom-scope .s2[open] ~ .fig3 .me-tag-2  { opacity: 1; }
+
+/* Stage 3 — Meiosis II: four haploid cells */
+.lesson-custom-scope .s3[open] ~ .fig3 .me-cell1, .lesson-custom-scope .s3[open] ~ .fig3 .me-cell2,
+.lesson-custom-scope .s3[open] ~ .fig3 .me-cell3, .lesson-custom-scope .s3[open] ~ .fig3 .me-cell4 { opacity: 1; }
+.lesson-custom-scope .s3[open] ~ .fig3 .me-chr-1  { left: 17%; top: 42%; }
+.lesson-custom-scope .s3[open] ~ .fig3 .me-chr-2  { left: 72%; top: 42%; }
+.lesson-custom-scope .s3[open] ~ .fig3 .me-chr-3  { left: 10%; top: 62%; }
+.lesson-custom-scope .s3[open] ~ .fig3 .me-chr-4  { left: 82%; top: 62%; }
+.lesson-custom-scope .s3[open] ~ .fig3 .me-chr    { opacity: .8; }
+.lesson-custom-scope .s3[open] ~ .fig3 .me-tag-2  { opacity: 0; }
+.lesson-custom-scope .s3[open] ~ .fig3 .me-tag-3  { opacity: 1; }

@@ -23,6 +23,7 @@ import { TrueFalseBlock, MatchingBlock, FlashcardsBlock, QuizBlock } from '../..
 import LessonLayoutRenderer from '../../../components/lesson-studio/LessonLayoutRenderer';
 import LayoutEditorModal from '../../../components/lesson-studio/LayoutEditorModal';
 import SnippetPickerModal from '../../../components/lesson-studio/SnippetPickerModal';
+import GoldExamplesPanel from '../../../components/lesson-studio/GoldExamplesPanel';
 import { BLOCK_TYPES, makeBlock } from '../../../components/lesson-studio/blockTypes';
 import { GAME_META } from '../../../components/lesson-studio/gameBlockSchema';
 import { renderRichText } from '../../../components/lesson-studio/richtext.jsx';
@@ -380,6 +381,7 @@ export default function LessonStudio() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [showLayoutModal, setShowLayoutModal] = useState(false);
   const [showSnippets, setShowSnippets] = useState(false);
+  const [showGold, setShowGold] = useState(false);
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState('');
   const [activeLang, setActiveLang] = useState('ar');
@@ -1111,6 +1113,12 @@ export default function LessonStudio() {
                     <BookOpen size={14} className="text-zinc-400" aria-hidden="true" />{t('admin.auto.insert_snippet')}</button>
                   <button
                     type="button"
+                    onClick={() => { setShowGold(true); }}
+                    className="text-xs px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 inline-flex items-center gap-1.5"
+                    title="دليل الأنماط الذهبية"
+                  >📚 Gold Examples</button>
+                  <button
+                    type="button"
                     disabled={!dirty}
                     onClick={() => {
                       setMoreOpen(false);
@@ -1282,6 +1290,7 @@ export default function LessonStudio() {
         </div>
       )}
 
+      {showGold && <GoldExamplesPanel onClose={() => setShowGold(false)} />}
       {showSnippets && (
         <SnippetPickerModal
           onClose={() => setShowSnippets(false)}

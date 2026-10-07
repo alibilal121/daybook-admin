@@ -1,0 +1,19 @@
+/* ═══════════════════════════════════════════════════════════════
+   Erydu Lesson Framework — predict
+   Auto-extracted from lesson-g12-bio-1-1-10
+   2026-10-05T14:07:48.891Z
+   ═══════════════════════════════════════════════════════════════ */
+
+.lesson-custom-scope .ph-det{background:var(--card);border:1px solid var(--line);border-radius:1.1rem;margin:.6rem 0;overflow:hidden}
+
+.lesson-custom-scope .ph-det summary{cursor:pointer;padding:.7rem 1rem;font-weight:700;font-size:1rem;list-style:none;min-height:2.9rem;display:flex;align-items:center}
+
+.lesson-custom-scope .ph-det summary::-webkit-details-marker{display:none}
+
+.lesson-custom-scope .ph-det[open] summary{background:rgba(15,118,110,.1)}
+
+.lesson-custom-scope .ph-det .bd{padding:.4rem 1rem .8rem;font-size:1rem}
+
+.lesson-custom-scope .ph-det.ok[open] summary{background:rgba(22,163,74,.15)}
+
+.lesson-custom-scope .ph-det.no[open] summary{background:rgba(220,38,38,.1)}
