@@ -5,6 +5,7 @@ import { renderRichText, wrapSelection, wrapLink, unwrapLink } from './richtext'
 const btn = 'px-2 py-1 rounded text-xs font-semibold border border-zinc-200 bg-white hover:bg-zinc-50 disabled:opacity-40';
 
 export default function RichText({ value, onChange, placeholder, rows = 3, size = 'md' }) {
+  const { t } = useLocale();
   const ref = useRef(null);
 
   const getSelection = () => {

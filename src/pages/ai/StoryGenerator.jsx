@@ -5,6 +5,7 @@ import api from '../../api/client';
 import { toast } from 'react-toastify';
 
 export default function StoryGenerator() {
+  const { t } = useLocale();
   const [topic, setTopic] = useState('ordering coffee');
   const [language, setLanguage] = useState('French');
   const [lines, setLines] = useState(6);

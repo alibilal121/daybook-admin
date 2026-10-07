@@ -1,3 +1,4 @@
+import { useLocale } from '../../../contexts/LocaleContext';
 // Simple per-template preview renderer.
 // The real game renderers come later in the student app; this is author feedback.
 

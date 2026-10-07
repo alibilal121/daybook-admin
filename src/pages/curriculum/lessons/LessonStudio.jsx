@@ -24,6 +24,7 @@ import LessonLayoutRenderer from '../../../components/lesson-studio/LessonLayout
 import LayoutEditorModal from '../../../components/lesson-studio/LayoutEditorModal';
 import SnippetPickerModal from '../../../components/lesson-studio/SnippetPickerModal';
 import { BLOCK_TYPES, makeBlock } from '../../../components/lesson-studio/blockTypes';
+import { GAME_META } from '../../../components/lesson-studio/gameBlockSchema';
 import { renderRichText } from '../../../components/lesson-studio/richtext.jsx';
 import JsonPasteModal from '../../../components/lesson-studio/JsonPasteModal';
 import PublishConfirmModal from '../../../components/lesson-studio/PublishConfirmModal';

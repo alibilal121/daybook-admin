@@ -5,6 +5,7 @@ import api from '../../api/client';
 import { IntegrationHeader, SettingsSection, Field, Input, StatusPill } from '../../components/integrations/IntegrationCard';
 
 export default function GooglePage() {
+  const { t } = useLocale();
   const [s, setS] = useState(null);
   const [clientSecret, setClientSecret] = useState('');
   const [loading, setLoading] = useState(true);

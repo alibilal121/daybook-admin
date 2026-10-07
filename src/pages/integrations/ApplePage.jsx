@@ -5,6 +5,7 @@ import api from '../../api/client';
 import { IntegrationHeader, SettingsSection, Field, Input, StatusPill } from '../../components/integrations/IntegrationCard';
 
 export default function ApplePage() {
+  const { t } = useLocale();
   const [s, setS] = useState(null);
   const [privateKey, setPrivateKey] = useState('');
   const [loading, setLoading] = useState(true);
