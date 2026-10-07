@@ -1,0 +1,114 @@
+/* ═══════════════════════════════════════════════════════════════
+   Erydu Lesson Framework — lab
+   Auto-extracted from lesson-g12-bio-1-1-10
+   2026-10-05T14:07:48.891Z
+   ═══════════════════════════════════════════════════════════════ */
+
+.lesson-custom-scope .lab{display:flex;flex-direction:column;gap:.55rem;background:var(--card);border:1px solid var(--line);border-radius:1.3rem;padding:.9rem;margin:1.2rem 0;box-shadow:0 10px 24px -18px rgba(10,51,47,.5)}
+
+.lesson-custom-scope .lab-head{order:-2;display:flex;align-items:center;gap:.55rem;font-weight:800;font-size:1.05rem;margin:0}
+
+.lesson-custom-scope .lab-head i{flex:none;width:1.1rem;height:1.1rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe3a8,#f59e0b 60%,#b45309)}
+
+.lesson-custom-scope .lab-hint{order:5;font-size:.85rem;color:var(--muted);margin:.2rem 0 0;line-height:1.8}
+
+.lesson-custom-scope .lab-q{font-weight:700;margin:.1rem 0 .1rem;font-size:1.02rem;line-height:1.9}
+
+.lesson-custom-scope .pt{margin:0}
+
+.lesson-custom-scope .pt summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.6rem;min-height:2.9rem;padding:.35rem 1rem;border:1.5px solid var(--line);border-radius:.95rem;font-weight:700;font-size:1rem;background:var(--card);transition:border-color .2s,transform .2s}
+
+.lesson-custom-scope .pt summary::-webkit-details-marker{display:none}
+
+.lesson-custom-scope .pt summary:hover{border-color:var(--teal);transform:translateY(-1px)}
+
+.lesson-custom-scope .pt summary::after{content:"";margin-right:auto;width:.55rem;height:.55rem;border:solid var(--teal);border-width:0 0 2.5px 2.5px;transform:rotate(-45deg);transition:transform .25s}
+
+.lesson-custom-scope .pt summary:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}
+
+.lesson-custom-scope .pt[open] summary{background:linear-gradient(135deg,#0F766E,#0B5A54);color:#fff;border-color:transparent}
+
+.lesson-custom-scope .pt[open] summary::after{border-color:#fff;transform:rotate(135deg)}
+
+.lesson-custom-scope .pt .note{padding:.7rem 1rem .5rem;font-size:1rem;line-height:2;animation:ph-pop .3s ease}
+
+.lesson-custom-scope .fig{order:-1;position:relative;width:100%;padding-bottom:70%;border-radius:1rem;background:#0a2a2a url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 600 420%22%3E%3Cdefs%3E%3CradialGradient id=%22a%22 cx=%22.4%22 cy=%22.3%22 r=%22.9%22%3E%3Cstop offset=%220%22 stop-color=%22%23e8f9f1%22/%3E%3Cstop offset=%221%22 stop-color=%22%2392d6c0%22/%3E%3C/radialGradient%3E%0A%3CradialGradient id=%22n%22 cx=%22.35%22 cy=%22.3%22 r=%22.9%22%3E%3Cstop offset=%220%22 stop-color=%22%23cbbffa%22/%3E%3Cstop offset=%221%22 stop-color=%22%236652c6%22/%3E%3C/radialGradient%3E%0A%3CradialGradient id=%22l%22 cx=%22.35%22 cy=%22.3%22 r=%22.9%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe3a8%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f59e0b%22/%3E%3C/radialGradient%3E%3C/defs%3E%0A%3Cpath d=%22M30,210 C20,90 150,10 300,18 C450,26 580,90 572,230 C566,350 470,408 300,410 C130,412 36,340 30,210Z%22 fill=%22url(%23a)%22 stroke=%22%232c9a83%22 stroke-width=%227%22/%3E%0A%3Cg fill=%22%23f08a6b%22 opacity=%22.95%22%3E%3Cg fill=%22none%22 stroke=%22%23e8744f%22 stroke-width=%2213%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M330,96 q70,-32 140,0%22/%3E%3Cpath d=%22M338,120 q62,-28 124,0%22/%3E%3Cpath d=%22M346,144 q54,-24 108,0%22/%3E%3Cpath d=%22M354,168 q46,-20 92,0%22/%3E%3C/g%3E%3C/g%3E%0A%3Cg fill=%22%23f6b7a3%22 stroke=%22%23e8744f%22 stroke-width=%223%22%3E%3Ccircle cx=%22500%22 cy=%22150%22 r=%2211%22/%3E%3Ccircle cx=%22520%22 cy=%22178%22 r=%229%22/%3E%3Ccircle cx=%22486%22 cy=%22190%22 r=%228%22/%3E%3C/g%3E%0A%3Cg fill=%22url(%23l)%22 stroke=%22%23a65a0c%22 stroke-width=%224%22%3E%3Ccircle cx=%22130%22 cy=%22150%22 r=%2234%22/%3E%3Ccircle cx=%22196%22 cy=%22116%22 r=%2220%22/%3E%3Ccircle cx=%2292%22 cy=%22226%22 r=%2218%22/%3E%3C/g%3E%0A%3Cg fill=%22%237c3a06%22%3E%3Ccircle cx=%22118%22 cy=%22140%22 r=%223.5%22/%3E%3Ccircle cx=%22140%22 cy=%22146%22 r=%223.5%22/%3E%3Ccircle cx=%22128%22 cy=%22164%22 r=%223.5%22/%3E%3Ccircle cx=%22146%22 cy=%22162%22 r=%223.5%22/%3E%3Ccircle cx=%22112%22 cy=%22156%22 r=%223.5%22/%3E%3Ccircle cx=%22190%22 cy=%22110%22 r=%223%22/%3E%3Ccircle cx=%22202%22 cy=%22120%22 r=%223%22/%3E%3C/g%3E%0A%3Cg fill=%22%23f6b7a3%22 stroke=%22%23e8744f%22 stroke-width=%223%22%3E%3Ccircle cx=%22262%22 cy=%2294%22 r=%2210%22/%3E%3Ccircle cx=%22290%22 cy=%22126%22 r=%228%22/%3E%3C/g%3E%0A%3Cg fill=%22none%22 stroke=%22%23d9a23f%22 stroke-width=%229%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M70,300 q20,-26 40,0 t40,0 t40,0%22/%3E%3Cpath d=%22M76,326 q18,-24 36,0 t36,0 t36,0%22/%3E%3Cpath d=%22M82,352 q16,-22 32,0 t32,0 t32,0%22/%3E%3C/g%3E%0A%3Ccircle cx=%22300%22 cy=%22400%22 r=%2286%22 fill=%22url(%23n)%22 stroke=%22%234a39a8%22 stroke-width=%225%22/%3E%3Ccircle cx=%22280%22 cy=%22378%22 r=%2222%22 fill=%22%233f2f98%22 opacity=%22.55%22/%3E%0A%3Cg fill=%22none%22 stroke=%22%23c99a3b%22 stroke-width=%2212%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M400,300 q56,-14 120,6%22/%3E%3Cpath d=%22M394,328 q60,-14 134,8%22/%3E%3Cpath d=%22M392,356 q62,-12 138,12%22/%3E%3Cpath d=%22M398,384 q60,-10 126,12%22/%3E%3C/g%3E%0A%3Cg fill=%22%238a5a12%22%3E%3Ccircle cx=%22410%22 cy=%22294%22 r=%223.5%22/%3E%3Ccircle cx=%22440%22 cy=%22288%22 r=%223.5%22/%3E%3Ccircle cx=%22470%22 cy=%22290%22 r=%223.5%22/%3E%3Ccircle cx=%22500%22 cy=%22296%22 r=%223.5%22/%3E%3Ccircle cx=%22414%22 cy=%22322%22 r=%223.5%22/%3E%3Ccircle cx=%22446%22 cy=%22320%22 r=%223.5%22/%3E%3Ccircle cx=%22480%22 cy=%22324%22 r=%223.5%22/%3E%3Ccircle cx=%22516%22 cy=%22330%22 r=%223.5%22/%3E%3Ccircle cx=%22420%22 cy=%22350%22 r=%223.5%22/%3E%3Ccircle cx=%22458%22 cy=%22348%22 r=%223.5%22/%3E%3Ccircle cx=%22498%22 cy=%22354%22 r=%223.5%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;overflow:hidden}
+
+.lesson-custom-scope .fig .fh{position:absolute;border:.22rem solid #fde047;border-radius:50%;box-shadow:0 0 1rem rgba(253,224,71,.95),inset 0 0 .8rem rgba(253,224,71,.6);opacity:0;transition:opacity .3s}
+
+.lesson-custom-scope .fig .h1{left:13%;top:23%;width:20%;height:28%}
+
+.lesson-custom-scope .fig .h2{left:53%;top:19%;width:30%;height:22%;border-radius:1.2rem}
+
+.lesson-custom-scope .fig .h3{left:76%;top:30%;width:15%;height:20%}
+
+.lesson-custom-scope .fig .h4{left:7%;top:67%;width:30%;height:26%;border-radius:1.2rem}
+
+.lesson-custom-scope .fig .h5{left:62%;top:66%;width:28%;height:28%;border-radius:1.2rem}
+
+.lesson-custom-scope .fig .fl{position:absolute;font-size:.78rem;font-weight:700;color:#fde7b0;background:rgba(5,24,26,.78);border-radius:.6rem;padding:0 .5rem;line-height:1.5}
+
+.lesson-custom-scope .fig .badge{position:absolute;right:.5rem;top:.5rem;font-size:.78rem;font-weight:700;color:#3b2100;background:#fbbf24;border-radius:999px;padding:0 .7rem}
+
+.lesson-custom-scope .mini{position:relative;width:40em;height:16em;font-size:min(calc((100vw - 6rem)/40),.82rem);margin:.5rem auto .3rem;background:radial-gradient(circle at 50% 45%,#14524d,#06201f);border-radius:1em;overflow:hidden;direction:ltr}
+
+.lesson-custom-scope .mini>*{position:absolute}
+
+.lesson-custom-scope .mini b{font-weight:700;direction:rtl;font-size:1.5em;color:#fde7b0}
+
+.lesson-custom-scope .fig3{order:-1;position:relative;width:100%;height:16rem;border-radius:1rem;overflow:hidden;background:radial-gradient(circle at 50% 45%,#14524d,#06201f);direction:ltr}
+
+.lesson-custom-scope .fig3>*{position:absolute}
+
+.lesson-custom-scope .fig3 .cap{left:.6rem;bottom:.4rem;font-size:.82rem;color:#fde7b0;direction:rtl}
+
+/* ── Lab highlight rules (moved from _unclassified) ── */
+.lesson-custom-scope .p1-1[open] ~ .fig .h1{opacity:1}
+.lesson-custom-scope .p1-2[open] ~ .fig .h2{opacity:1}
+.lesson-custom-scope .p1-3[open] ~ .fig .h3{opacity:1}
+.lesson-custom-scope .p1-4[open] ~ .fig .h4{opacity:1}
+.lesson-custom-scope .p1-5[open] ~ .fig .h5{opacity:1}
+
+/* ═══════════ Selector pattern (اختر المادة) ═══════════ */
+.lesson-custom-scope .lab-selector .sel-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  justify-content: center;
+  margin: .3rem 0 .9rem;
+}
+.lesson-custom-scope .lab-selector .sel-btn {
+  padding: .45rem 1.1rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: .95rem;
+  cursor: pointer;
+  transition: border-color .2s, background .2s, transform .15s, color .2s;
+  font-family: inherit;
+}
+.lesson-custom-scope .lab-selector .sel-btn:hover {
+  border-color: var(--teal);
+  transform: translateY(-1px);
+}
+.lesson-custom-scope .lab-selector .sel-notes { margin-top: .6rem; }
+.lesson-custom-scope .lab-selector .sel-note {
+  display: none;
+  font-size: .98rem;
+  line-height: 2;
+  padding: .5rem .9rem;
+  border-radius: .7rem;
+  background: rgba(15,118,110,.08);
+  border-right: 3px solid var(--teal);
+  color: var(--ink);
+  cursor: default;
+}
+.lesson-custom-scope .lab-selector .fig .zone-carb,
+.lesson-custom-scope .lab-selector .fig .zone-lipid,
+.lesson-custom-scope .lab-selector .fig .zone-prot {
+  opacity: 0;
+  transform: scale(.85);
+  transition: opacity .35s ease, transform .35s ease;
+}

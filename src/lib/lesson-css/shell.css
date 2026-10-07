@@ -1,0 +1,284 @@
+/* ═══════════════════════════════════════════════════════════════
+   Erydu Lesson Framework — shell
+   Auto-extracted from lesson-g12-bio-1-1-10
+   2026-10-05T14:07:48.889Z
+   ═══════════════════════════════════════════════════════════════ */
+
+.lesson-custom-scope .ph-lesson{--ink:#10302B;--muted:#48675F;--paper:#F2FAF6;--card:#FFFFFF;--line:#D3E9E1;--teal:#0F766E;--teald:#0B5A54;--mint:#2DD4BF;--amber:#F59E0B;--amberd:#B45309;--violet:#6D58C9;max-width:44rem;margin:0 auto;padding:0 1rem 3rem;font-family:"IBM Plex Sans Arabic","Noto Sans Arabic","Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif;font-size:1.04rem;color:var(--ink);line-height:2;letter-spacing:0;background:var(--paper);direction:rtl;text-align:right}
+
+.lesson-custom-scope .ph-lesson *{letter-spacing:0}
+
+.lesson-custom-scope .ph-hero{position:relative;overflow:hidden;text-align:center;color:#fff;padding:2.2rem 1.2rem 1.7rem;border-radius:1.7rem;margin:1rem 0 1.4rem;background:radial-gradient(circle at 12% 10%,rgba(251,191,36,.38),transparent 38%),radial-gradient(circle at 92% 92%,rgba(45,212,191,.4),transparent 42%),linear-gradient(140deg,#0A332F 0%,#0F766E 58%,#16A394 100%);box-shadow:0 18px 40px -18px rgba(10,51,47,.7)}
+
+.lesson-custom-scope .ph-badge{display:inline-block;font-size:.82rem;padding:.25rem 1rem;border-radius:999px;margin-bottom:.7rem;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35)}
+
+.lesson-custom-scope .ph-title{font-size:2.35rem;font-weight:800;line-height:1.5;margin:0 0 .2rem}
+
+.lesson-custom-scope .ph-sub{font-size:1rem;opacity:.95;max-width:30rem;margin:0 auto .6rem;line-height:1.9}
+
+.lesson-custom-scope .ph-meta{display:flex;gap:1.1rem;justify-content:center;font-size:.86rem;flex-wrap:wrap;margin-top:.4rem}
+
+@keyframes ph-breath{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+
+@keyframes ph-float{0%,100%{transform:translate(0,0)}50%{transform:translate(.25rem,-.35rem)}}
+
+@keyframes ph-pop{from{opacity:0;transform:translateY(.4rem)}to{opacity:1;transform:none}}
+
+@keyframes ph-blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+@keyframes ph-pulse{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.35);opacity:0}}
+
+.lesson-custom-scope .ph-objectives{background:var(--card);border:1px solid var(--line);border-radius:1.1rem;padding:1.1rem 1.3rem;margin:1.2rem 0}
+
+.lesson-custom-scope .ph-eyebrow{font-size:.9rem;color:var(--muted);margin:0 0 .5rem;font-weight:700}
+
+.lesson-custom-scope .ph-obj{list-style:none;padding:0;margin:0;font-size:1rem}
+
+.lesson-custom-scope .ph-obj li{position:relative;padding:.1rem 1.7rem .1rem 0}
+
+.lesson-custom-scope .ph-obj li::before{content:"";position:absolute;right:0;top:.75rem;width:.7rem;height:.7rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe3a8,#f59e0b)}
+
+.lesson-custom-scope .ph-slot{margin:1rem 0}
+
+.lesson-custom-scope .ph-slot p{margin:0 0 .7rem;font-size:1.04rem;line-height:2.05;color:var(--ink);white-space:pre-wrap}
+
+.lesson-custom-scope .ph-sec{margin:2.4rem 0 .8rem}
+
+.lesson-custom-scope .ph-sec-head{display:flex;align-items:center;gap:.75rem;margin-bottom:.45rem}
+
+.lesson-custom-scope .ph-num{flex:none;width:2.5rem;height:2.5rem;border-radius:.85rem;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.95rem;background:linear-gradient(135deg,#F59E0B,#0F766E)}
+
+.lesson-custom-scope .ph-h2{font-size:1.4rem;font-weight:800;margin:0;line-height:1.6}
+
+.lesson-custom-scope .ph-tags{display:flex;gap:.4rem;flex-wrap:wrap;margin:0 0 .6rem}
+
+.lesson-custom-scope .ph-tag{font-size:.78rem;font-weight:700;padding:.1rem .75rem;border-radius:999px}
+
+.lesson-custom-scope .ph-tag.book{background:rgba(15,118,110,.12);color:var(--teald)}
+
+.lesson-custom-scope .ph-tag.extra{background:rgba(245,158,11,.18);color:var(--amberd)}
+
+.lesson-custom-scope .ph-practice{text-align:center;margin:3rem 0 1.2rem;padding:1.5rem 1rem;border-radius:1.3rem;color:#fff;background:linear-gradient(120deg,#0A332F,#0F766E 60%,#B45309)}
+
+.lesson-custom-scope .ph-practice b{display:block;font-size:1.35rem;font-weight:800;margin:0 0 .15rem}
+
+.lesson-custom-scope .ph-practice span{font-size:.95rem;opacity:.95}
+
+.lesson-custom-scope .ph-closing{text-align:center;margin-top:2.4rem;padding:1.9rem 1.2rem;border-radius:1.3rem;color:#fff;background:linear-gradient(120deg,#0A332F,#0F766E 55%,#B45309)}
+
+.lesson-custom-scope .ph-closing b{display:block;font-size:1.2rem;font-weight:800;margin-bottom:.25rem}
+
+.lesson-custom-scope .ph-closing span{font-size:.92rem;opacity:.95}
+
+@media (max-width:640px){.lesson-custom-scope .ph-title{font-size:1.9rem}.lesson-custom-scope .ph-meta{gap:.7rem}}
+
+@media (prefers-reduced-motion:reduce){
+  .lesson-custom-scope .ph-lesson *,.lesson-custom-scope .ph-lesson *::before,.lesson-custom-scope .ph-lesson *::after{animation:none!important;transition:none!important}
+  .lesson-custom-scope .bc-subs{display:none}
+  .lesson-custom-scope .bc-script{display:block}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   STYLE PRESET: cream-aqua  (from lesson-g12-bio-1-1-12)
+   Usage: shell: { style: 'cream-aqua', ... }
+   ═══════════════════════════════════════════════════════════════ */
+.lesson-custom-scope [data-style="cream-aqua"] {
+  --ink:#133a4a;
+  --muted:#526a74;
+  --teal:#0c5060;
+  --teald:#0c5060;
+  --mint:#228da6;
+  --amber:#edb78b;
+  --amberd:#8b5a2b;
+  --violet:#9477c7;
+  --paper:#fffefa;
+  --card:#ffffff;
+  --line:#dce8e9;
+  font-family: "IBM Plex Arabic", Tahoma, Arial, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1.9;
+  direction: rtl;
+}
+.lesson-custom-scope [data-style="cream-aqua"] .ph-title {
+  font-size: 62px;
+  line-height: 1.4;
+  font-weight: 700;
+  margin: .3rem 0 .5rem;
+}
+.lesson-custom-scope [data-style="cream-aqua"] .ph-sub {
+  font-size: 24px;
+  line-height: 1.6;
+  color: #cff4f8;
+  max-width: 32rem;
+  margin: 0 auto .8rem;
+}
+.lesson-custom-scope [data-style="cream-aqua"] .ph-hero {
+  background: linear-gradient(130deg, #103c59, #07565d);
+  border-radius: 36px;
+  padding: 48px 44px 32px;
+}
+.lesson-custom-scope [data-style="cream-aqua"] .ph-badge {
+  border-color: #6e9ea8;
+  color: #e0f4f6;
+  font-size: 14px;
+}
+.lesson-custom-scope [data-style="cream-aqua"] .ph-meta span {
+  background: #ffffff12;
+  border-color: #ffffff20;
+  border-radius: 12px;
+  font-size: 13px;
+}
+.lesson-custom-scope [data-style="cream-aqua"] .ph-objectives,
+.lesson-custom-scope [data-style="cream-aqua"] .ph-slot,
+.lesson-custom-scope [data-style="cream-aqua"] .lab,
+.lesson-custom-scope [data-style="cream-aqua"] .ph-det {
+  background: var(--card);
+  border-color: var(--line);
+  border-radius: 22px;
+}
+.lesson-custom-scope [data-style="cream-aqua"] .ph-h2 {
+  font-size: 30px;
+  line-height: 1.55;
+  font-weight: 700;
+}
+.lesson-custom-scope [data-style="cream-aqua"] .ph-num {
+  background: linear-gradient(135deg, #228da6, #0c5060);
+  border-radius: 22px;
+}
+.lesson-custom-scope [data-style="cream-aqua"] .ph-eyebrow {
+  color: #228da6;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .3px;
+}
+.lesson-custom-scope [data-style="cream-aqua"] .ph-slot p,
+.lesson-custom-scope [data-style="cream-aqua"] .bc-script li {
+  font-size: 18px;
+  line-height: 2;
+  color: var(--ink);
+}
+.lesson-custom-scope [data-style="cream-aqua"] .pt summary {
+  border-radius: 22px;
+}
+.lesson-custom-scope [data-style="cream-aqua"] .pt[open] summary {
+  background: linear-gradient(135deg, #228da6, #0c5060);
+}
+.lesson-custom-scope [data-style="cream-aqua"] .ph-closing {
+  background: linear-gradient(120deg, #103c59, #07565d 60%, #228da6);
+  border-radius: 36px;
+}
+.lesson-custom-scope [data-style="cream-aqua"] .ph-practice {
+  background: linear-gradient(120deg, #103c59, #07565d 60%, #228da6);
+  border-radius: 36px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SPLIT HERO — 1-1-12 style (text right + figure left)
+   Activated by:  shell.heroLayout = "split"
+   ═══════════════════════════════════════════════════════════════ */
+.lesson-custom-scope .ph-hero.ph-hero-split {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 48px 44px 32px;
+  text-align: right;
+}
+.lesson-custom-scope .ph-hero.ph-hero-split .ph-hero-text {
+  position: relative;
+  z-index: 1;
+}
+.lesson-custom-scope .ph-hero.ph-hero-split .ph-eyebrow-badge {
+  display: inline-block;
+  padding: 5px 15px;
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 30px;
+  color: #e0f4f6;
+  font-size: 14px;
+  background: rgba(255,255,255,.08);
+  margin-bottom: .9rem;
+}
+.lesson-custom-scope .ph-hero.ph-hero-split .ph-title {
+  font-size: 3.4rem;
+  line-height: 1.3;
+  font-weight: 700;
+  margin: .1rem 0 .55rem;
+  text-align: right;
+}
+.lesson-custom-scope .ph-hero.ph-hero-split .ph-sub {
+  font-size: 1.4rem;
+  line-height: 1.6;
+  color: #cff4f8;
+  margin: 0 0 .9rem;
+  text-align: right;
+  max-width: none;
+}
+.lesson-custom-scope .ph-hero.ph-hero-split .ph-hero-intro {
+  font-size: 16px;
+  color: #c4dbe1;
+  line-height: 1.9;
+  max-width: 480px;
+  margin: 0 0 1.4rem;
+}
+.lesson-custom-scope .ph-hero.ph-hero-split .ph-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 1rem;
+  justify-content: flex-start;
+}
+.lesson-custom-scope .ph-hero.ph-hero-split .ph-meta span {
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 12px;
+  padding: 5px 12px;
+  font-size: 13px;
+}
+.lesson-custom-scope .ph-hero.ph-hero-split .ph-hero-figure {
+  margin: 0;
+  align-self: center;
+}
+.lesson-custom-scope .ph-hero.ph-hero-split .ph-hero-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 420px;
+  margin: 0 auto;
+  filter: drop-shadow(0 15px 22px rgba(0,27,39,.4));
+  animation: ph-hero-float 9s ease-in-out infinite;
+}
+.lesson-custom-scope .ph-hero.ph-hero-split .ph-hero-figure figcaption {
+  font-size: 14px;
+  text-align: center;
+  color: #d0e5e9;
+  margin-top: .4rem;
+  line-height: 1.7;
+}
+.lesson-custom-scope .ph-hero.ph-hero-split .key-dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  margin: 0 5px;
+  vertical-align: middle;
+  background: #62bfd2;
+}
+.lesson-custom-scope .ph-hero.ph-hero-split .key-dot.violet { background: #ac88d7; }
+.lesson-custom-scope .ph-hero.ph-hero-split .key-dot.green  { background: #aad07d; }
+.lesson-custom-scope .ph-hero.ph-hero-split .key-dot.gold   { background: #edb78b; }
+
+@keyframes ph-hero-float {
+  0%,100% { transform: translateY(0); }
+  50%     { transform: translateY(-8px); }
+}
+
+@media (max-width: 720px) {
+  .lesson-custom-scope .ph-hero.ph-hero-split {
+    grid-template-columns: 1fr;
+    padding: 32px 22px 24px;
+  }
+  .lesson-custom-scope .ph-hero.ph-hero-split .ph-title { font-size: 2.2rem; }
+  .lesson-custom-scope .ph-hero.ph-hero-split .ph-sub   { font-size: 1.1rem; }
+}
