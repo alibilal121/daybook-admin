@@ -336,7 +336,7 @@ export function compile({ shell = {}, patterns = [] } = {}) {
     if (p.type === 'closing')       { parts.push(`<footer class="ph-closing"><b>${esc(p.title||'أحسنت!')}</b><span>${esc(p.subtitle||'')}</span></footer>`); continue; }
   }
 
-  if (IS_VAC) {
+  if (shell.layout === 'vacuole') {
     parts.push(buildVacuoleFooter(shell));
     parts.push(`</main>`);
   } else {
