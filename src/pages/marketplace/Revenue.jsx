@@ -34,6 +34,7 @@ function StatCard({ icon: Icon, label, value, sub, color }) {
 }
 
 export default function Revenue() {
+  const { t } = useLocale();
   const [report, setReport] = useState(null);
   const [creators, setCreators] = useState([]);
   const [days, setDays] = useState(30);
@@ -57,7 +58,7 @@ export default function Revenue() {
   if (loading) return <div className="p-8 text-zinc-400">Loading…</div>;
   if (!report) return <div className="p-8 text-rose-600">{t('admin.auto.couldn_t_load_revenue')}</div>;
 
-  const t = report.totals || {};
+  const tot = report.totals || {};
   const series = (report.series || []).map(s => ({
     bucket: s.bucket,
     gross: Number(s.gross || 0),
@@ -76,10 +77,10 @@ export default function Revenue() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-        <StatCard icon={DollarSign} label={t('admin.auto.gross')} value={Number(t.gross || 0).toLocaleString()} sub={`${t.orders || 0} orders`} color="bg-emerald-50 text-emerald-600" />
-        <StatCard icon={TrendingUp} label={t('admin.auto.commission')} value={Number(t.commission || 0).toLocaleString()} sub="platform cut" color="bg-violet-50 text-violet-600" />
-        <StatCard icon={Users} label={t('admin.auto.creator_net')} value={Number(t.net || 0).toLocaleString()} sub="payouts owed" color="bg-sky-50 text-sky-600" />
-        <StatCard icon={ShoppingBag} label={t('admin.auto.orders')} value={t.orders || 0} sub="in range" color="bg-amber-50 text-amber-600" />
+        <StatCard icon={DollarSign} label={t('admin.auto.gross')} value={Number(tot.gross || 0).toLocaleString()} sub={`${tot.orders || 0} orders`} color="bg-emerald-50 text-emerald-600" />
+        <StatCard icon={TrendingUp} label={t('admin.auto.commission')} value={Number(tot.commission || 0).toLocaleString()} sub="platform cut" color="bg-violet-50 text-violet-600" />
+        <StatCard icon={Users} label={t('admin.auto.creator_net')} value={Number(tot.net || 0).toLocaleString()} sub="payouts owed" color="bg-sky-50 text-sky-600" />
+        <StatCard icon={ShoppingBag} label={t('admin.auto.orders')} value={tot.orders || 0} sub="in range" color="bg-amber-50 text-amber-600" />
       </div>
 
       {/* Range + group pickers */}
