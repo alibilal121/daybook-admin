@@ -165,6 +165,7 @@ export const NAV_SECTIONS = [
       { to: '/marketplace/bundles',      label: 'Bundles',      labelKey: 'admin.nav.bundles',             feature: 'marketplace', group: 'Catalogue' },
       { to: '/marketplace/coupons',      label: 'Coupons',      labelKey: 'admin.nav.coupons',             feature: 'marketplace', group: 'Catalogue' },
       { to: '/marketplace/storefront',   label: 'Storefront',   labelKey: 'admin.nav.storefront',          feature: 'marketplace', group: 'Catalogue' },
+      { to: '/marketplace/library',      label: 'Free-book library',                                          feature: 'marketplace', group: 'Catalogue' },
 
       { to: '/marketplace/analytics',    label: 'Analytics',    labelKey: 'admin.nav.analytics',           feature: 'marketplace', group: 'Sales' },
       { to: '/marketplace/revenue',      label: 'Revenue',      labelKey: 'admin.nav.revenue',             feature: 'marketplace', group: 'Sales' },

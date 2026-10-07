@@ -31,6 +31,12 @@ export default function AssessmentBuilder() {
     crud('skills').list({ limit: 200 }).then(setSkills).catch(() => {});
   }, []);
 
+  // Only offer skills of the chosen grade/subject (plus the one already selected, so edits never lose it).
+  const skillOptions = (selectedId) => skills.filter(s =>
+    s.id === selectedId
+    || ((!form.grade_id || !s.grade_id || s.grade_id === form.grade_id)
+      && (!form.subject_id || !s.subject_id || s.subject_id === form.subject_id)));
+
   const load = async () => {
     if (isNew) return;
     setLoading(true);
@@ -243,7 +249,7 @@ export default function AssessmentBuilder() {
                     <select value={b.skill_id || ''} onChange={e => updateBp(b.id, { skill_id: e.target.value || null })}
                       className="w-full h-9 px-2 rounded-lg border border-line text-xs bg-white">
                       <option value="">(any skill)</option>
-                      {skills.map(s => <option key={s.id} value={s.id}>{s.title} ({s.code})</option>)}
+                      {skillOptions(b.skill_id).map(s => <option key={s.id} value={s.id}>{s.title || s.title_en || s.title_ar} ({s.code})</option>)}
                     </select>
                   </div>
                   <div className="col-span-2">
