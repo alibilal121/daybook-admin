@@ -99,6 +99,7 @@ const MarketplaceApplications = lazy(() => import('./pages/marketplace/Applicati
 const MarketplaceCoupons = lazy(() => import('./pages/marketplace/Coupons'));
 const MarketplaceBundles = lazy(() => import('./pages/marketplace/Bundles'));
 const MarketplaceStorefront = lazy(() => import('./pages/marketplace/Storefront'));
+const MarketplaceLibraryTool = lazy(() => import('./pages/marketplace/LibraryTool'));
 const FeaturedBooks = lazy(() => import('./pages/marketplace/FeaturedBooks'));
 const RevenueReport = lazy(() => import('./pages/marketplace/Revenue'));
 const Refunds = lazy(() => import('./pages/marketplace/Refunds'));
@@ -260,6 +261,7 @@ function App() {
         <Route path="/marketplace/coupons" element={<PrivateRoute><Layout><MarketplaceCoupons /></Layout></PrivateRoute>} />
         <Route path="/marketplace/bundles" element={<PrivateRoute><Layout><MarketplaceBundles /></Layout></PrivateRoute>} />
         <Route path="/marketplace/storefront" element={<PrivateRoute><Layout><MarketplaceStorefront /></Layout></PrivateRoute>} />
+        <Route path="/marketplace/library" element={<PrivateRoute><Layout><MarketplaceLibraryTool /></Layout></PrivateRoute>} />
         <Route path="/marketplace/pending" element={<PrivateRoute><Layout><PendingBooks /></Layout></PrivateRoute>} />
         <Route path="/marketplace/books" element={<PrivateRoute><Layout><PendingBooks /></Layout></PrivateRoute>} />
         <Route path="/marketplace/books/:id/edit" element={<PrivateRoute><Layout><BookEditor /></Layout></PrivateRoute>} />
