@@ -357,6 +357,7 @@ function renderPreviewBlockHelper(b, content) {
 
 export default function LessonStudio() {
   const { id } = useParams();
+  const { t } = useLocale();
   const [lesson, setLesson] = useState(null);
   const [content, setContent] = useState({ version: 1, blocks: [] });
   const [loading, setLoading] = useState(true);
