@@ -1,5 +1,5 @@
 // logicGames.jsx — put in order, group sort, odd one out, memory match.
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import {
   GameShell, Empty, Tile, PrimaryBtn, GhostBtn, Stat, Media,

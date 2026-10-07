@@ -285,11 +285,16 @@ export function useDragDrop({ onDrop, onTap, theme = THEMES.words }) {
   return { start, ghost, draggingId: drag && drag.moved ? drag.id : null, over: drag && drag.moved ? drag.over : null };
 }
 
+function GameLoadError() {
+  const { t } = useLocale();
+  return <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{t('admin.auto.this_game_couldn_t_load_check_its_content_in_the_editor')}</div>;
+}
+
 class GameErrorBoundary extends Component {
   constructor(p) { super(p); this.state = { err: null }; }
   static getDerivedStateFromError(err) { return { err }; }
   componentDidCatch(e) { console.error('[game block]', e); }
-  render() { if (this.state.err) return <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{t('admin.auto.this_game_couldn_t_load_check_its_content_in_the_editor')}</div>; return this.props.children; }
+  render() { if (this.state.err) return <GameLoadError />; return this.props.children; }
 }
 const propsKey = (p) => { try { return String(hashStr(JSON.stringify(p || {}))); } catch (e) { return '0'; } };
 
