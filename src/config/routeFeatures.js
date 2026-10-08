@@ -29,6 +29,7 @@ export const ROUTE_FEATURES = [
 
   // Chat
   { prefix: '/chat',                   feature: 'chat' },
+  { prefix: '/support',                feature: 'chat' },
 
   // Content studio
   { prefix: '/content',                feature: 'content-studio' },
