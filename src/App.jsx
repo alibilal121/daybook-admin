@@ -110,6 +110,7 @@ const ProPlans = lazy(() => import('./pages/payments/ProPlans'));
 const PayMethods = lazy(() => import('./pages/payments/PayMethods'));
 const ManualPayments = lazy(() => import('./pages/payments/ManualPayments'));
 const ProSubscribers = lazy(() => import('./pages/payments/ProSubscribers'));
+const ProRefunds = lazy(() => import('./pages/payments/ProRefunds'));
 const PaymentSettings = lazy(() => import('./pages/payments/PaymentSettings'));
 const GameSettings = lazy(() => import('./pages/settings/GameSettings'));
 const CurriculumOverview = lazy(() => import('./pages/curriculum/CurriculumOverview'));
@@ -287,6 +288,7 @@ function App() {
         <Route path="/payments/methods" element={<PrivateRoute><Layout><PayMethods /></Layout></PrivateRoute>} />
         <Route path="/payments/manual" element={<PrivateRoute><Layout><ManualPayments /></Layout></PrivateRoute>} />
         <Route path="/payments/subscribers" element={<PrivateRoute><Layout><ProSubscribers /></Layout></PrivateRoute>} />
+        <Route path="/payments/refunds" element={<PrivateRoute><Layout><ProRefunds /></Layout></PrivateRoute>} />
         <Route path="/payments/settings" element={<PrivateRoute><Layout><PaymentSettings /></Layout></PrivateRoute>} />
 
         {/* Chat moderation */}
