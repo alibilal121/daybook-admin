@@ -106,6 +106,8 @@ const Refunds = lazy(() => import('./pages/marketplace/Refunds'));
 const BookAnalytics = lazy(() => import('./pages/marketplace/BookAnalytics'));
 const OrdersList = lazy(() => import('./pages/payments/OrdersList'));
 const AccessList = lazy(() => import('./pages/payments/AccessList'));
+const ProPlans = lazy(() => import('./pages/payments/ProPlans'));
+const ProSubscribers = lazy(() => import('./pages/payments/ProSubscribers'));
 const PaymentSettings = lazy(() => import('./pages/payments/PaymentSettings'));
 const GameSettings = lazy(() => import('./pages/settings/GameSettings'));
 const CurriculumOverview = lazy(() => import('./pages/curriculum/CurriculumOverview'));
@@ -279,6 +281,8 @@ function App() {
         <Route path="/payments" element={<PrivateRoute><Layout><RevenueDashboard /></Layout></PrivateRoute>} />
         <Route path="/payments/orders" element={<PrivateRoute><Layout><OrdersList /></Layout></PrivateRoute>} />
         <Route path="/payments/access" element={<PrivateRoute><Layout><AccessList /></Layout></PrivateRoute>} />
+        <Route path="/payments/plans" element={<PrivateRoute><Layout><ProPlans /></Layout></PrivateRoute>} />
+        <Route path="/payments/subscribers" element={<PrivateRoute><Layout><ProSubscribers /></Layout></PrivateRoute>} />
         <Route path="/payments/settings" element={<PrivateRoute><Layout><PaymentSettings /></Layout></PrivateRoute>} />
 
         {/* Chat moderation */}

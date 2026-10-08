@@ -189,6 +189,8 @@ export const NAV_SECTIONS = [
       { to: '/payments',          label: 'Revenue',  labelKey: 'admin.nav.revenue',  feature: 'payments' },
       { to: '/payments/orders',   label: 'Orders',   labelKey: 'admin.nav.orders',   feature: 'payments' },
       { to: '/payments/access',   label: 'Access',   labelKey: 'admin.nav.access',   feature: 'payments' },
+      { to: '/payments/plans',       label: 'Pro plans',   feature: 'payments' },
+      { to: '/payments/subscribers', label: 'Subscribers', feature: 'payments' },
       { to: '/payments/settings', label: 'Settings', labelKey: 'admin.nav.settings', feature: 'payments' },
     ],
   },

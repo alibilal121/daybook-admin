@@ -9,6 +9,9 @@ const DEFAULTS = {
   hearts_refill_amount: 1,
   hearts_refill_cost_xp: 0,
   adventure_cross_book_wave: 5,
+  free_daily_lessons: 0,
+  pro_grace_days: 3,
+  daily_reset_utc_offset: 3,
 };
 
 const FIELDS = [
@@ -41,6 +44,24 @@ const FIELDS = [
     label: 'Adventure — cross-book gate wave',
     hint: 'After every N gates passed in one subject, the next gate stays locked until the student also passes N gates in another subject. Set 0 to disable the rule.',
     min: 0, max: 20, unit: 'gates',
+  },
+  {
+    key: 'free_daily_lessons',
+    label: 'Free plan - new lessons per day',
+    hint: 'How many NEW lessons a free learner can open each day. 0 = no limit (nothing changes). A lesson opened today stays open all day. Pro members, staff and purchased courses are never limited.',
+    min: 0, max: 50, unit: 'lessons',
+  },
+  {
+    key: 'daily_reset_utc_offset',
+    label: 'Day starts at (UTC offset)',
+    hint: 'The learner day starts at midnight at this UTC offset. 3 = Baghdad.',
+    min: -12, max: 14, unit: 'hours',
+  },
+  {
+    key: 'pro_grace_days',
+    label: 'Pro grace period after a failed payment',
+    hint: 'Days a Pro member keeps Pro while the bank retries the card.',
+    min: 0, max: 30, unit: 'days',
   },
 ];
 
