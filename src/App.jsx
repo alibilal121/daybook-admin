@@ -108,6 +108,8 @@ const OrdersList = lazy(() => import('./pages/payments/OrdersList'));
 const AccessList = lazy(() => import('./pages/payments/AccessList'));
 const ProPlans = lazy(() => import('./pages/payments/ProPlans'));
 const PayMethods = lazy(() => import('./pages/payments/PayMethods'));
+const SupportInbox = lazy(() => import('./pages/support/SupportInbox'));
+const SupportSettings = lazy(() => import('./pages/support/SupportSettings'));
 const ManualPayments = lazy(() => import('./pages/payments/ManualPayments'));
 const ProSubscribers = lazy(() => import('./pages/payments/ProSubscribers'));
 const PaymentSettings = lazy(() => import('./pages/payments/PaymentSettings'));
@@ -285,6 +287,8 @@ function App() {
         <Route path="/payments/access" element={<PrivateRoute><Layout><AccessList /></Layout></PrivateRoute>} />
         <Route path="/payments/plans" element={<PrivateRoute><Layout><ProPlans /></Layout></PrivateRoute>} />
         <Route path="/payments/methods" element={<PrivateRoute><Layout><PayMethods /></Layout></PrivateRoute>} />
+        <Route path="/support" element={<PrivateRoute><Layout><SupportInbox /></Layout></PrivateRoute>} />
+        <Route path="/support/settings" element={<PrivateRoute><Layout><SupportSettings /></Layout></PrivateRoute>} />
         <Route path="/payments/manual" element={<PrivateRoute><Layout><ManualPayments /></Layout></PrivateRoute>} />
         <Route path="/payments/subscribers" element={<PrivateRoute><Layout><ProSubscribers /></Layout></PrivateRoute>} />
         <Route path="/payments/settings" element={<PrivateRoute><Layout><PaymentSettings /></Layout></PrivateRoute>} />

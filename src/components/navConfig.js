@@ -1,6 +1,6 @@
 import {
   BookOpen, BookUser, Clapperboard, CreditCard, GraduationCap, LayoutDashboard,
-  Bot, Library, MessagesSquare, Plug, Settings, ShoppingBag, Sparkles, Trophy, Users,
+  Bot, LifeBuoy, Library, MessagesSquare, Plug, Settings, ShoppingBag, Sparkles, Trophy, Users,
 } from 'lucide-react';
 
 /**
@@ -194,6 +194,18 @@ export const NAV_SECTIONS = [
       { to: '/payments/plans',       label: 'Pro plans',   feature: 'payments' },
       { to: '/payments/subscribers', label: 'Subscribers', feature: 'payments' },
       { to: '/payments/settings', label: 'Settings', labelKey: 'admin.nav.settings', feature: 'payments' },
+    ],
+  },
+
+  // ── Support ─────────────────────────────────────────────
+  {
+    id: 'support',
+    label: 'Support',
+    icon: LifeBuoy,
+    collapsible: true,
+    items: [
+      { to: '/support',          label: 'Inbox',    feature: 'chat' },
+      { to: '/support/settings', label: 'Settings', feature: 'chat' },
     ],
   },
 
