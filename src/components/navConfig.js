@@ -194,6 +194,7 @@ export const NAV_SECTIONS = [
       { to: '/payments/plans',       label: 'Pro plans',   feature: 'payments' },
       { to: '/payments/subscribers', label: 'Subscribers', feature: 'payments' },
       { to: '/payments/refunds',     label: 'Pro refunds', feature: 'payments' },
+      { to: '/payments/apple',       label: 'Apple purchases', feature: 'payments' },
       { to: '/payments/settings', label: 'Settings', labelKey: 'admin.nav.settings', feature: 'payments' },
     ],
   },
