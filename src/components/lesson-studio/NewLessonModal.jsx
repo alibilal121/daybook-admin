@@ -45,7 +45,6 @@ export default function NewLessonModal({ onClose, defaultUnitId = '' }) {
     estimated_minutes: 10,
     rank_order: 0,
   });
-  const [activeTitleLang, setActiveTitleLang] = useState('ar');
 
   const [cascade, setCascade] = useState({
     stage_id: '', grade_id: '', subject_id: '', term_id: '',
@@ -162,7 +161,6 @@ export default function NewLessonModal({ onClose, defaultUnitId = '' }) {
       setForm(f => ({
         ...f,
         code: f.code || `l${n}`,
-        title_en: f.title_en || `Lesson ${n}`,
         title_ar: f.title_ar || `الدرس ${n}`,
       }));
     }).catch(() => {});
@@ -184,9 +182,9 @@ export default function NewLessonModal({ onClose, defaultUnitId = '' }) {
         unit_id: form.unit_id || null,
         term_id: resolvedTermId,
         code: form.code || idToUse.replace('lesson-', ''),
-        title_en: form.title_en || null,
+        title_en: null,
         title_ar: form.title_ar || null,
-        title_ku: form.title_ku || null,
+        title_ku: null,
         estimated_minutes: form.estimated_minutes,
         rank_order: form.rank_order,
         status: 'draft',
@@ -203,7 +201,7 @@ export default function NewLessonModal({ onClose, defaultUnitId = '' }) {
   };
 
   const save = async () => {
-    if (!form.title_en && !form.title_ar && !form.title_ku) return toast.error('Enter at least one title');
+    if (!form.title_ar) return toast.error('Enter at least one title');
     if (!manualId) return toast.error('Click "Auto" or type an ID');
     const selectedUnitObj = units.find(u => u.id === form.unit_id);
     const resolvedTermId = selectedUnitObj?.term_id || cascade.term_id || null;
@@ -377,37 +375,11 @@ export default function NewLessonModal({ onClose, defaultUnitId = '' }) {
             </div>
 
             <div>
-              <label className="text-xs font-medium text-zinc-700 block mb-1">{t('admin.auto.title_pick_language')}</label>
-              <div className="flex gap-1.5 mb-2">
-                {['ar', 'en', 'ku'].map(L => (
-                  <button
-                    key={L}
-                    type="button"
-                    onClick={() => setActiveTitleLang(L)}
-                    className={
-                      'flex-1 h-9 rounded-lg border text-sm font-medium transition-colors ' +
-                      (activeTitleLang === L
-                        ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
-                        : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50')
-                    }
-                  >
-                    {L === 'ar' ? 'ع Arabic' : L === 'en' ? 'EN English' : 'KU کوردی'}
-                  </button>
-                ))}
-              </div>
-              <input
-                type="text"
-                value={form['title_' + activeTitleLang] || ''}
-                onChange={(e) => setForm({ ...form, ['title_' + activeTitleLang]: e.target.value })}
-                placeholder={
-                  activeTitleLang === 'ar' ? 'سورة الفاتحة' :
-                  activeTitleLang === 'en' ? 'Surah Al-Fatihah' :
-                  'سورەتی فاتیحە'
-                }
-                dir={activeTitleLang === 'ar' || activeTitleLang === 'ku' ? 'rtl' : 'ltr'}
-                className="w-full h-10 px-3 rounded-lg border border-zinc-200 text-sm"
-              />
-              <p className="mt-1 text-xs text-zinc-500">{t('admin.auto.fill_at_least_one_language_others_can_be_added_later_in_the_')}</p>
+              <label className="text-xs font-medium text-zinc-700 block mb-1">عنوان الدرس</label>
+              <input type="text" value={form.title_ar || ''}
+                onChange={(e) => setForm({ ...form, title_ar: e.target.value })}
+                placeholder="عنوان الدرس" dir="rtl"
+                className="w-full h-10 px-3 rounded-lg border border-zinc-200 text-sm" />
             </div>
 
             <div className="grid grid-cols-3 gap-3">

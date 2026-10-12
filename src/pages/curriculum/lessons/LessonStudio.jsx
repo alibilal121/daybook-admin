@@ -37,32 +37,14 @@ const abs = (u) => (!u ? '' : u.startsWith('http') ? u : API_BASE + u);
 
 const AUTOSAVE_DELAY = 20000;
 
-// ── Multi-language content support ──
-// Lessons may carry multiple language versions inside content_json:
-//   { version, blocks, layout, i18n: { ar: {blocks,layout}, en: {...}, ku: {...} } }
-const CONTENT_LANGS = ['ar', 'en', 'ku'];
-const LANG_LABELS = { ar: 'ع', en: 'EN', ku: 'KU' };
-
-function extractActiveLang(loaded, lang) {
-  const map = (loaded && typeof loaded.i18n === 'object' && loaded.i18n) || {};
-  const available = { ...map };
-  if (!available.ar && loaded && (loaded.blocks || loaded.layout)) {
-    available.ar = {
-      blocks: loaded.blocks || [],
-      layout: loaded.layout || null,
-    };
-  }
-  const active = available[lang] || available.ar || { blocks: [], layout: null };
-  return {
-    map: available,
-    content: {
-      version: (loaded && loaded.version) || 1,
-      blocks: active.blocks || [],
-      layout: active.layout || null,
-    },
-  };
+// One canonical Arabic school-lesson body. Preserve legacy variants on disk.
+function canonicalLessonContent(loaded) {
+  const source = loaded || {};
+  const arabic = source.i18n?.ar;
+  return { ...source, version: source.version || 1,
+    blocks: arabic?.blocks || source.blocks || [],
+    layout: arabic?.layout || source.layout || null };
 }
-
 const cx = (...classes) => classes.filter(Boolean).join(' ');
 
 const focusRing =
@@ -384,10 +366,6 @@ export default function LessonStudio() {
   const [showGold, setShowGold] = useState(false);
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState('');
-  const [activeLang, setActiveLang] = useState('ar');
-  const [langMenuOpen, setLangMenuOpen] = useState(false);
-  const langMenuRef = useRef(null);
-  const i18nRef = useRef({});
 
   // Refs let the save routine read the newest content without re-creating itself.
   const contentRef = useRef(content);
@@ -420,10 +398,9 @@ export default function LessonStudio() {
         if (cancelled) return;
         setLesson(lessonRes);
         const loadedContent = contentRes.content || { version: 1, blocks: [] };
-        const extracted = extractActiveLang(loadedContent, activeLang);
-        i18nRef.current = extracted.map;
-        setContent(extracted.content);
-        setSavedSnapshot(JSON.stringify(extracted.content));
+        const canonical = canonicalLessonContent(loadedContent);
+        setContent(canonical);
+        setSavedSnapshot(JSON.stringify(canonical));
         setComputedStatus(contentRes.computed_status || 'draft');
         setLessonPath(pathRes);
         setDirty(false);
@@ -490,37 +467,6 @@ export default function LessonStudio() {
    * Writes the current content to the server.
    * Returns true on success so callers (publish) can depend on it.
    */
-  const switchLang = useCallback((newLang) => {
-    if (newLang === activeLang) return;
-    // Snapshot current language into the map before switching
-    i18nRef.current = {
-      ...i18nRef.current,
-      [activeLang]: {
-        blocks: contentRef.current.blocks || [],
-        layout: contentRef.current.layout || null,
-      },
-    };
-    const target = i18nRef.current[newLang] || { blocks: [], layout: null };
-    setContent({
-      version: 1,
-      blocks: target.blocks || [],
-      layout: target.layout || null,
-    });
-    setActiveLang(newLang);
-  }, [activeLang]);
-
-  // Close the language menu when clicking outside
-  useEffect(() => {
-    if (!langMenuOpen) return;
-    const onDocClick = (e) => {
-      if (langMenuRef.current && !langMenuRef.current.contains(e.target)) {
-        setLangMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', onDocClick);
-    return () => document.removeEventListener('mousedown', onDocClick);
-  }, [langMenuOpen]);
-
   const persist = useCallback(
     async ({ silent } = {}) => {
       if (savingRef.current) return false;
@@ -535,22 +481,8 @@ export default function LessonStudio() {
       };
       const localSerialized = JSON.stringify(localContent);
 
-      // Merge current language into the i18n map
-      const mergedMap = {
-        ...i18nRef.current,
-        [activeLang]: {
-          blocks: localContent.blocks,
-          layout: localContent.layout,
-        },
-      };
-      i18nRef.current = mergedMap;
-
-      const snapshot = {
-        version: localContent.version,
-        blocks: localContent.blocks,
-        layout: localContent.layout,
-        i18n: mergedMap,
-      };
+      // Keep historical i18n data until it can be separately backed up.
+      const snapshot = { ...contentRef.current, ...localContent };
       const serialized = JSON.stringify(snapshot);
 
       try {
@@ -580,7 +512,7 @@ export default function LessonStudio() {
         setSaving(false);
       }
     },
-    [id, activeLang],
+    [id],
   );
 
   const handleJsonImport = (incoming, mode) => {
@@ -961,78 +893,6 @@ export default function LessonStudio() {
                 </>
               )}
             </div>
-          </div>
-
-          <div ref={langMenuRef} className="relative">
-            <button
-              type="button"
-              onClick={() => setLangMenuOpen((o) => !o)}
-              title={t('admin.auto.edit_content_language')}
-              aria-expanded={langMenuOpen}
-              className={cx(
-                'inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50',
-                focusRing,
-                langMenuOpen && 'border-emerald-300 bg-emerald-50'
-              )}
-            >
-              <span className="text-base font-bold leading-none">
-                {LANG_LABELS[activeLang]}
-              </span>
-              <ChevronDown
-                aria-hidden="true"
-                strokeWidth={2}
-                className={cx(
-                  'h-3.5 w-3.5 text-zinc-400 transition-transform',
-                  langMenuOpen && 'rotate-180'
-                )}
-              />
-            </button>
-            {langMenuOpen && (
-              <div className="absolute right-0 top-full z-50 mt-1.5 w-52 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg shadow-zinc-900/5">
-                {CONTENT_LANGS.map((L) => {
-                  const isActive = activeLang === L;
-                  const hasContent = isActive
-                    ? (content.blocks && content.blocks.length > 0)
-                    : !!(i18nRef.current[L] && i18nRef.current[L].blocks && i18nRef.current[L].blocks.length > 0);
-                  const fullLabel =
-                    L === 'ar' ? 'Arabic' :
-                    L === 'en' ? 'English' :
-                    L === 'ku' ? 'کوردی' : L;
-                  return (
-                    <button
-                      key={L}
-                      type="button"
-                      onClick={() => {
-                        switchLang(L);
-                        setLangMenuOpen(false);
-                      }}
-                      className={cx(
-                        'flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-sm transition-colors',
-                        isActive
-                          ? 'bg-emerald-50 font-semibold text-emerald-700'
-                          : 'text-zinc-700 hover:bg-zinc-100'
-                      )}
-                    >
-                      <span className="flex items-center gap-2.5">
-                        <span className="w-6 text-center text-xs font-bold uppercase tracking-wider text-zinc-400">
-                          {L}
-                        </span>
-                        <span>{fullLabel}</span>
-                      </span>
-                      <span className="flex items-center gap-1.5">
-                        {hasContent && (
-                          <span
-                            className="h-1.5 w-1.5 rounded-full bg-emerald-500"
-                            title={t('admin.auto.has_content')}
-                          />
-                        )}
-                        {isActive && <Check className="h-3.5 w-3.5 text-emerald-600" />}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
