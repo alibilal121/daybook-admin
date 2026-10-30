@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { toast } from 'react-toastify';
@@ -6,10 +9,13 @@ import {
 } from 'lucide-react';
 import api from '../../api/client';
 
-export default function SecurityPage() {
+export default function SecurityPage({mandatory=false,onReady}) {
+  useAdminText();
+
   const { t } = useLocale();
   const [status, setStatus] = useState({ enabled: false });
   const [setup, setSetup] = useState(null);
+  const [currentPassword,setCurrentPassword]=useState('');
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(true);
   const [enabling, setEnabling] = useState(false);
@@ -21,7 +27,7 @@ export default function SecurityPage() {
       const res = await api.get('/admin/2fa/status');
       setStatus(res.data);
     } catch {
-      toast.error('Failed to load 2FA status');
+      toast.error(adminText('Failed to load 2FA status'));
     } finally {
       setLoading(false);
     }
@@ -31,55 +37,54 @@ export default function SecurityPage() {
 
   const handleSetup = async () => {
     try {
-      const res = await api.post('/admin/2fa/setup');
-      setSetup(res.data);
+      const res = await api.post('/admin/2fa/setup',{currentPassword});
+      setSetup(res.data);setCurrentPassword('');
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Failed to start setup');
+      toast.error(adminText(err.response?.data?.error || 'Failed to start setup'));
     }
   };
 
   const handleEnable = async (e) => {
     e.preventDefault();
-    if (!code || code.length < 6) return toast.error('Enter the 6-digit code');
+    if (!code || code.length < 6) return toast.error(adminText('Enter the 6-digit code'));
     setEnabling(true);
     try {
       const res = await api.post('/admin/2fa/enable', { code });
       setBackupCodes(res.data.backupCodes);
+      if(res.data.token)localStorage.setItem('admin_token',res.data.token);
       setStatus({ enabled: true });
       setSetup(null);
       setCode('');
-      toast.success('2FA enabled');
+      toast.success(adminText('2FA enabled'));
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Invalid code');
+      toast.error(adminText(err.response?.data?.error || 'Invalid code'));
     } finally {
       setEnabling(false);
     }
   };
 
   const handleDisable = async () => {
-    const code = window.prompt('To turn off 2FA, enter the 6-digit code from your authenticator app (or a backup code):');
+    const code = window.prompt(adminText('To turn off 2FA, enter the 6-digit code from your authenticator app (or a backup code):'));
     if (!code || !code.trim()) return;
     try {
       await api.post('/admin/2fa/disable', { code: code.trim() });
       setStatus({ enabled: false });
       setBackupCodes(null);
-      toast.success('2FA disabled');
+      toast.success(adminText('2FA disabled'));
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Failed to disable');
+      toast.error(adminText(e.response?.data?.error || 'Failed to disable'));
     }
   };
 
   const copyAll = () => {
     if (!backupCodes) return;
     navigator.clipboard.writeText(backupCodes.join('\n'));
-    toast.success('Backup codes copied');
+    toast.success(adminText('Backup codes copied'));
   };
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-12 text-center text-sm text-zinc-400">
-        Loading…
-      </div>
+      <div className="mx-auto max-w-3xl px-4 py-12 text-center text-sm text-zinc-400">{adminText(" Loading… ")}</div>
     );
   }
 
@@ -87,8 +92,8 @@ export default function SecurityPage() {
     <div className="mx-auto max-w-3xl px-4 py-6 lg:px-8 lg:py-8">
       {/* Header */}
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{t('admin.auto.security')}</h1>
-        <p className="mt-1 text-sm text-zinc-500">{t('admin.auto.protect_your_admin_account_with_two_factor_authentication')}</p>
+        <PageTitle as="h1" className="text-2xl font-semibold tracking-tight text-zinc-900">{headingLabel(t('admin.auto.security'))}</PageTitle>
+        
       </div>
 
       {/* Status card */}
@@ -110,8 +115,8 @@ export default function SecurityPage() {
               <div className="text-sm font-semibold text-zinc-900">{t('admin.auto.two_factor_authentication')}</div>
               <div className="mt-0.5 text-xs text-zinc-500">
                 {status.enabled
-                  ? 'Enabled — your account is protected.'
-                  : 'Not enabled — add an extra layer of security.'}
+                  ? adminText('Enabled — your account is protected.')
+                  : adminText('Not enabled — add an extra layer of security.')}
               </div>
             </div>
           </div>
@@ -122,7 +127,7 @@ export default function SecurityPage() {
                 : 'bg-amber-50 text-amber-700 ring-amber-200'
             }`}
           >
-            {status.enabled ? 'ACTIVE' : 'OFF'}
+            {status.enabled ? adminText('ACTIVE') : adminText('OFF')}
           </span>
         </div>
       </div>
@@ -130,29 +135,31 @@ export default function SecurityPage() {
       {/* Setup flow — start */}
       {!status.enabled && !setup && (
         <div className="rounded-xl border border-zinc-200 bg-white p-5">
-          <h2 className="text-sm font-semibold text-zinc-900">{t('admin.auto.enable_2fa')}</h2>
+          <h2 className="text-sm font-semibold text-zinc-900">{headingLabel(t('admin.auto.enable_2fa'))}</h2>
           <ol className="mt-3 space-y-1.5 text-xs text-zinc-600">
-            <li>1. Install Google Authenticator, Authy, or 1Password on your phone.</li>
-            <li>2. Click "Start setup" below to get a QR code.</li>
-            <li>3. Scan the QR with your app.</li>
-            <li>4. Enter the 6-digit code to confirm.</li>
+            <li>{adminText("1. Install Google Authenticator, Authy, or 1Password on your phone.")}</li>
+            <li>{adminText("2. Click \"Start setup\" below to get a QR code.")}</li>
+            <li>{adminText("3. Scan the QR with your app.")}</li>
+            <li>{adminText("4. Enter the 6-digit code to confirm.")}</li>
           </ol>
+          <label className="mt-4 block text-sm font-medium">{adminText("Current password ")}<input type="password" autoComplete="current-password" value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)} className="mt-2 w-full rounded-lg border p-3" />
+          </label>
           <button
             onClick={handleSetup}
             className="mt-5 inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
           >
-            <KeyRound className="h-4 w-4" />{t('admin.auto.start_setup')}</button>
+            <KeyRound className="h-4 w-4" />{actionLabel(t('admin.auto.start_setup'))}</button>
         </div>
       )}
 
       {/* Setup flow — QR + verify */}
       {setup && !status.enabled && (
         <div className="rounded-xl border border-zinc-200 bg-white p-5">
-          <h2 className="text-sm font-semibold text-zinc-900">{t('admin.auto.scan_this_qr_code')}</h2>
+          <h2 className="text-sm font-semibold text-zinc-900">{headingLabel(t('admin.auto.scan_this_qr_code'))}</h2>
 
           <div className="mt-4 flex flex-col gap-6 md:flex-row">
             <div className="rounded-lg border border-zinc-200 bg-white p-3">
-              <img src={setup.qrDataUrl} alt="2FA QR" className="h-56 w-56" />
+              <img src={setup.qrDataUrl} alt={adminText("2FA QR")} className="h-56 w-56" />
             </div>
 
             <div className="flex-1">
@@ -182,19 +189,17 @@ export default function SecurityPage() {
                     type="button"
                     onClick={() => setSetup(null)}
                     className="cursor-pointer rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
-                  >
-                    Cancel
-                  </button>
+                  >{actionLabel(adminText(" Cancel "))}</button>
                   <button
                     type="submit"
                     disabled={enabling || code.length !== 6}
                     className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {enabling ? (
-                      <><Loader2 className="h-4 w-4 animate-spin" /> Verifying…</>
+                    {actionLabel(enabling ? (
+                      <><Loader2 className="h-4 w-4 animate-spin" />{adminText(" Verifying…")}</>
                     ) : (
                       <><Check className="h-4 w-4" />{t('admin.auto.confirm_enable')}</>
-                    )}
+                    ))}
                   </button>
                 </div>
               </form>
@@ -211,11 +216,8 @@ export default function SecurityPage() {
               <AlertTriangle className="h-4 w-4 text-amber-700" />
             </div>
             <div className="min-w-0 flex-1">
-              <h2 className="text-sm font-semibold text-amber-900">{t('admin.auto.save_your_backup_codes')}</h2>
-              <p className="mt-1 text-xs text-amber-800">
-                These are shown only once. Store them somewhere safe. Each code
-                can be used once if you lose access to your authenticator app.
-              </p>
+              <h2 className="text-sm font-semibold text-amber-900">{headingLabel(t('admin.auto.save_your_backup_codes'))}</h2>
+              <p className="mt-1 text-xs text-amber-800">{adminText(" These are shown only once. Store them somewhere safe. Each code can be used once if you lose access to your authenticator app. ")}</p>
 
               <div className="mt-4 grid grid-cols-2 gap-2">
                 {backupCodes.map((c, i) => (
@@ -232,24 +234,23 @@ export default function SecurityPage() {
                 onClick={copyAll}
                 className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-amber-700"
               >
-                <Copy className="h-4 w-4" />{t('admin.auto.copy_all')}</button>
+                <Copy className="h-4 w-4" />{actionLabel(t('admin.auto.copy_all'))}</button>
             </div>
           </div>
         </div>
       )}
 
+      {mandatory && backupCodes && <button className="mt-6 rounded-xl bg-emerald-700 p-4 text-white font-bold" onClick={onReady}>{actionLabel(adminText("I saved my recovery codes — continue"))}</button>}
       {/* Disable */}
-      {status.enabled && (
+      {status.enabled && !mandatory && (
         <div className="mt-6 rounded-xl border border-zinc-200 bg-white p-5">
-          <h2 className="text-sm font-semibold text-zinc-900">{t('admin.auto.disable_2fa')}</h2>
+          <h2 className="text-sm font-semibold text-zinc-900">{headingLabel(t('admin.auto.disable_2fa'))}</h2>
           <p className="mt-1 text-xs text-zinc-500">{t('admin.auto.only_do_this_if_you_ve_lost_access_to_your_authenticator')}</p>
           <button
             onClick={handleDisable}
             className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-rose-600 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-rose-700"
           >
-            <ShieldOff className="h-4 w-4" />
-            Disable 2FA
-          </button>
+            <ShieldOff className="h-4 w-4" />{actionLabel(adminText(" Disable 2FA "))}</button>
         </div>
       )}
     </div>

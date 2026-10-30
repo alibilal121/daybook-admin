@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import {
@@ -15,6 +16,8 @@ import api from '../../api/client';
  *   onSelect      — fn({ type, id, data })
  */
 export default function StudioTree({ selected, onSelect }) {
+  useAdminText();
+
   const [courses, setCourses] = useState([]);
   const [unitsByCourse, setUnitsByCourse] = useState({});
   const [lessonsByUnit, setLessonsByUnit] = useState({});
@@ -33,7 +36,7 @@ export default function StudioTree({ selected, onSelect }) {
       const r = await api.get('/admin/learning/courses');
       setCourses(r.data || []);
     } catch {
-      toast.error('Failed to load courses');
+      toast.error(adminText('Failed to load courses'));
     } finally {
       setLoadingCourses(false);
     }
@@ -58,7 +61,7 @@ export default function StudioTree({ selected, onSelect }) {
         const r = await api.get(`/admin/learning/courses/${course.id}/units`);
         setUnitsByCourse(prev => ({ ...prev, [course.id]: r.data || [] }));
       } catch {
-        toast.error('Failed to load units');
+        toast.error(adminText('Failed to load units'));
       } finally {
         setLoadingUnits(prev => {
           const s = new Set(prev);
@@ -86,7 +89,7 @@ export default function StudioTree({ selected, onSelect }) {
         const r = await api.get(`/admin/learning/units/${unit.id}/lessons`);
         setLessonsByUnit(prev => ({ ...prev, [unit.id]: r.data || [] }));
       } catch {
-        toast.error('Failed to load lessons');
+        toast.error(adminText('Failed to load lessons'));
       } finally {
         setLoadingLessons(prev => {
           const s = new Set(prev);
@@ -103,16 +106,13 @@ export default function StudioTree({ selected, onSelect }) {
   if (loadingCourses) {
     return (
       <div className="flex-1 flex items-center justify-center text-zinc-400 text-xs py-10">
-        <Loader2 size={14} className="animate-spin me-2" /> Loading…
-      </div>
+        <Loader2 size={14} className="animate-spin me-2" />{adminText(" Loading… ")}</div>
     );
   }
 
   if (courses.length === 0) {
     return (
-      <div className="flex-1 p-6 text-center text-xs text-zinc-400">
-        No courses yet.
-      </div>
+      <div className="flex-1 p-6 text-center text-xs text-zinc-400">{adminText(" No courses yet. ")}</div>
     );
   }
 
@@ -123,14 +123,13 @@ export default function StudioTree({ selected, onSelect }) {
         <button
           onClick={() => onSelect?.({ action: 'newCourse' })}
           className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 hover:text-emerald-800"
-          title="Create a new course"
+          title={adminText("Create a new course")}
         >
-          <Plus size={11} /> New course
-        </button>
+          <Plus size={11} />{adminText(" New course ")}</button>
         <button
           onClick={loadCourses}
           className="p-1 rounded hover:bg-zinc-100 text-zinc-400 hover:text-zinc-600"
-          title="Refresh courses"
+          title={adminText("Refresh courses")}
         >
           <RefreshCw size={12} />
         </button>
@@ -171,7 +170,7 @@ export default function StudioTree({ selected, onSelect }) {
                 <button
                   onClick={(e) => { e.stopPropagation(); onSelect({ type: 'course', id: course.id, data: course, action: 'newUnit' }); }}
                   className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-emerald-100 text-emerald-700 shrink-0"
-                  title="Add unit"
+                  title={adminText("Add unit")}
                 >
                   <Plus size={11} />
                 </button>
@@ -182,12 +181,9 @@ export default function StudioTree({ selected, onSelect }) {
                 <ul className="ms-5 mt-0.5 space-y-0.5 border-s border-zinc-200 ps-2">
                   {isLoadingUnits ? (
                     <li className="text-[11px] text-zinc-400 py-1.5 px-2 flex items-center gap-1.5">
-                      <Loader2 size={10} className="animate-spin" /> Loading units…
-                    </li>
+                      <Loader2 size={10} className="animate-spin" />{adminText(" Loading units… ")}</li>
                   ) : units.length === 0 ? (
-                    <li className="text-[11px] text-zinc-400 italic py-1.5 px-2">
-                      No units yet
-                    </li>
+                    <li className="text-[11px] text-zinc-400 italic py-1.5 px-2">{adminText(" No units yet ")}</li>
                   ) : (
                     units.map(unit => {
                       const uOpen = expandedUnits.has(unit.id);
@@ -223,7 +219,7 @@ export default function StudioTree({ selected, onSelect }) {
                             <button
                               onClick={(e) => { e.stopPropagation(); onSelect({ type: 'unit', id: unit.id, data: unit, action: 'newLesson' }); }}
                               className="opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-violet-100 text-violet-700 shrink-0"
-                              title="Add lesson"
+                              title={adminText("Add lesson")}
                             >
                               <Plus size={11} />
                             </button>
@@ -234,12 +230,9 @@ export default function StudioTree({ selected, onSelect }) {
                             <ul className="ms-5 mt-0.5 space-y-0.5 border-s border-zinc-200 ps-2">
                               {isLoadingLessons ? (
                                 <li className="text-[11px] text-zinc-400 py-1.5 px-2 flex items-center gap-1.5">
-                                  <Loader2 size={10} className="animate-spin" /> Loading lessons…
-                                </li>
+                                  <Loader2 size={10} className="animate-spin" />{adminText(" Loading lessons… ")}</li>
                               ) : lessons.length === 0 ? (
-                                <li className="text-[11px] text-zinc-400 italic py-1.5 px-2">
-                                  No lessons yet
-                                </li>
+                                <li className="text-[11px] text-zinc-400 italic py-1.5 px-2">{adminText(" No lessons yet ")}</li>
                               ) : (
                                 lessons.map(lesson => {
                                   const lSel = isSelected('lesson', lesson.id);

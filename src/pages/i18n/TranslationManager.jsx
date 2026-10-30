@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link, useNavigate } from 'react-router-dom';
@@ -5,6 +8,8 @@ import { toast } from 'react-toastify';
 import api from '../../api/client';
 
 export default function TranslationManager() {
+  useAdminText();
+
   const { t } = useLocale();
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -26,7 +31,7 @@ export default function TranslationManager() {
       const res = await api.get('/admin/i18n/stats');
       setStats(res.data);
     } catch {
-      toast.error('Failed to load');
+      toast.error(adminText('Failed to load'));
     } finally {
       setLoading(false);
     }
@@ -37,11 +42,11 @@ export default function TranslationManager() {
   const handleCreate = async (e) => {
     e.preventDefault();
     if (!newLang.code.trim() || !newLang.name.trim() || !newLang.nativeName.trim()) {
-      return toast.error('Code, name, and native name required');
+      return toast.error(adminText('Code, name, and native name required'));
     }
     try {
       await api.post('/admin/i18n/languages', newLang);
-      toast.success(`Language "${newLang.name}" created`);
+      toast.success(adminText(`Language "${newLang.name}" created`));
       setShowNewLang(false);
       setNewLang({
         code: '', name: '', nativeName: '', flag: '🌐',
@@ -49,18 +54,18 @@ export default function TranslationManager() {
       });
       load();
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Failed to create');
+      toast.error(adminText(err.response?.data?.error || 'Failed to create'));
     }
   };
 
   const handleDelete = async (code) => {
-    if (!confirm(`Delete language "${code}" and ALL its translations?`)) return;
+    if (!confirm(adminText(`Delete language "${code}" and ALL its translations?`))) return;
     try {
       await api.delete(`/admin/i18n/languages/${code}`);
-      toast.success('Deleted');
+      toast.success(adminText('Deleted'));
       load();
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Failed to delete');
+      toast.error(adminText(err.response?.data?.error || 'Failed to delete'));
     }
   };
 
@@ -71,46 +76,43 @@ export default function TranslationManager() {
       });
       load();
     } catch {
-      toast.error('Failed');
+      toast.error(adminText('Failed'));
     }
   };
 
 
   const handleAutoTranslate = async (code) => {
-    if (code === 'en') return toast.error('English is the source language');
-    if (!confirm(`Auto-translate all missing keys into ${code.toUpperCase()}?\nExisting translations will be kept unless you click OK twice.`)) return;
-    const overwrite = confirm('Overwrite existing translations too?');
+    if (code === 'en') return toast.error(adminText('English is the source language'));
+    if (!confirm(adminText(`Auto-translate all missing keys into ${code.toUpperCase()}?\nExisting translations will be kept unless you click OK twice.`))) return;
+    const overwrite = confirm(adminText('Overwrite existing translations too?'));
     setAutoTranslating(code);
     try {
       const res = await api.post(`/admin/i18n/languages/${code}/auto-translate`, { overwrite });
-      toast.success(`Translated ${res.data.translated} · Skipped ${res.data.skipped} · Failed ${res.data.failed}`);
+      toast.success(adminText(`Translated ${res.data.translated} · Skipped ${res.data.skipped} · Failed ${res.data.failed}`));
       load();
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Auto-translate failed');
+      toast.error(adminText(err.response?.data?.error || 'Auto-translate failed'));
     } finally {
       setAutoTranslating(null);
     }
   };
 
   if (loading || !stats) {
-    return <div className="text-center py-12 text-zinc-400">Loading…</div>;
+    return <div className="text-center py-12 text-zinc-400">{adminText("Loading…")}</div>;
   }
 
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-ink">🌍 Translation Manager</h1>
+          <PageTitle as="h1" className="text-2xl font-extrabold tracking-tight text-ink">{headingLabel(adminText("🌍 Translation Manager"))}</PageTitle>
           <p className="text-sm text-slate">
-            {stats.totalKeys} keys across {stats.languages.length} languages.
-          </p>
+            {stats.totalKeys}{adminText(" keys across ")}{stats.languages.length}{adminText(" languages. ")}</p>
         </div>
         <button
           onClick={() => setShowNewLang(true)}
           className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold"
-        >
-          + New Language
-        </button>
+        >{actionLabel(adminText(" + New Language "))}</button>
       </div>
 
       {/* Stats grid */}
@@ -136,17 +138,14 @@ export default function TranslationManager() {
                 <button
                   onClick={() => handleDelete(lang.code)}
                   className="text-xs text-rose-600 hover:text-rose-800"
-                >
-                  Delete
-                </button>
+                >{actionLabel(adminText(" Delete "))}</button>
               )}
             </div>
 
             <div className="mb-4">
               <div className="flex justify-between text-xs text-slate mb-1">
                 <span>
-                  {lang.keyCount} / {stats.totalKeys} keys
-                </span>
+                  {lang.keyCount} / {stats.totalKeys}{adminText(" keys ")}</span>
                 <span
                   className={
                     lang.completeness === 100
@@ -184,9 +183,9 @@ export default function TranslationManager() {
                     onClick={() => handleAutoTranslate(lang.code)}
                     disabled={autoTranslating === lang.code}
                     className="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm font-semibold disabled:opacity-50 whitespace-nowrap"
-                    title={t('admin.auto.auto_translate_all_missing_keys')}
+                    title={adminText(t('admin.auto.auto_translate_all_missing_keys'))}
                   >
-                    {autoTranslating === lang.code ? 'Translating…' : '✨ Auto-translate'}
+                    {actionLabel(autoTranslating === lang.code ? adminText('Translating…') : adminText('✨ Auto-translate'))}
                   </button>
                 )}
               </div>
@@ -203,7 +202,7 @@ export default function TranslationManager() {
             <form onSubmit={handleCreate} className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <input
-                  placeholder={t('admin.auto.code_e_g_fr')}
+                  placeholder={adminText(t('admin.auto.code_e_g_fr'))}
                   value={newLang.code}
                   onChange={(e) =>
                     setNewLang({ ...newLang, code: e.target.value.toLowerCase() })
@@ -212,7 +211,7 @@ export default function TranslationManager() {
                   className="w-full px-3 py-2 border rounded-lg font-mono text-sm"
                 />
                 <input
-                  placeholder={t('admin.auto.flag_emoji')}
+                  placeholder={adminText(t('admin.auto.flag_emoji'))}
                   value={newLang.flag}
                   onChange={(e) =>
                     setNewLang({ ...newLang, flag: e.target.value })
@@ -222,7 +221,7 @@ export default function TranslationManager() {
                 />
               </div>
               <input
-                placeholder={t('admin.auto.name_e_g_french')}
+                placeholder={adminText(t('admin.auto.name_e_g_french'))}
                 value={newLang.name}
                 onChange={(e) =>
                   setNewLang({ ...newLang, name: e.target.value })
@@ -230,7 +229,7 @@ export default function TranslationManager() {
                 className="w-full px-3 py-2 border rounded-lg text-sm"
               />
               <input
-                placeholder="Native name (e.g. Français)"
+                placeholder={adminText("Native name (e.g. Français)")}
                 value={newLang.nativeName}
                 onChange={(e) =>
                   setNewLang({ ...newLang, nativeName: e.target.value })
@@ -256,7 +255,7 @@ export default function TranslationManager() {
                           : 'bg-white border-line'
                       }`}
                     >
-                      {d.label}
+                      {actionLabel(adminText(d.label))}
                     </button>
                   ))}
                 </div>
@@ -266,13 +265,11 @@ export default function TranslationManager() {
                   type="button"
                   onClick={() => setShowNewLang(false)}
                   className="px-4 py-2 rounded-lg bg-zinc-100 hover:bg-slate-200 text-sm"
-                >
-                  Cancel
-                </button>
+                >{actionLabel(adminText(" Cancel "))}</button>
                 <button
                   type="submit"
                   className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm"
-                >{t('admin.auto.create_language')}</button>
+                >{actionLabel(t('admin.auto.create_language'))}</button>
               </div>
             </form>
           </div>

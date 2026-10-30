@@ -1,0 +1,76 @@
+@font-face{font-family:"Noto Sans Arabic";font-style:normal;font-weight:400;font-display:swap;src:url("/admin/fonts/noto-sans-arabic-arabic-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Noto Sans Arabic";font-style:normal;font-weight:500;font-display:swap;src:url("/admin/fonts/noto-sans-arabic-arabic-500-normal.woff2") format("woff2")}
+@font-face{font-family:"Noto Sans Arabic";font-style:normal;font-weight:600;font-display:swap;src:url("/admin/fonts/noto-sans-arabic-arabic-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Noto Sans Arabic";font-style:normal;font-weight:700;font-display:swap;src:url("/admin/fonts/noto-sans-arabic-arabic-700-normal.woff2") format("woff2")}
+/* Central admin UI settings. Book/lesson content keeps its own typography. */
+:root {
+  --admin-font-latin: 'Lexend Variable', system-ui, sans-serif;
+  --admin-font-arabic: 'Noto Sans Arabic', Tahoma, sans-serif;
+  --admin-font-ui: var(--admin-font-latin);
+  --admin-text-size: 14px;
+  --admin-text-leading: 1.6;
+  --admin-title-size: 24px;
+  --admin-section-size: 20px;
+  --admin-card-title-size: 16px;
+  --admin-heading-weight: 600;
+  --admin-icon-stroke: 1.75;
+  --admin-icon-action: 18px;
+  --admin-tab-size: 14px;
+  --admin-tab-radius: 8px;
+  --admin-tab-active: #2b6e63;
+  --admin-tab-ink: #10201c;
+  --admin-tab-muted: #5f7069;
+  --admin-tab-line: #dde4df;
+  --admin-tab-surface: #fff;
+  --admin-tab-paper: #f1f4f0;
+  --toastify-font-family: var(--admin-font-ui);
+}
+html[dir=rtl], .admin-shell[dir=rtl] { --admin-font-ui: var(--admin-font-arabic); --admin-text-size: 15px; }
+body, .admin-shell { font-family:var(--admin-font-ui);font-size:var(--admin-text-size);line-height:var(--admin-text-leading); }
+.admin-shell { --nav-tint:rgb(43 110 99 / .1);color:#10201c;background:#f1f4f0; }
+.admin-content :is(h1,h2,h3):not(:where(.lesson-custom-scope *, .lesson-preview *, .monaco-editor *, .ProseMirror *, [data-admin-theme=content] *)) {
+  font-family:var(--admin-font-ui);
+  font-weight:var(--admin-heading-weight);
+  line-height:1.4;
+  letter-spacing:0;
+}
+.admin-content h1:not(:where(.lesson-custom-scope *, .lesson-preview *, .monaco-editor *, .ProseMirror *, [data-admin-theme=content] *)){font-size:var(--admin-title-size)}
+.admin-content h2:not(:where(.lesson-custom-scope *, .lesson-preview *, .monaco-editor *, .ProseMirror *, [data-admin-theme=content] *)){font-size:var(--admin-section-size)}
+.admin-content h3:not(:where(.lesson-custom-scope *, .lesson-preview *, .monaco-editor *, .ProseMirror *, [data-admin-theme=content] *)){font-size:var(--admin-card-title-size)}
+.admin-shell svg.lucide:not(:where(.lesson-custom-scope *, .lesson-preview *, [data-admin-theme=content] *)){stroke-width:var(--admin-icon-stroke);flex-shrink:0}
+.admin-content :is(button,a)>svg.lucide:not(:where(.lesson-custom-scope *, .lesson-preview *, [data-admin-theme=content] *)){width:var(--admin-icon-action);height:var(--admin-icon-action)}
+.admin-hub-tabs { flex-shrink:0;background:var(--admin-tab-paper);padding:12px 24px 0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--admin-tab-line) transparent; }
+.admin-tab-list { display:flex;align-items:flex-end;gap:4px;isolation:isolate;border-bottom:1px solid var(--admin-tab-line); }
+.admin-hub-tabs>.admin-tab-list { width:max-content;min-width:100%; }
+.admin-tab-list-wrap { flex-wrap:wrap; }
+.admin-tab {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;position:relative;flex-shrink:0;
+  margin-bottom:-1px;min-height:40px;padding:8px 16px;
+  border:1px solid transparent;border-radius:var(--admin-tab-radius) var(--admin-tab-radius) 0 0;
+  background:transparent;color:var(--admin-tab-muted);font-family:var(--admin-font-ui);font-size:var(--admin-tab-size);
+  font-weight:500;line-height:22px;text-decoration:none;white-space:nowrap;
+  transition:color .15s,background-color .15s,border-color .15s;
+}
+.admin-tab:hover { color:var(--admin-tab-ink);background:rgb(255 255 255 / .5); }
+.admin-tab:is([aria-current=page],[aria-selected=true]) {
+  z-index:1;border-color:var(--admin-tab-line);border-bottom-color:var(--admin-tab-surface);
+  background:var(--admin-tab-surface);color:var(--admin-tab-active);
+}
+.admin-tab:focus-visible { z-index:2;outline:2px solid var(--admin-tab-active);outline-offset:-3px; }
+@media(max-width:767px){.admin-hub-tabs{padding-inline:16px}.admin-tab{min-height:44px;padding-inline:14px}}
+@media(prefers-reduced-motion:reduce){.admin-tab{transition:none}}
+
+/* Section tabs occupy the app bar; the active tab joins the page background. */
+.admin-header { box-shadow:inset 0 -1px 0 var(--admin-tab-line); }
+.admin-header-tabs { flex:1;align-self:stretch;display:flex;min-width:0; }
+.admin-header .admin-hub-tabs {
+  flex:1;min-width:0;display:flex;align-items:flex-end;background:transparent;
+  padding:12px 0 0;scrollbar-width:none;
+}
+.admin-header .admin-hub-tabs::-webkit-scrollbar { display:none; }
+.admin-header .admin-tab-list { width:max-content;min-width:max-content;border-bottom:0; }
+.admin-header .admin-tab { margin-bottom:0;background:transparent; }
+.admin-header .admin-tab:hover { background:var(--admin-tab-paper); }
+.admin-header .admin-tab:is([aria-current=page],[aria-selected=true]) {
+  background:var(--admin-tab-paper);border-bottom-color:var(--admin-tab-paper);
+}

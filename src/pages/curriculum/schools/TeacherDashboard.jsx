@@ -1,3 +1,6 @@
+import PageTitle from "../../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../../components/ui/labels";
+import { adminText, useAdminText } from "../../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -5,6 +8,8 @@ import { toast } from 'react-toastify';
 import api from '../../../api/client';
 
 export default function TeacherDashboard() {
+  useAdminText();
+
   const { t } = useLocale();
   const [classes, setClasses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -17,13 +22,13 @@ export default function TeacherDashboard() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="p-8 text-slate">Loading…</div>;
+  if (loading) return <div className="p-8 text-slate">{adminText("Loading…")}</div>;
   if (err) return <div className="p-8 text-rose-600">{err}</div>;
 
   return (
     <div className="p-8 max-w-5xl">
-      <h1 className="text-2xl font-extrabold text-ink mb-1">{t('admin.auto.my_classes')}</h1>
-      <p className="text-slate mb-8">{t('admin.auto.view_your_students_progress')}</p>
+      <PageTitle as="h1" className="text-2xl font-extrabold text-ink mb-1">{headingLabel(t('admin.auto.my_classes'))}</PageTitle>
+      
 
       {classes.length === 0 ? (
         <div className="p-8 rounded-2xl border-2 border-dashed border-line text-center">
@@ -39,7 +44,7 @@ export default function TeacherDashboard() {
               <div className="font-extrabold text-ink text-lg">{c.name}</div>
               <div className="text-sm text-slate mt-1">{c.school_name} · {c.grade_id}</div>
               <div className="text-xs text-slate mt-3">
-                {c.student_count} student{c.student_count === 1 ? '' : 's'}
+                {c.student_count}{adminText(" student")}{c.student_count === 1 ? '' : 's'}
               </div>
             </Link>
           ))}

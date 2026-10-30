@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link, useNavigate } from 'react-router-dom';
@@ -5,6 +8,8 @@ import api from '../../api/client';
 import { toast } from 'react-toastify';
 
 export default function RadioEpisodes() {
+  useAdminText();
+
   const { t } = useLocale();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -16,7 +21,7 @@ export default function RadioEpisodes() {
       const res = await api.get('/admin/radio/episodes');
       setItems(res.data);
     } catch {
-      toast.error('Failed to load episodes');
+      toast.error(adminText('Failed to load episodes'));
     } finally {
       setLoading(false);
     }
@@ -25,13 +30,13 @@ export default function RadioEpisodes() {
   useEffect(() => { load(); }, []);
 
   const handleDelete = async (id) => {
-    if (!confirm('Delete this episode and all its lines?')) return;
+    if (!confirm(adminText('Delete this episode and all its lines?'))) return;
     try {
       await api.delete(`/admin/radio/episodes/${id}`);
-      toast.success('Deleted');
+      toast.success(adminText('Deleted'));
       load();
     } catch {
-      toast.error('Failed to delete');
+      toast.error(adminText('Failed to delete'));
     }
   };
 
@@ -39,19 +44,17 @@ export default function RadioEpisodes() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-ink">DuoRadio</h1>
-          <p className="text-sm text-slate">{t('admin.auto.podcast_style_audio_episodes_with_transcripts')}</p>
+          <PageTitle as="h1" className="text-2xl font-extrabold tracking-tight text-ink">{headingLabel(adminText("DuoRadio"))}</PageTitle>
+          
         </div>
         <Link
           to="/content/radio/new"
           className="bg-violet-500 hover:bg-violet-600 text-white px-4 py-2 rounded-lg font-semibold text-sm"
-        >
-          + New Episode
-        </Link>
+        >{adminText(" + New Episode ")}</Link>
       </div>
 
       {loading ? (
-        <div className="text-center py-12 text-zinc-400">Loading…</div>
+        <div className="text-center py-12 text-zinc-400">{adminText("Loading…")}</div>
       ) : items.length === 0 ? (
         <div className="text-center py-12 bg-white rounded-2xl border border-line border-2 border-dashed border-line">
           <div className="text-4xl mb-3">📻</div>
@@ -59,9 +62,7 @@ export default function RadioEpisodes() {
           <Link
             to="/content/radio/new"
             className="inline-block mt-4 text-violet-600 font-semibold hover:underline"
-          >
-            Create the first one →
-          </Link>
+          >{adminText(" Create the first one → ")}</Link>
         </div>
       ) : (
         <div className="bg-white rounded-2xl border border-line overflow-hidden">
@@ -71,7 +72,7 @@ export default function RadioEpisodes() {
                 <th className="px-5 py-3">{t('admin.auto.title')}</th>
                 <th className="px-5 py-3">{t('admin.auto.course')}</th>
                 <th className="px-5 py-3 text-center">{t('admin.auto.lines')}</th>
-                <th className="px-5 py-3 text-end">XP</th>
+                <th className="px-5 py-3 text-end">{adminText("XP")}</th>
                 <th className="px-5 py-3 text-center">{t('admin.auto.status')}</th>
                 <th className="px-5 py-3 text-end">{t('admin.auto.actions')}</th>
               </tr>
@@ -96,22 +97,18 @@ export default function RadioEpisodes() {
                           : 'bg-zinc-100 text-slate'
                       }`}
                     >
-                      {ep.isPublished ? 'Published' : 'Draft'}
+                      {ep.isPublished ? adminText('Published') : adminText('Draft')}
                     </span>
                   </td>
                   <td className="px-5 py-3 text-end">
                     <button
                       onClick={() => navigate(`/content/radio/${ep.id}`)}
                       className="text-xs bg-zinc-100 hover:bg-slate-200 px-3 py-1 rounded-md mr-2"
-                    >
-                      Edit
-                    </button>
+                    >{actionLabel(adminText(" Edit "))}</button>
                     <button
                       onClick={() => handleDelete(ep.id)}
                       className="text-xs bg-rose-50 text-rose-600 hover:bg-rose-100 px-3 py-1 rounded-md"
-                    >
-                      Delete
-                    </button>
+                    >{actionLabel(adminText(" Delete "))}</button>
                   </td>
                 </tr>
               ))}

@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -5,6 +8,8 @@ import api from '../../api/client';
 import { toast } from 'react-toastify';
 
 export default function LearnersList() {
+  useAdminText();
+
   const { t } = useLocale();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -16,7 +21,7 @@ export default function LearnersList() {
     try {
       const res = await api.get('/admin/insights/users', { params: { search, sort } });
       setUsers(res.data);
-    } catch { toast.error('Failed to load'); }
+    } catch { toast.error(adminText('Failed to load')); }
     finally { setLoading(false); }
   };
 
@@ -31,33 +36,33 @@ export default function LearnersList() {
   return (
     <div>
       <div className="mb-6">
-        <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.learners')}</h2>
-        <p className="text-sm text-slate">{t('admin.auto.see_how_every_learner_is_progressing')}</p>
+        <PageTitle as="h2" className="text-2xl font-extrabold tracking-tight">{headingLabel(t('admin.auto.learners'))}</PageTitle>
+        
       </div>
 
       <div className="flex gap-3 mb-6 flex-wrap">
         <input
-          placeholder="Search by name or email…"
+          placeholder={adminText("Search by name or email…")}
           value={search}
           onChange={e => setSearch(e.target.value)}
           className="flex-1 min-w-[240px] px-3 py-2 border rounded-lg"
         />
         <select value={sort} onChange={e => setSort(e.target.value)}
           className="px-3 py-2 border rounded-lg">
-          <option value="recent">{t('admin.auto.recently_joined')}</option>
-          <option value="xp">{t('admin.auto.most_xp')}</option>
-          <option value="streak">{t('admin.auto.longest_streak')}</option>
-          <option value="lessons">{t('admin.auto.most_lessons')}</option>
+          <option value="recent">{adminText(t('admin.auto.recently_joined'))}</option>
+          <option value="xp">{adminText(t('admin.auto.most_xp'))}</option>
+          <option value="streak">{adminText(t('admin.auto.longest_streak'))}</option>
+          <option value="lessons">{adminText(t('admin.auto.most_lessons'))}</option>
         </select>
       </div>
 
-      {loading ? <div>Loading…</div> : (
+      {loading ? <div>{adminText("Loading…")}</div> : (
         <div className="bg-white rounded-2xl border border-line overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-zinc-50 text-start text-xs text-slate uppercase">
               <tr>
                 <th className="px-5 py-3">{t('admin.auto.learner')}</th>
-                <th className="px-5 py-3 text-end">XP</th>
+                <th className="px-5 py-3 text-end">{adminText("XP")}</th>
                 <th className="px-5 py-3 text-end">{t('admin.auto.streak')}</th>
                 <th className="px-5 py-3 text-end">{t('admin.auto.lessons')}</th>
                 <th className="px-5 py-3 text-end">{t('admin.auto.accuracy')}</th>
@@ -80,14 +85,14 @@ export default function LearnersList() {
                   </td>
                   <td className="px-5 py-3 text-end">
                     {u.streak} 🔥
-                    <div className="text-xs text-zinc-400">best {u.longest_streak}</div>
+                    <div className="text-xs text-zinc-400">{adminText("best ")}{u.longest_streak}</div>
                   </td>
                   <td className="px-5 py-3 text-end">{u.lessons_completed || 0}</td>
                   <td className="px-5 py-3 text-end">{accuracy(u)}</td>
                   <td className="px-5 py-3 text-xs text-slate">
                     {u.last_activity
                       ? new Date(u.last_activity).toLocaleDateString()
-                      : 'Never'}
+                      : adminText('Never')}
                   </td>
                   <td className="px-5 py-3 text-end">
                     <Link to={`/learning/learners/${u.id}`}

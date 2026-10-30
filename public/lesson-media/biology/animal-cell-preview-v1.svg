@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 720 455" role="img" aria-labelledby="title desc">
+<title id="title">رسم تخطيطي لخلية حيوانية نموذجية</title>
+<desc id="desc">غشاء خلوي يحيط بالسايتوبلازم ونواة تحوي نوية، مع بيوت الطاقة والشبكة الإندوبلازمية وأجسام كولجي والرايبوسومات والفجوة والجسم المركزي.</desc>
+<defs>
+ <linearGradient id="cyto" x2="0.9" y2="1"><stop stop-color="#ffe3ad"/><stop offset="1" stop-color="#e8aa73"/></linearGradient>
+ <radialGradient id="nucleus"><stop stop-color="#f7afb1"/><stop offset="1" stop-color="#db798c"/></radialGradient>
+ <linearGradient id="mito"><stop stop-color="#84ced6"/><stop offset="1" stop-color="#4b99b1"/></linearGradient>
+</defs>
+<rect width="720" height="455" fill="#fcfefd" rx="20"/>
+<ellipse cx="350" cy="225" rx="269" ry="182" transform="rotate(-6 350 225)" fill="url(#cyto)" stroke="#bc723e" stroke-width="10"/>
+<ellipse cx="350" cy="225" rx="255" ry="168" transform="rotate(-6 350 225)" fill="none" stroke="#fff2d3" stroke-width="3" stroke-dasharray="7 9" opacity=".85"/>
+<g fill="none" stroke="#8f678e" stroke-linecap="round" stroke-width="10">
+ <path d="M236 105 Q285 126 253 143 T247 183 M213 139 Q250 166 215 196 T204 226"/>
+ <path d="M461 128 Q490 143 464 168 T460 210 M490 144 Q528 163 505 194 T510 229"/>
+</g>
+<g fill="#80bec1" stroke="#26758a" stroke-width="4">
+<g transform="translate(195 292) rotate(-29)"><ellipse rx="55" ry="26"/><path d="M-36-5Q-25 14-12 0T13 1T38-3" fill="none" stroke="#f4e1a6" stroke-width="6"/></g>
+<g transform="translate(486 288) rotate(-28)"><ellipse rx="50" ry="25"/><path d="M-30-6Q-20 10-7-3T15 1T32-5" fill="none" stroke="#f4e1a6" stroke-width="6"/></g>
+<g transform="translate(340 364) rotate(17)"><ellipse rx="45" ry="20"/><path d="M-28-5Q-19 10-5-3T13 1T28-4" fill="none" stroke="#f4e1a6" stroke-width="5"/></g>
+</g>
+<g fill="none" stroke="#9e6196" stroke-width="9" stroke-linecap="round">
+<path d="M183 242 Q207 222 245 241"/><path d="M176 256 Q210 235 253 255"/><path d="M182 273 Q213 251 257 274"/><path d="M195 288 Q218 277 253 290"/>
+</g>
+<g fill="#cb829f" stroke="#94586f" stroke-width="3"><circle cx="490" cy="99" r="18"/><circle cx="554" cy="247" r="19"/><circle cx="262" cy="354" r="16"/></g>
+<g fill="#88bfc2" stroke="#3b8188" stroke-width="3"><ellipse cx="175" cy="184" rx="27" ry="20"/><ellipse cx="555" cy="175" rx="28" ry="19"/></g>
+<g fill="#315f6c">
+<circle cx="229" cy="115" r="5"/><circle cx="249" cy="103" r="4"/><circle cx="490" cy="212" r="5"/><circle cx="509" cy="225" r="4"/><circle cx="505" cy="119" r="5"/><circle cx="462" cy="252" r="5"/><circle cx="438" cy="310" r="4"/><circle cx="221" cy="206" r="4"/><circle cx="266" cy="215" r="4"/><circle cx="397" cy="98" r="5"/><circle cx="412" cy="115" r="4"/><circle cx="294" cy="334" r="4"/>
+</g>
+<circle cx="351" cy="226" r="95" fill="url(#nucleus)" stroke="#a74d68" stroke-width="8"/>
+<circle cx="351" cy="226" r="86" fill="none" stroke="#f9d8d1" stroke-width="2" stroke-dasharray="10 7"/>
+<path d="M290 225Q318 183 353 211 T414 235 M290 266Q334 246 369 270T414 263" stroke="#c86883" stroke-width="7" fill="none" opacity=".8"/>
+<circle cx="353" cy="224" r="31" fill="#96536d" stroke="#793c5c" stroke-width="4"/>
+<g transform="translate(451 350) rotate(-25)"><rect x="-12" y="-19" width="24" height="44" rx="5" fill="#28857e"/><rect x="11" y="-13" width="23" height="42" rx="5" transform="rotate(55 11 -13)" fill="#488f87"/></g>
+<g font-size="19" font-family="Tahoma,Arial,sans-serif" fill="#175e59" font-weight="700" text-anchor="middle">
+<rect x="12" y="16" width="212" height="42" rx="12" fill="#e5f2ed"/><text x="118" y="44">خلية حيوانية نموذجية</text>
+</g>
+</svg>

@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { adventureApi } from '../../api/adventure';
@@ -5,21 +8,25 @@ import { adventureApi } from '../../api/adventure';
 const CARD = 'bg-white rounded-2xl border border-line p-5';
 
 function StatCard({ label, value, sub, color = '#10b981' }) {
+  useAdminText();
+
   return (
     <div className={CARD}>
-      <div className="text-xs font-bold text-slate uppercase tracking-wide">{label}</div>
+      <div className="text-xs font-bold text-slate uppercase tracking-wide">{adminText(label)}</div>
       <div className="text-2xl font-extrabold tracking-tight mt-2" style={{ color }}>{value}</div>
-      {sub && <div className="text-xs text-slate mt-1">{sub}</div>}
+      {sub && <div className="text-xs text-slate mt-1">{adminText(sub)}</div>}
     </div>
   );
 }
 
 function BarRow({ label, value, max, color = '#10b981', suffix = '' }) {
+  useAdminText();
+
   const pct = max > 0 ? Math.round((value / max) * 100) : 0;
   return (
     <div className="mb-3">
       <div className="flex items-center justify-between mb-1 text-sm">
-        <span className="font-medium text-ink truncate">{label}</span>
+        <span className="font-medium text-ink truncate">{adminText(label)}</span>
         <span className="font-mono text-xs text-slate">{value}{suffix}</span>
       </div>
       <div className="h-3 bg-zinc-100 rounded-full overflow-hidden">
@@ -33,6 +40,8 @@ function BarRow({ label, value, max, color = '#10b981', suffix = '' }) {
 }
 
 function Sparkline({ data, color = '#10b981' }) {
+  useAdminText();
+
   if (!data.length) return null;
   const max = Math.max(...data.map(d => d.finishes), 1);
   const w = 600;
@@ -59,6 +68,8 @@ function Sparkline({ data, color = '#10b981' }) {
 }
 
 export default function AdventureAnalytics() {
+  useAdminText();
+
   const { t } = useLocale();
   const [overview, setOverview] = useState(null);
   const [funnel, setFunnel] = useState(null);
@@ -86,8 +97,8 @@ export default function AdventureAnalytics() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="p-8 text-slate">Loading analytics…</div>;
-  if (err) return <div className="p-8 text-rose-600">Error: {err}</div>;
+  if (loading) return <div className="p-8 text-slate">{adminText("Loading analytics…")}</div>;
+  if (err) return <div className="p-8 text-rose-600">{adminText("Error: ")}{err}</div>;
 
   const funnelStages = [
     { key: 'registered',         label: 'Registered users',     color: '#64748b' },
@@ -101,32 +112,32 @@ export default function AdventureAnalytics() {
 
   return (
     <div className="p-8 max-w-6xl">
-      <h1 className="text-2xl font-extrabold text-ink mb-1">{t('admin.auto.adventure_analytics')}</h1>
-      <p className="text-slate mb-8">{t('admin.auto.progression_quests_and_gem_economy')}</p>
+      <PageTitle as="h1" className="text-2xl font-extrabold text-ink mb-1">{headingLabel(t('admin.auto.adventure_analytics'))}</PageTitle>
+      
 
       {/* Top stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <StatCard label={t('admin.auto.enrolled')} value={overview.enrolled_users} sub={`of ${overview.total_users} users`} color="#10b981" />
-        <StatCard label={t('admin.auto.active')} value={overview.active_users} sub="took a step" color="#8b5cf6" />
-        <StatCard label={t('admin.auto.quests_claimed')} value={overview.quests_claimed} color="#f59e0b" />
-        <StatCard label={t('admin.auto.legendary_items')} value={overview.legendary_owned} sub="rarity top tier" color="#ec4899" />
+        <StatCard label={adminText(t('admin.auto.enrolled'))} value={overview.enrolled_users} sub={adminText(`of ${overview.total_users} users`)} color="#10b981" />
+        <StatCard label={adminText(t('admin.auto.active'))} value={overview.active_users} sub={adminText("took a step")} color="#8b5cf6" />
+        <StatCard label={adminText(t('admin.auto.quests_claimed'))} value={overview.quests_claimed} color="#f59e0b" />
+        <StatCard label={adminText(t('admin.auto.legendary_items'))} value={overview.legendary_owned} sub={adminText("rarity top tier")} color="#ec4899" />
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <StatCard label={t('admin.auto.total_finishes')} value={overview.total_finishes} sub="lessons completed" color="#06b6d4" />
-        <StatCard label={t('admin.auto.gems_circulating')} value={Number(overview.gems_in_circulation).toLocaleString()} color="#3b82f6" />
-        <StatCard label={t('admin.auto.locations_published')} value={overview.published_locations} color="#a855f7" />
-        <StatCard label={t('admin.auto.items_owned')} value={overview.items_owned} sub="all players" color="#10b981" />
+        <StatCard label={adminText(t('admin.auto.total_finishes'))} value={overview.total_finishes} sub={adminText("lessons completed")} color="#06b6d4" />
+        <StatCard label={adminText(t('admin.auto.gems_circulating'))} value={Number(overview.gems_in_circulation).toLocaleString()} color="#3b82f6" />
+        <StatCard label={adminText(t('admin.auto.locations_published'))} value={overview.published_locations} color="#a855f7" />
+        <StatCard label={adminText(t('admin.auto.items_owned'))} value={overview.items_owned} sub={adminText("all players")} color="#10b981" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         {/* Funnel */}
         <div className={CARD}>
-          <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{t('admin.auto.enrollment_funnel')}</h2>
+          <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{headingLabel(t('admin.auto.enrollment_funnel'))}</h2>
           {funnelStages.map(stage => (
             <BarRow
               key={stage.key}
-              label={stage.label}
+              label={adminText(stage.label)}
               value={Number(funnel[stage.key])}
               max={funnelMax}
               color={stage.color}
@@ -136,7 +147,7 @@ export default function AdventureAnalytics() {
 
         {/* Gem economy */}
         <div className={CARD}>
-          <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{t('admin.auto.gem_economy')}</h2>
+          <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{headingLabel(t('admin.auto.gem_economy'))}</h2>
           <div className="grid grid-cols-2 gap-4 mb-4">
             <div>
               <div className="text-xs text-slate uppercase font-bold">{t('admin.auto.earned')}</div>
@@ -170,11 +181,11 @@ export default function AdventureAnalytics() {
 
       {/* Location funnel */}
       <div className={`${CARD} mb-8`}>
-        <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{t('admin.auto.location_unlock_rates')}</h2>
+        <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{headingLabel(t('admin.auto.location_unlock_rates'))}</h2>
         {locations.map(l => (
           <BarRow
             key={l.id}
-            label={`${l.unlock_order}. ${l.title_en}${l.title_ar ? ` · ${l.title_ar}` : ''}`}
+            label={adminText(`${l.unlock_order}. ${l.title_en}${l.title_ar ? ` · ${l.title_ar}` : ''}`)}
             value={Number(l.unlock_count)}
             max={locMax}
             color="#06b6d4"
@@ -186,10 +197,9 @@ export default function AdventureAnalytics() {
       {/* Daily activity */}
       <div className={`${CARD} mb-8`}>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-sm font-bold text-slate uppercase tracking-wide">{t('admin.auto.daily_activity_last_30_days')}</h2>
+          <h2 className="text-sm font-bold text-slate uppercase tracking-wide">{headingLabel(t('admin.auto.daily_activity_last_30_days'))}</h2>
           <span className="text-xs text-slate">
-            {daily.reduce((a, d) => a + d.finishes, 0)} total finishes
-          </span>
+            {daily.reduce((a, d) => a + d.finishes, 0)}{adminText(" total finishes ")}</span>
         </div>
         <Sparkline data={daily} color="#8b5cf6" />
         <div className="flex justify-between text-[10px] text-slate mt-2">
@@ -200,7 +210,7 @@ export default function AdventureAnalytics() {
 
       {/* Quest stats */}
       <div className={`${CARD} mb-8`}>
-        <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{t('admin.auto.quest_completion_rates')}</h2>
+        <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{headingLabel(t('admin.auto.quest_completion_rates'))}</h2>
         <div className="space-y-3">
           {quests.map(q => {
             const pct = Number(funnel?.chose_avatar || 1) > 0
@@ -229,7 +239,7 @@ export default function AdventureAnalytics() {
 
       {/* Top players */}
       <div className={CARD}>
-        <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{t('admin.auto.top_players_last_30_days')}</h2>
+        <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{headingLabel(t('admin.auto.top_players_last_30_days'))}</h2>
         {top.length === 0 ? (
           <p className="text-sm text-slate">{t('admin.auto.no_activity_yet')}</p>
         ) : (

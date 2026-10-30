@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -7,6 +8,8 @@ import api from '../../api/client';
 import { Card, Avatar, Skeleton, EmptyState, PageHeader, Input, Button } from '../../components/ui';
 
 export default function ChatBlocks() {
+  useAdminText();
+
   const { t } = useLocale();
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -19,7 +22,7 @@ export default function ChatBlocks() {
       const r = await api.get('/admin/chat/blocks');
       setRows(Array.isArray(r.data) ? r.data : []);
     } catch {
-      toast.error('Failed to load blocks');
+      toast.error(adminText('Failed to load blocks'));
     } finally {
       setLoading(false);
     }
@@ -28,14 +31,14 @@ export default function ChatBlocks() {
   useEffect(() => { load(); }, []);
 
   const unblock = async (blockerId, blockedId) => {
-    if (!confirm('Force unblock this pair?')) return;
+    if (!confirm(adminText('Force unblock this pair?'))) return;
     setBusy(true);
     try {
       await api.delete(`/admin/chat/blocks/${blockerId}/${blockedId}`);
-      toast.success('Unblocked');
+      toast.success(adminText('Unblocked'));
       load();
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Failed');
+      toast.error(adminText(e.response?.data?.error || 'Failed'));
     } finally {
       setBusy(false);
     }
@@ -53,15 +56,15 @@ export default function ChatBlocks() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 lg:px-8 lg:py-8">
       <PageHeader
-        breadcrumbs={[{ label: 'Chat', href: '/chat' }, { label: 'Blocks' }]}
-        title={t('admin.auto.user_blocks')}
-        description="Users can block each other. This list shows who blocked whom."
+        
+        title={adminText(t('admin.auto.user_blocks'))}
+        
       />
 
       <div className="relative mb-5 max-w-md">
         <Search strokeWidth={1.75} className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
         <Input
-          placeholder="Search by username…"
+          placeholder={adminText("Search by username…")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="!pl-9"
@@ -84,11 +87,11 @@ export default function ChatBlocks() {
       ) : filtered.length === 0 ? (
         <EmptyState
           icon={UserX}
-          title={search ? 'No matching blocks' : 'No blocks yet'}
+          title={adminText(search ? 'No matching blocks' : 'No blocks yet')}
           description={
-            search
+            adminText(search
               ? `Nothing matches "${search}"`
-              : 'Users who block each other will appear here.'
+              : 'Users who block each other will appear here.')
           }
         />
       ) : (

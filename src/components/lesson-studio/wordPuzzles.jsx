@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 import React, { useMemo, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import {
@@ -8,6 +9,8 @@ import {
 import { buildWordSearch, buildCrossword } from './gameGenerators';
 
 export const WordSearchBlock = makeGame(function WordSearch({ props, onAnswer, locked, replay, seed }) {
+  useAdminText();
+
   const { t } = useLocale();
   const type = 'custom.wordSearch'; const theme = themeOf(type);
   const words = arr(props.words).filter(nonEmpty);
@@ -17,7 +20,7 @@ export const WordSearchBlock = makeGame(function WordSearch({ props, onAnswer, l
   const [found, setFound] = useState(new Set());
   const [reveal, setReveal] = useState(false);
   const { result, finish } = useResult(onAnswer);
-  if (!words.length) return <Empty type={type} text="Add 2+ words." />;
+  if (!words.length) return <Empty type={type} text={adminText("Add 2+ words.")} />;
 
   const tap = (r, c) => {
     if (locked || result) return;
@@ -43,9 +46,9 @@ export const WordSearchBlock = makeGame(function WordSearch({ props, onAnswer, l
   };
 
   return (
-    <GameShell type={type} title={props.title} result={result} onRetry={replay}
+    <GameShell type={type} title={adminText(props.title)} result={result} onRetry={replay}
       onReveal={result && result.ratio < 1 && !reveal ? () => setReveal(true) : null}
-      stats={<Stat label={t('admin.auto.found')}>{found.size}/{data.placed.length}</Stat>}
+      stats={<Stat label={adminText(t('admin.auto.found'))}>{found.size}/{data.placed.length}</Stat>}
       footer={!locked && !result && <span className="text-sm text-zinc-500">{t('admin.auto.tap_first_letter_then_last')}</span>}>
       <div className="flex flex-wrap gap-2 mb-4" dir="auto">
         {words.map(w => {
@@ -75,6 +78,8 @@ export const WordSearchBlock = makeGame(function WordSearch({ props, onAnswer, l
 }, 'WordSearchBlock');
 
 export const CrosswordBlock = makeGame(function Crossword({ props, onAnswer, locked, replay }) {
+  useAdminText();
+
   const { t } = useLocale();
   const type = 'custom.crossword'; const theme = themeOf(type);
   const entries = arr(props.entries).filter(e => e && nonEmpty(e.answer));
@@ -82,8 +87,8 @@ export const CrosswordBlock = makeGame(function Crossword({ props, onAnswer, loc
   const [grid, setGrid] = useState({});
   const [reveal, setReveal] = useState(false);
   const { result, finish } = useResult(onAnswer);
-  if (entries.length < 2) return <Empty type={type} text="Add 2+ words with clues." />;
-  if (!data.words.length) return <Empty type={type} text="Words can't fit together." />;
+  if (entries.length < 2) return <Empty type={type} text={adminText("Add 2+ words with clues.")} />;
+  if (!data.words.length) return <Empty type={type} text={adminText("Words can't fit together.")} />;
 
   const check = () => {
     let good = 0, total = 0;
@@ -98,7 +103,7 @@ export const CrosswordBlock = makeGame(function Crossword({ props, onAnswer, loc
     return reveal ? 'miss' : 'bad';
   };
   return (
-    <GameShell type={type} title={props.title} result={result} onRetry={replay}
+    <GameShell type={type} title={adminText(props.title)} result={result} onRetry={replay}
       onReveal={result && result.ratio < 1 && !reveal ? () => setReveal(true) : null}
       footer={!locked && !result && <PrimaryBtn theme={theme} onClick={check}>{t('admin.auto.check_answers')}</PrimaryBtn>}>
       <div className="flex flex-col gap-4 lg:flex-row">
@@ -131,13 +136,13 @@ export const CrosswordBlock = makeGame(function Crossword({ props, onAnswer, loc
           <div>
             <div className="mb-2 text-xs font-bold uppercase text-zinc-500">{t('admin.auto.across')}</div>
             <ul className="space-y-1.5">{data.words.filter(w => w.d === 0).map(w => (
-              <li key={w.num} className="flex gap-2 text-sm" dir="auto"><span className="w-6 font-bold text-zinc-500">{w.num}</span><span>{w.clue || `${w.len} letters`}</span></li>
+              <li key={w.num} className="flex gap-2 text-sm" dir="auto"><span className="w-6 font-bold text-zinc-500">{w.num}</span><span>{w.clue || `${w.len}${adminText(" letters")}`}</span></li>
             ))}</ul>
           </div>
           <div>
             <div className="mb-2 text-xs font-bold uppercase text-zinc-500">{t('admin.auto.down')}</div>
             <ul className="space-y-1.5">{data.words.filter(w => w.d === 1).map(w => (
-              <li key={w.num} className="flex gap-2 text-sm" dir="auto"><span className="w-6 font-bold text-zinc-500">{w.num}</span><span>{w.clue || `${w.len} letters`}</span></li>
+              <li key={w.num} className="flex gap-2 text-sm" dir="auto"><span className="w-6 font-bold text-zinc-500">{w.num}</span><span>{w.clue || `${w.len}${adminText(" letters")}`}</span></li>
             ))}</ul>
           </div>
         </div>

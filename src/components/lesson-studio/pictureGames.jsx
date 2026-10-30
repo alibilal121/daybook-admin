@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 // pictureGames.jsx — tap hotspots on an image, drag labels to pins.
 import React, { useMemo, useRef, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
@@ -9,6 +10,8 @@ import {
 
 /* ───────────── Find on the Picture (hotspot) ───────────── */
 export const HotspotBlock = makeGame(function Hotspot({ props, onAnswer, locked, replay, seed }) {
+  useAdminText();
+
   const { t } = useLocale();
   const type = 'custom.hotspot'; const theme = themeOf(type);
   const targets = arr(props.targets).filter(t => t && nonEmpty(t.label));
@@ -21,7 +24,7 @@ export const HotspotBlock = makeGame(function Hotspot({ props, onAnswer, locked,
   const order = useMemo(() => shuffle(targets.map((_, i) => i), seed), [targets, seed]);
   const [current, setCurrent] = useState(0);
 
-  if (!nonEmpty(props.imageUrl) || targets.length < 1) return <Empty type={type} text="Add an image and at least one target." />;
+  if (!nonEmpty(props.imageUrl) || targets.length < 1) return <Empty type={type} text={adminText("Add an image and at least one target.")} />;
 
   const curIdx = order[current];
   const cur = targets[curIdx];
@@ -53,9 +56,9 @@ export const HotspotBlock = makeGame(function Hotspot({ props, onAnswer, locked,
   };
 
   return (
-    <GameShell type={type} title={props.title} result={result} onRetry={replay}
+    <GameShell type={type} title={adminText(props.title)} result={result} onRetry={replay}
       onReveal={result && result.ratio < 1 && !reveal ? () => setReveal(true) : null}
-      stats={<><Stat label={t('admin.auto.found')}>{found.size}/{targets.length}</Stat><Stat label="Now">🎯 {cur ? cur.label : '—'}</Stat></>}>
+      stats={<><Stat label={adminText(t('admin.auto.found'))}>{found.size}/{targets.length}</Stat><Stat label={adminText("Now")}>🎯 {cur ? cur.label : '—'}</Stat></>}>
       <div className="relative select-none overflow-hidden rounded-xl border-2 border-zinc-200" onClick={handleClick}>
         <img ref={imgRef} src={props.imageUrl} alt="" className="block w-full cursor-crosshair" draggable={false} />
         {targets.map((t, i) => {
@@ -64,7 +67,7 @@ export const HotspotBlock = makeGame(function Hotspot({ props, onAnswer, locked,
           return show ? (
             <span key={i} className="pointer-events-none absolute grid place-items-center rounded-full bg-emerald-500/25 ring-4 ring-emerald-500/60"
               style={{ left: `${t.x}%`, top: `${t.y}%`, width: `${(t.r || 8) * 2}%`, height: `${(t.r || 8) * 2}%`, transform: 'translate(-50%, -50%)' }}>
-              <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">{t.label}</span>
+              <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">{adminText(t.label)}</span>
             </span>
           ) : null;
         })}
@@ -79,6 +82,8 @@ export const HotspotBlock = makeGame(function Hotspot({ props, onAnswer, locked,
 
 /* ───────────── Label the Diagram (drag to pins) ───────────── */
 export const LabelDiagramBlock = makeGame(function LabelDiagram({ props, onAnswer, locked, replay, seed }) {
+  useAdminText();
+
   const { t } = useLocale();
   const type = 'custom.labelDiagram'; const theme = themeOf(type);
   const pins = arr(props.pins).filter(p => p && nonEmpty(p.label));
@@ -101,7 +106,7 @@ export const LabelDiagramBlock = makeGame(function LabelDiagram({ props, onAnswe
     },
   });
 
-  if (!nonEmpty(props.imageUrl) || pins.length < 1) return <Empty type={type} text="Add an image and pins." />;
+  if (!nonEmpty(props.imageUrl) || pins.length < 1) return <Empty type={type} text={adminText("Add an image and pins.")} />;
 
   const usedLabelIds = new Set(Object.values(placed));
   const allPlaced = pins.every((_, pi) => placed[pi] != null);
@@ -121,14 +126,12 @@ export const LabelDiagramBlock = makeGame(function LabelDiagram({ props, onAnswe
   };
 
   return (
-    <GameShell type={type} title={props.title} result={result} onRetry={replay}
+    <GameShell type={type} title={adminText(props.title)} result={result} onRetry={replay}
       onReveal={result && result.ratio < 1 && !reveal ? () => setReveal(true) : null}
-      stats={<Stat label={t('admin.auto.placed')}>{Object.keys(placed).length}/{pins.length}</Stat>}
+      stats={<Stat label={adminText(t('admin.auto.placed'))}>{Object.keys(placed).length}/{pins.length}</Stat>}
       footer={!locked && !result && (
         <PrimaryBtn theme={theme} disabled={!allPlaced}
-          onClick={() => finish(pins.filter((_, pi) => isOk(pi)).length, pins.length)}>
-          Check answers
-        </PrimaryBtn>
+          onClick={() => finish(pins.filter((_, pi) => isOk(pi)).length, pins.length)}>{adminText(" Check answers ")}</PrimaryBtn>
       )}>
       {dd.ghost}
       <div className="relative mb-4 overflow-hidden rounded-xl border-2 border-zinc-200">
@@ -163,7 +166,7 @@ export const LabelDiagramBlock = makeGame(function LabelDiagram({ props, onAnswe
             {l.text}
           </Tile>
         ))}
-        {labels.filter(l => !usedLabelIds.has(l.id)).length === 0 && <span className="px-2 text-sm text-zinc-400">All labels placed ✓</span>}
+        {labels.filter(l => !usedLabelIds.has(l.id)).length === 0 && <span className="px-2 text-sm text-zinc-400">{adminText("All labels placed ✓")}</span>}
       </div>
     </GameShell>
   );

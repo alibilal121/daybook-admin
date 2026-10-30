@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../../i18n/adminText";
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { makeGame } from '../gameKit.jsx';
 import {
@@ -28,6 +29,8 @@ const T = {
 };
 
 function Inner({ props, onAnswer, locked, replay }) {
+  useAdminText();
+
   const mode = props?.mode === 'adventure' ? 'adventure' : 'lesson';
   const isAdventure = mode === 'adventure';
 
@@ -512,10 +515,10 @@ function Inner({ props, onAnswer, locked, replay }) {
               <div className="flex gap-2 items-center">
                 <button onClick={() => setPhase('paused')}
                   className="w-8 h-8 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 flex items-center justify-center text-sm"
-                  aria-label={T.paused}>{'\u23F8'}</button>
+                  aria-label={adminText(T.paused)}>{'\u23F8'}</button>
                 <button onClick={() => setMuted((m) => !m)}
                   className="w-8 h-8 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 flex items-center justify-center text-sm"
-                  aria-label={T.title}>{muted ? '\u{1F507}' : '\u{1F50A}'}</button>
+                  aria-label={adminText(T.title)}>{muted ? '\u{1F507}' : '\u{1F50A}'}</button>
               </div>
             </div>
             <div className="bg-white/95 dark:bg-zinc-800/95 rounded-2xl px-4 py-2 shadow text-center">

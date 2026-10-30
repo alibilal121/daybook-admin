@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 // InteractiveBlocks.jsx — shared renderers for True/False, Matching,
 // Flashcards, and Quiz. Used by admin preview AND student viewer.
 
@@ -8,6 +9,8 @@ import { useLocale } from '../../contexts/LocaleContext';
 // True / False
 // ─────────────────────────────────────────────────────────────
 export function TrueFalseBlock({ props, onAnswer, locked }) {
+  useAdminText();
+
   const { t } = useLocale();
   const [picked, setPicked] = useState(null);
   const [revealed, setRevealed] = useState(false);
@@ -41,9 +44,7 @@ export function TrueFalseBlock({ props, onAnswer, locked }) {
               ? (isRight ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-rose-300 bg-rose-50 text-rose-800')
               : 'border-zinc-200 text-zinc-700 hover:border-emerald-300 hover:bg-emerald-50/40 disabled:opacity-60')
           }
-        >
-          ✓ True
-        </button>
+        >{adminText(" ✓ True ")}</button>
         <button
           type="button"
           disabled={locked || picked !== null}
@@ -54,18 +55,16 @@ export function TrueFalseBlock({ props, onAnswer, locked }) {
               ? (isRight ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-rose-300 bg-rose-50 text-rose-800')
               : 'border-zinc-200 text-zinc-700 hover:border-rose-300 hover:bg-rose-50/40 disabled:opacity-60')
           }
-        >
-          ✗ False
-        </button>
+        >{adminText(" ✗ False ")}</button>
       </div>
       {revealed && (
         <div className={
           'mt-4 rounded-lg border p-3 text-sm ' +
           (isRight ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-rose-200 bg-rose-50 text-rose-900')
         }>
-          <div className="font-semibold">{isRight ? '✅ Correct' : '❌ Not quite'}</div>
+          <div className="font-semibold">{isRight ? adminText('✅ Correct') : adminText('❌ Not quite')}</div>
           {!isRight && (
-            <div className="mt-1 text-xs">The correct answer is <strong>{answer ? 'True' : 'False'}</strong>.</div>
+            <div className="mt-1 text-xs">{adminText("The correct answer is ")}<strong>{answer ? adminText('True') : adminText('False')}</strong>.</div>
           )}
           {explanation && <div className="mt-1 text-xs opacity-90">{explanation}</div>}
         </div>
@@ -90,6 +89,8 @@ function shuffleStable(arr, seed) {
 }
 
 export function MatchingBlock({ props, onAnswer, locked }) {
+  useAdminText();
+
   const { t } = useLocale();
   const pairs = Array.isArray(props?.pairs) ? props.pairs : [];
   const title = props?.title || '';
@@ -192,9 +193,7 @@ export function MatchingBlock({ props, onAnswer, locked }) {
         </div>
       </div>
       {allDone && (
-        <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-900">
-          ✅ All matched — well done!
-        </div>
+        <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-900">{adminText(" ✅ All matched — well done! ")}</div>
       )}
     </div>
   );
@@ -204,6 +203,8 @@ export function MatchingBlock({ props, onAnswer, locked }) {
 // Flashcards (flip on click)
 // ─────────────────────────────────────────────────────────────
 export function FlashcardsBlock({ props }) {
+  useAdminText();
+
   const { t } = useLocale();
   const cards = Array.isArray(props?.cards) ? props.cards : [];
   const title = props?.title || '';
@@ -276,6 +277,8 @@ export function FlashcardsBlock({ props }) {
 // Quiz (single-choice with feedback)
 // ─────────────────────────────────────────────────────────────
 export function QuizBlock({ props, onAnswer, locked }) {
+  useAdminText();
+
   const [picked, setPicked] = useState(null);
 
   const question = props?.question || '';
@@ -294,9 +297,7 @@ export function QuizBlock({ props, onAnswer, locked }) {
 
   return (
     <div className="my-5 rounded-xl border border-zinc-200 bg-white p-5">
-      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-zinc-400">
-        Quiz
-      </div>
+      <div className="mb-3 text-[10px] font-bold uppercase tracking-widest text-zinc-400">{adminText(" Quiz ")}</div>
       <p className="mb-4 text-base font-medium text-zinc-900">{question || '—'}</p>
       <div className="space-y-2">
         {options.map((opt, i) => {
@@ -333,7 +334,7 @@ export function QuizBlock({ props, onAnswer, locked }) {
             : 'border-rose-200 bg-rose-50 text-rose-900')
         }>
           <div className="font-semibold">
-            {picked === answerIndex ? '✅ Correct' : '❌ Not quite'}
+            {picked === answerIndex ? adminText('✅ Correct') : adminText('❌ Not quite')}
           </div>
           {explanation && <div className="mt-1 text-xs opacity-90">{explanation}</div>}
         </div>

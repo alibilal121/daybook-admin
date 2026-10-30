@@ -1,9 +1,14 @@
+import PageTitle from "../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../components/ui/labels";
+import { adminText, useAdminText } from "../i18n/adminText";
 import { useState, useEffect } from 'react'
 import { useLocale } from '../contexts/LocaleContext';
 import api from '../api/client'
 import { toast } from 'react-toastify'
 
 export default function AdminActivity() {
+  useAdminText();
+
   const { t } = useLocale();
   const [logs, setLogs] = useState([])
   const [loading, setLoading] = useState(true)
@@ -15,7 +20,7 @@ export default function AdminActivity() {
       const res = await api.get(url)
       setLogs(res.data)
     } catch (err) {
-      toast.error('Failed to load admin activity')
+      toast.error(adminText('Failed to load admin activity'))
     } finally {
       setLoading(false)
     }
@@ -58,22 +63,22 @@ export default function AdminActivity() {
   return (
     <div>
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.admin_activity_log')}</h2>
+        <PageTitle as="h2" className="text-2xl font-extrabold tracking-tight">{headingLabel(t('admin.auto.admin_activity_log'))}</PageTitle>
         <div className="flex gap-2">
           <select
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             className="px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
           >
-            <option value="all">{t('admin.auto.all_actions')}</option>
-            <option value="APPROVE">✅ Approve</option>
-            <option value="REJECT">❌ Reject</option>
-            <option value="DELETE">🗑️ Delete</option>
-            <option value="EDIT">✏️ Edit</option>
-            <option value="LOGIN">🔐 Login</option>
-            <option value="LOGOUT">🚪 Logout</option>
-            <option value="SETTINGS">⚙️ Settings</option>
-            <option value="EXPORT">📊 Export</option>
+            <option value="all">{adminText(t('admin.auto.all_actions'))}</option>
+            <option value="APPROVE">{adminText("✅ Approve")}</option>
+            <option value="REJECT">{adminText("❌ Reject")}</option>
+            <option value="DELETE">{adminText("🗑️ Delete")}</option>
+            <option value="EDIT">{adminText("✏️ Edit")}</option>
+            <option value="LOGIN">{adminText("🔐 Login")}</option>
+            <option value="LOGOUT">{adminText("🚪 Logout")}</option>
+            <option value="SETTINGS">{adminText("⚙️ Settings")}</option>
+            <option value="EXPORT">{adminText("📊 Export")}</option>
           </select>
         </div>
       </div>

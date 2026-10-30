@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useState, useEffect } from 'react';
 import { clipsApi } from '../../api/clipsApi';
 import { useLocale } from '../../contexts/LocaleContext';
@@ -6,6 +9,8 @@ import api from '../../api/client';
 import { toast } from 'react-toastify';
 
 export default function VocabularyManager() {
+  useAdminText();
+
   const { t } = useLocale();
   const { courseId } = useParams();
   const [course, setCourse] = useState(null);
@@ -32,7 +37,7 @@ export default function VocabularyManager() {
       ]);
       setCourse(cRes.data);
       setWords(vRes.data);
-    } catch { toast.error('Failed to load'); }
+    } catch { toast.error(adminText('Failed to load')); }
     finally { setLoading(false); }
   };
 
@@ -55,11 +60,11 @@ export default function VocabularyManager() {
       await api.post('/admin/learning/vocabulary', {
         ...form, id, course_id: courseId,
       });
-      toast.success('Word added');
+      toast.success(adminText('Word added'));
       setShowNew(false);
       setForm(emptyForm);
       load();
-    } catch (err) { toast.error(err.response?.data?.error || 'Failed'); }
+    } catch (err) { toast.error(adminText(err.response?.data?.error || 'Failed')); }
     finally { setSaving(false); }
   };
 
@@ -73,26 +78,26 @@ export default function VocabularyManager() {
       return { word, translation };
     }).filter(w => w.word && w.translation);
 
-    if (parsed.length === 0) return toast.error('No valid lines found');
+    if (parsed.length === 0) return toast.error(adminText('No valid lines found'));
 
     setSaving(true);
     try {
       const res = await api.post(`/admin/learning/vocabulary/bulk/${courseId}`, { words: parsed });
-      toast.success(`${res.data.inserted} of ${res.data.total} words imported`);
+      toast.success(adminText(`${res.data.inserted} of ${res.data.total} words imported`));
       setShowBulk(false);
       setBulkText('');
       load();
-    } catch { toast.error('Import failed'); }
+    } catch { toast.error(adminText('Import failed')); }
     finally { setSaving(false); }
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('Delete this word?')) return;
+    if (!confirm(adminText('Delete this word?'))) return;
     try {
       await api.delete(`/admin/learning/vocabulary/${id}`);
-      toast.success('Deleted');
+      toast.success(adminText('Deleted'));
       load();
-    } catch { toast.error('Failed'); }
+    } catch { toast.error(adminText('Failed')); }
   };
 
   const handleExport = () => {
@@ -104,7 +109,7 @@ export default function VocabularyManager() {
     a.href = url;
     a.download = `${courseId}-vocabulary.csv`;
     a.click();
-    toast.success('Exported');
+    toast.success(adminText('Exported'));
   };
 
   const filtered = words.filter(w =>
@@ -112,42 +117,28 @@ export default function VocabularyManager() {
     w.translation.toLowerCase().includes(search.toLowerCase())
   );
 
-  if (loading) return <div>Loading…</div>;
+  if (loading) return <div>{adminText("Loading…")}</div>;
 
   return (
     <div>
-      <div className="text-sm text-slate mb-4">
-        <Link to="/learning" className="hover:text-blue-600">{t('common.learning')}</Link>
-        <span className="mx-2">/</span>
-        <Link to={`/learning/courses/${courseId}`} className="hover:text-blue-600">
-          {course?.name || 'Course'}
-        </Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">{t('common.vocabulary')}</span>
-      </div>
+      
 
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight">{t('common.vocabulary')}</h2>
-          <p className="text-sm text-slate">{words.length} words in {course?.name}</p>
+          <PageTitle as="h2" className="text-2xl font-extrabold tracking-tight">{headingLabel(t('common.vocabulary'))}</PageTitle>
+          <p className="text-sm text-slate">{words.length}{adminText(" words in ")}{course?.name}</p>
         </div>
         <div className="flex gap-2">
           <button onClick={handleExport}
-            className="px-4 py-2 rounded-lg bg-zinc-100 hover:bg-gray-200">
-            📤 Export CSV
-          </button>
+            className="px-4 py-2 rounded-lg bg-zinc-100 hover:bg-gray-200">{actionLabel(adminText(" 📤 Export CSV "))}</button>
           <button onClick={() => setShowBulk(true)}
-            className="px-4 py-2 rounded-lg bg-purple-600 text-white hover:bg-purple-700">
-            📥 Bulk Import
-          </button>
+            className="px-4 py-2 rounded-lg bg-purple-600 text-white hover:bg-purple-700">{actionLabel(adminText(" 📥 Bulk Import "))}</button>
           <button onClick={() => setShowNew(true)}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
-            + Add Word
-          </button>
+            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">{actionLabel(adminText(" + Add Word "))}</button>
         </div>
       </div>
 
-      <input placeholder="Search words…" value={search}
+      <input placeholder={adminText("Search words…")} value={search}
         onChange={e => setSearch(e.target.value)}
         className="w-full md:w-80 px-3 py-2 border rounded-lg mb-4" />
 
@@ -155,28 +146,28 @@ export default function VocabularyManager() {
         <div className="bg-white rounded-2xl border border-line p-6 mb-6">
           <h3 className="text-lg font-semibold mb-4">{t('learning.vocab.newWord')}</h3>
           <form onSubmit={handleAdd} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <input required placeholder="Word (e.g. 你好)" value={form.word}
+            <input required placeholder={adminText("Word (e.g. 你好)")} value={form.word}
               onChange={e => setForm({ ...form, word: e.target.value })}
               className="px-3 py-2 border rounded-lg" />
-            <input required placeholder={t('admin.auto.translation_e_g_hello')} value={form.translation}
+            <input required placeholder={adminText(t('admin.auto.translation_e_g_hello'))} value={form.translation}
               onChange={e => setForm({ ...form, translation: e.target.value })}
               className="px-3 py-2 border rounded-lg" />
-            <input placeholder="Pronunciation (e.g. nǐ hǎo)" value={form.pronunciation}
+            <input placeholder={adminText("Pronunciation (e.g. nǐ hǎo)")} value={form.pronunciation}
               onChange={e => setForm({ ...form, pronunciation: e.target.value })}
               className="px-3 py-2 border rounded-lg" />
-            <input placeholder={t('admin.auto.part_of_speech_noun_verb_adj')} value={form.part_of_speech}
+            <input placeholder={adminText(t('admin.auto.part_of_speech_noun_verb_adj'))} value={form.part_of_speech}
               onChange={e => setForm({ ...form, part_of_speech: e.target.value })}
               className="px-3 py-2 border rounded-lg" />
-            <textarea placeholder={t('admin.auto.example_sentence')} value={form.example_sentence}
+            <textarea placeholder={adminText(t('admin.auto.example_sentence'))} value={form.example_sentence}
               onChange={e => setForm({ ...form, example_sentence: e.target.value })}
               className="px-3 py-2 border rounded-lg md:col-span-2" rows={2} />
             <div className="md:col-span-2 flex gap-2">
               <button type="submit" disabled={saving}
                 className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50">
-                {saving ? 'Saving…' : 'Add Word'}
+                {actionLabel(saving ? adminText('Saving…') : adminText('Add Word'))}
               </button>
               <button type="button" onClick={() => setShowNew(false)}
-                className="px-4 py-2 rounded-lg bg-zinc-100 hover:bg-gray-200">{t('common.cancel')}</button>
+                className="px-4 py-2 rounded-lg bg-zinc-100 hover:bg-gray-200">{actionLabel(t('common.cancel'))}</button>
             </div>
           </form>
         </div>
@@ -186,22 +177,22 @@ export default function VocabularyManager() {
         <div className="bg-white rounded-2xl border border-line p-6 mb-6">
           <h3 className="text-lg font-semibold mb-4">{t('learning.vocab.bulkImport')}</h3>
           <p className="text-sm text-slate mb-3">{t('admin.auto.one_word_per_line_format')}<code className="bg-zinc-100 px-1">word = translation</code>
-            {' '}or <code className="bg-zinc-100 px-1">word, translation</code>
+            {' '}{adminText("or ")}<code className="bg-zinc-100 px-1">word, translation</code>
           </p>
           <textarea
             value={bulkText}
             onChange={e => setBulkText(e.target.value)}
-            placeholder={`Hello = 你好\nGoodbye = 再见\nThank you = 谢谢`}
+            placeholder={adminText(`Hello = 你好\nGoodbye = 再见\nThank you = 谢谢`)}
             className="w-full px-3 py-2 border rounded-lg font-mono text-sm"
             rows={10}
           />
           <div className="flex gap-2 mt-3">
             <button onClick={handleBulkImport} disabled={saving}
               className="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 disabled:opacity-50">
-              {saving ? 'Importing…' : 'Import'}
+              {actionLabel(saving ? adminText('Importing…') : adminText('Import'))}
             </button>
             <button onClick={() => { setShowBulk(false); setBulkText(''); }}
-              className="px-4 py-2 rounded-lg bg-zinc-100 hover:bg-gray-200">{t('common.cancel')}</button>
+              className="px-4 py-2 rounded-lg bg-zinc-100 hover:bg-gray-200">{actionLabel(t('common.cancel'))}</button>
           </div>
         </div>
       )}
@@ -225,7 +216,7 @@ export default function VocabularyManager() {
                   {clipCounts[w.word] !== undefined && (
                     <Link
                       to="/learning/clips"
-                      title="Published Hear-it clips containing this word"
+                      title={adminText("Published Hear-it clips containing this word")}
                       className={`ms-2 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${clipCounts[w.word] ? 'bg-teal-50 text-teal-700' : 'bg-zinc-100 text-zinc-400'}`}
                     >
                       🎬 {clipCounts[w.word]}
@@ -237,7 +228,7 @@ export default function VocabularyManager() {
                 <td className="px-5 py-3 text-slate text-xs">{w.part_of_speech || '—'}</td>
                 <td className="px-5 py-3 text-end">
                   <button onClick={() => handleDelete(w.id)}
-                    className="text-red-600 hover:text-red-800 text-xs">{t('common.delete')}</button>
+                    className="text-red-600 hover:text-red-800 text-xs">{actionLabel(t('common.delete'))}</button>
                 </td>
               </tr>
             ))}

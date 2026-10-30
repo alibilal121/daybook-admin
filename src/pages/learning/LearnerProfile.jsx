@@ -1,68 +1,69 @@
-import { useState, useEffect } from 'react';
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import AccountAvatar from '../../components/AccountAvatar';
+import { adminText, useAdminText } from "../../i18n/adminText";
+import { useState, useEffect, useCallback } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useParams, Link } from 'react-router-dom';
 import api from '../../api/client';
 import { toast } from 'react-toastify';
-import { User, Flame, Trophy, CheckCircle2, Heart, TrendingDown } from 'lucide-react';
+import { User, Flame, Trophy, CheckCircle2, Heart, TrendingDown, Sparkles } from 'lucide-react';
 
 export default function LearnerProfile() {
-  const { t } = useLocale();
+  useAdminText();
+
+  const { t, lang } = useLocale();
   const { userId } = useParams();
   const [data, setData] = useState(null);
   const [accuracy, setAccuracy] = useState([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('overview');
 
-  useEffect(() => {
-    Promise.all([
+  const [error, setError] = useState('');
+  const [notFound, setNotFound] = useState(false);
+  const load = useCallback(async () => {
+    setLoading(true); setError(''); setNotFound(false); setData(null); setAccuracy([]);
+    const [profile, stats] = await Promise.allSettled([
       api.get(`/admin/insights/users/${userId}/progress`),
       api.get(`/admin/insights/users/${userId}/accuracy`),
-    ])
-      .then(([pRes, aRes]) => {
-        setData(pRes.data);
-        setAccuracy(aRes.data);
-      })
-      .catch(() => toast.error('Failed to load'))
-      .finally(() => setLoading(false));
+    ]);
+    if (profile.status === 'fulfilled') setData(profile.value.data);
+    else { setNotFound(profile.reason?.response?.status === 404); setError('Could not load learner profile'); }
+    if (stats.status === 'fulfilled') setAccuracy(Array.isArray(stats.value.data) ? stats.value.data : []);
+    setLoading(false);
   }, [userId]);
+  useEffect(() => { load(); }, [load]);
 
-  if (loading) return <div className="p-6">Loading…</div>;
-  if (!data) return <div className="p-6">{t('admin.auto.learner_not_found')}</div>;
+  if (loading) return <div className="admin-card p-6 animate-pulse" role="status">{adminText('Loading…')}</div>;
+  if (!data) return <div className="admin-card p-6" role="alert"><p>{notFound ? t('admin.auto.learner_not_found') : adminText(error)}</p><div className="mt-4 flex gap-3"><button className="admin-secondary-button" onClick={load}>{actionLabel(adminText('Retry'))}</button><Link className="admin-secondary-button" to="/learning/learners">{adminText('Back to learners')}</Link></div></div>;
 
-  const { user, progress, courses, recent_activity, achievements, speaking_submissions } = data;
+  const { user, progress, courses = [], recent_activity = [], achievements = [], speaking_submissions = [] } = data;
 
   return (
     <div>
-      <div className="text-sm text-slate mb-4">
-        <Link to="/learning" className="hover:text-blue-600">{t('admin.auto.learning')}</Link>
-        <span className="mx-2">/</span>
-        <Link to="/learning/learners" className="hover:text-blue-600">{t('admin.auto.learners')}</Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">{user.username}</span>
-      </div>
+      
 
-      <div className="bg-gradient-to-br from-purple-600 to-blue-600 text-white rounded-2xl p-6 mb-6">
+      <div className="bg-pine text-white rounded-2xl p-6 mb-6">
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center text-white"><User size={32} /></div>
+          <AccountAvatar user={user} size={64} />
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight">{user.username}</h1>
+            <PageTitle contextual as="h1" className="text-2xl font-extrabold tracking-tight">{headingLabel(user.username)}</PageTitle>
             <div className="text-white/80 text-sm">{user.email}</div>
-            <div className="text-white/60 text-xs mt-1">
-              Joined {new Date(user.created_at).toLocaleDateString()}
+            <div className="text-white/60 text-xs mt-1">{adminText(" Joined ")}{new Date(user.created_at).toLocaleDateString(lang)}
             </div>
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
-        <KPI label={t('admin.auto.total_xp')} value={progress?.total_xp || 0} icon="⭐" color="bg-purple-50" />
-        <KPI label={t('admin.auto.current_streak')} value={`${progress?.streak || 0} days`} icon={Flame} color="bg-orange-50" />
-        <KPI label={t('admin.auto.best_streak')} value={`${progress?.longest_streak || 0} days`} icon={Trophy} color="bg-amber-50" />
-        <KPI label={t('admin.auto.lessons_done')} value={progress?.completed_lessons?.length || 0} icon={CheckCircle2} color="bg-green-50" />
-        <KPI label={t('admin.auto.hearts')} value={progress?.hearts || 5} icon={Heart} color="bg-red-50" />
+        <KPI label={adminText(t('admin.auto.total_xp'))} value={progress?.total_xp || 0} icon={Sparkles} color="bg-purple-50" />
+        <KPI label={adminText(t('admin.auto.current_streak'))} value={`${progress?.streak || 0} ${adminText('days')}`} icon={Flame} color="bg-orange-50" />
+        <KPI label={adminText(t('admin.auto.best_streak'))} value={`${progress?.longest_streak || 0} ${adminText('days')}`} icon={Trophy} color="bg-amber-50" />
+        <KPI label={adminText(t('admin.auto.lessons_done'))} value={progress?.completed_lessons?.length || 0} icon={CheckCircle2} color="bg-green-50" />
+        <KPI label={adminText(t('admin.auto.hearts'))} value={progress?.hearts ?? 5} icon={Heart} color="bg-red-50" />
       </div>
 
-      <div className="flex gap-2 border-b mb-4">
+      <div className="admin-tab-list admin-tab-list-wrap mb-5">
         {[
           { id: 'overview', label: 'Overview' },
           { id: 'courses', label: 'Courses' },
@@ -72,12 +73,12 @@ export default function LearnerProfile() {
         ].map(t => (
           <button key={t.id}
             onClick={() => setTab(t.id)}
-            className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px ${
+            aria-selected={tab === t.id} className={`admin-tab ${
               tab === t.id
                 ? 'border-blue-600 text-blue-700'
                 : 'border-transparent text-slate hover:text-ink'
             }`}>
-            {t.label}
+            {actionLabel(adminText(t.label))}
           </button>
         ))}
       </div>
@@ -85,7 +86,7 @@ export default function LearnerProfile() {
       {tab === 'overview' && (
         <div className="space-y-6">
           <div className="bg-white rounded-2xl border border-line p-5">
-            <h3 className="font-semibold mb-4 flex items-center gap-2"><TrendingDown size={16} /> Weakest Lessons</h3>
+            <h3 className="font-semibold mb-4 flex items-center gap-2"><TrendingDown size={16} />{adminText(" Weakest Lessons")}</h3>
             {accuracy.length === 0 ? (
               <p className="text-sm text-slate">{t('admin.auto.no_data_yet')}</p>
             ) : (
@@ -122,10 +123,10 @@ export default function LearnerProfile() {
                       a.event_type === 'exercise_correct' ? 'bg-blue-500' :
                       a.event_type === 'exercise_wrong' ? 'bg-red-500' : 'bg-gray-400'
                     }`} />
-                    <span className="font-medium">{a.event_type.replace(/_/g, ' ')}</span>
+                    <span className="font-medium">{adminText(a.event_type.replace(/_/g, ' '))}</span>
                     {a.lesson_title && <span className="text-slate">· {a.lesson_title}</span>}
                     <span className="ml-auto text-xs text-zinc-400">
-                      {new Date(a.created_at).toLocaleString()}
+                      {new Date(a.created_at).toLocaleString(lang)}
                     </span>
                   </div>
                 ))}
@@ -157,8 +158,7 @@ export default function LearnerProfile() {
                           <div className="text-xs font-semibold w-12 text-end">{pct}%</div>
                         </div>
                         <div className="text-xs text-zinc-400 mt-1">
-                          {c.lessons_completed} of {c.total_lessons} lessons completed
-                        </div>
+                          {c.lessons_completed}{adminText(" of ")}{c.total_lessons}{adminText(" lessons completed ")}</div>
                       </div>
                     </div>
                   </div>
@@ -180,7 +180,7 @@ export default function LearnerProfile() {
                   a.event_type === 'exercise_correct' ? 'bg-blue-500' :
                   a.event_type === 'exercise_wrong' ? 'bg-red-500' : 'bg-gray-400'
                 }`} />
-                <span className="font-medium">{a.event_type.replace(/_/g, ' ')}</span>
+                <span className="font-medium">{adminText(a.event_type.replace(/_/g, ' '))}</span>
                 {a.lesson_title && <span className="text-slate text-xs">· {a.lesson_title}</span>}
                 {a.exercise_question && (
                   <span className="text-slate text-xs truncate flex-1">
@@ -188,7 +188,7 @@ export default function LearnerProfile() {
                   </span>
                 )}
                 <span className="ml-auto text-xs text-zinc-400 whitespace-nowrap">
-                  {new Date(a.created_at).toLocaleString()}
+                  {new Date(a.created_at).toLocaleString(lang)}
                 </span>
               </div>
             ))}
@@ -203,7 +203,7 @@ export default function LearnerProfile() {
               <div className="text-4xl mb-2">{a.icon}</div>
               <div className="font-semibold text-sm">{a.name}</div>
               <div className="text-xs text-slate mt-1">
-                {new Date(a.unlocked_at).toLocaleDateString()}
+                {new Date(a.unlocked_at).toLocaleDateString(lang)}
               </div>
             </div>
           ))}
@@ -227,7 +227,7 @@ export default function LearnerProfile() {
                         s.status === 'graded' ? 'bg-green-100 text-green-800' :
                         s.status === 'pending' ? 'bg-amber-100 text-amber-800' :
                         'bg-red-100 text-red-800'
-                      }`}>{s.status}</span>
+                      }`}>{adminText(s.status)}</span>
                       {s.score && <span className="text-xs font-semibold">{s.score}/5</span>}
                     </div>
                     <audio controls src={s.audio_url} className="w-full h-8 mt-1" />
@@ -236,7 +236,7 @@ export default function LearnerProfile() {
                     )}
                   </div>
                   <div className="text-xs text-zinc-400 whitespace-nowrap">
-                    {new Date(s.submitted_at).toLocaleDateString()}
+                    {new Date(s.submitted_at).toLocaleDateString(lang)}
                   </div>
                 </div>
               ))}
@@ -249,11 +249,13 @@ export default function LearnerProfile() {
 }
 
 function KPI({ label, value, icon: Icon, color }) {
+  useAdminText();
+
   return (
-    <div className={`${color} rounded-lg p-4`}>
-      <div className="text-2xl mb-1"><Icon size={18} strokeWidth={2} /></div>
+    <div className="admin-card p-4">
+      <div className={`mb-3 inline-flex rounded-lg p-2 text-pine ${color}`}><Icon size={18} strokeWidth={1.75} /></div>
       <div className="text-xl font-bold">{value}</div>
-      <div className="text-xs text-slate">{label}</div>
+      <div className="text-xs text-slate">{adminText(label)}</div>
     </div>
   );
 }

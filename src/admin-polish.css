@@ -1,0 +1,73 @@
+/* Dashboard-led admin controls. Authored lesson and preview content is excluded. */
+.admin-shell {
+  --admin-radius:12px;
+  --admin-control-height:40px;
+  --admin-ui-exclusions:0;
+}
+.admin-content { color:#10201c; }
+.admin-card { border:1px solid #dde4df;border-radius:12px;background:#fff;box-shadow:0 1px 2px rgb(16 32 28 / .025); }
+.admin-page-heading { display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px; }
+.admin-primary-button,.admin-secondary-button {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;
+  padding:8px 14px;border:1px solid transparent;border-radius:8px;font-size:14px;font-weight:500;
+  line-height:22px;white-space:nowrap;transition:background-color .15s;
+}
+.admin-primary-button { background:#2b6e63;color:#fff; }
+.admin-primary-button:hover { background:#235e54; }
+.admin-secondary-button { background:#fff;border-color:#dde4df;color:#5f7069; }
+.admin-secondary-button:hover { background:#f4f7f3;color:#10201c; }
+.admin-primary-button:disabled,.admin-secondary-button:disabled { opacity:.5;cursor:not-allowed; }
+.admin-account-avatar {
+  display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;
+  border:1px solid #dde4df;border-radius:50%;background:#e7efea;color:#2b6e63;font-weight:600;
+}
+.admin-account-avatar img { width:100%;height:100%;object-fit:cover; }
+.admin-action-label { display:inline-flex;align-items:center;justify-content:center;gap:7px; }
+.admin-action-label svg { width:16px;height:16px;flex-shrink:0;stroke-width:1.75; }
+.admin-content :is(input,select,textarea,button):not(:where(.lesson-custom-scope *, .lesson-preview *, .lesson-editor-canvas *, .ProseMirror *, .monaco-editor *, .gb-root *)) {
+  font-family:var(--admin-font-ui);font-size:14px;line-height:1.5;
+}
+.admin-content :is(input:not([type]),input[type=text],input[type=email],input[type=password],input[type=number],input[type=url],input[type=search],input[type=date],input[type=datetime-local],select,textarea):not(:where(.lesson-custom-scope *, .lesson-preview *, .lesson-editor-canvas *, .ProseMirror *, .monaco-editor *, .gb-root *)) {
+  border-color:#dde4df;border-width:1px;border-style:solid;border-radius:8px;background-color:#fff;color:#10201c;min-height:40px;padding:8px 12px;
+}
+.admin-content textarea:not(:where(.lesson-custom-scope *, .lesson-preview *, .lesson-editor-canvas *, .ProseMirror *, .monaco-editor *)) { min-height:88px; }
+.admin-content :is(input,select,textarea):focus-visible:not(:where(.lesson-custom-scope *, .lesson-preview *, .lesson-editor-canvas *, .ProseMirror *, .monaco-editor *)) {
+  outline:2px solid rgb(43 110 99 / .22);outline-offset:1px;border-color:#2b6e63;
+}
+.admin-content :is(input[type=checkbox],input[type=radio]) { accent-color:#2b6e63; }
+.admin-content :is(button.bg-blue-600,button.bg-emerald-600,button.bg-indigo-600,a.bg-blue-600,a.bg-emerald-600):not(:where(.lesson-custom-scope *, .lesson-preview *, .lesson-editor-canvas *, .gb-root *)) {
+  background:#2b6e63;border-color:#2b6e63;color:white;border-radius:8px;font-weight:500;
+}
+.admin-content :is(button.bg-blue-600,button.bg-emerald-600,button.bg-indigo-600,a.bg-blue-600,a.bg-emerald-600):hover:not(:where(.lesson-custom-scope *, .lesson-preview *, .lesson-editor-canvas *, .gb-root *)) { background:#235e54; }
+.admin-content :is(a.text-blue-600,a.text-emerald-600,button.text-blue-600):not(:where(.lesson-custom-scope *, .lesson-preview *, .lesson-editor-canvas *, .gb-root *)) { color:#2b6e63; }
+.admin-content :is(.bg-white.rounded-2xl,.bg-white.rounded-xl,.bg-white.shadow,.bg-white.shadow-sm):not(:where(.lesson-custom-scope *, .lesson-preview *, .lesson-editor-canvas *, .ProseMirror *, .monaco-editor *, .gb-root *)) {
+  border-radius:12px;border-color:#dde4df;box-shadow:0 1px 2px rgb(16 32 28 / .025);
+}
+.admin-content :is(h1,h2,h3,h4):not(:where(.lesson-custom-scope *, .lesson-preview *, .lesson-editor-canvas *, .ProseMirror *, .monaco-editor *, .gb-root *)) {
+  font-family:var(--admin-font-ui);font-weight:600;letter-spacing:0;line-height:1.4;
+}
+.admin-content h1:not(:where(.lesson-custom-scope *, .lesson-preview *, .lesson-editor-canvas *, .ProseMirror *, .monaco-editor *, .gb-root *)) { font-size:24px; }
+.admin-content h2:not(:where(.lesson-custom-scope *, .lesson-preview *, .lesson-editor-canvas *, .ProseMirror *, .monaco-editor *, .gb-root *)) { font-size:20px; }
+.admin-content h3:not(:where(.lesson-custom-scope *, .lesson-preview *, .lesson-editor-canvas *, .ProseMirror *, .monaco-editor *, .gb-root *)) { font-size:16px; }
+.admin-content h4:not(:where(.lesson-custom-scope *, .lesson-preview *, .lesson-editor-canvas *, .ProseMirror *, .monaco-editor *, .gb-root *)) { font-size:14px; }
+.admin-content table:not(:where(.lesson-custom-scope *, .lesson-preview *, .lesson-editor-canvas *, .gb-root *)) { font-size:14px; }
+.admin-content th:not(:where(.lesson-custom-scope *, .lesson-preview *, .lesson-editor-canvas *, .gb-root *)) {
+  color:#5f7069;background:#f4f7f3;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;text-align:start;
+}
+.admin-content :is(th,td):not(:where(.lesson-custom-scope *, .lesson-preview *, .lesson-editor-canvas *, .gb-root *)) { border-color:#dde4df; }
+.admin-content svg.lucide:not(:where(.lesson-custom-scope *, .lesson-preview *, .lesson-editor-canvas *, .gb-root *)) { stroke-width:1.75; }
+.admin-content .admin-tab { font-size:14px; }
+.admin-content label:not(:where(.lesson-custom-scope *, .lesson-preview *, .lesson-editor-canvas *, .gb-root *)) { font-weight:500; }
+@media(max-width:640px) {
+  .admin-page-heading { align-items:flex-start;flex-wrap:wrap; }
+  .admin-profile>.admin-card { flex-wrap:wrap; }
+  .admin-content { padding-top:20px; }
+}
+
+.admin-content .admin-page-title { font-size:24px;line-height:1.4;font-weight:600; }
+.admin-page-heading:has(>.admin-title-duplicate) { margin:0;min-height:0; }
+.admin-content .mb-6:has(>.admin-title-duplicate):not(:has(p,button,a,input,select)) { margin-bottom:0;min-height:0; }
+.admin-content .flex:has(>.admin-title-duplicate)>:is(button,a,.flex) { margin-inline-start:auto; }
+
+.admin-content :is(button.bg-blue-50,button.bg-sky-50,button.bg-indigo-50):not(:where(.lesson-custom-scope *, .lesson-preview *, .lesson-editor-canvas *, .gb-root *)) { background:#edf4f0;color:#2b6e63;border-radius:8px; }
+.admin-content :is(button.bg-blue-50,button.bg-sky-50,button.bg-indigo-50):hover:not(:where(.lesson-custom-scope *, .lesson-preview *, .lesson-editor-canvas *, .gb-root *)) { background:#e2ede7; }

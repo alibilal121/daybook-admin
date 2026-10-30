@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -5,6 +8,8 @@ import api from '../../api/client';
 import { toast } from 'react-toastify';
 
 export default function AIHistory() {
+  useAdminText();
+
   const { t } = useLocale();
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -12,28 +17,24 @@ export default function AIHistory() {
   useEffect(() => {
     api.get('/admin/ai/history')
       .then(res => setRows(res.data))
-      .catch(() => toast.error('Failed to load'))
+      .catch(() => toast.error(adminText('Failed to load')))
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div>Loading…</div>;
+  if (loading) return <div>{adminText("Loading…")}</div>;
 
   return (
     <div>
-      <div className="text-sm text-slate mb-4">
-        <Link to="/ai" className="hover:text-blue-600">{t('admin.auto.ai_studio')}</Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">{t('admin.auto.history')}</span>
-      </div>
+      
 
-      <h2 className="text-2xl font-extrabold tracking-tight mb-6">{t('admin.auto.generation_history')}</h2>
+      <PageTitle as="h2" className="text-2xl font-extrabold tracking-tight mb-6">{headingLabel(t('admin.auto.generation_history'))}</PageTitle>
 
       <div className="bg-white rounded-2xl border border-line overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-zinc-50 text-start text-xs text-slate uppercase">
             <tr>
               <th className="px-5 py-3">{t('admin.auto.when')}</th>
-              <th className="px-5 py-3">By</th>
+              <th className="px-5 py-3">{adminText("By")}</th>
               <th className="px-5 py-3">{t('admin.auto.type')}</th>
               <th className="px-5 py-3">{t('admin.auto.prompt')}</th>
               <th className="px-5 py-3">{t('admin.auto.provider')}</th>

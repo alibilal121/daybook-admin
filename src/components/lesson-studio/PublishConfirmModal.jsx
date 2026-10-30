@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 // PublishConfirmModal.jsx — rich publish confirmation.
 // Shows the full curriculum path, lesson stats, and warnings before
 // the lesson goes live.
@@ -7,6 +8,8 @@ import { useLocale } from '../../contexts/LocaleContext';
 import { Rocket, AlertTriangle } from 'lucide-react';
 
 export default function PublishConfirmModal({ lesson, path, content, onClose, onConfirm, onSchedule }) {
+  useAdminText();
+
   const { t } = useLocale();
   const [mode, setMode] = useState('now');  // 'now' | 'later'
   const [scheduledFor, setScheduledFor] = useState('');
@@ -86,22 +89,22 @@ export default function PublishConfirmModal({ lesson, path, content, onClose, on
                       <span className="inline-block w-2 h-2 rounded" style={{ background: seg.color }} />
                     )}
                     <span className="px-2 py-1 rounded bg-zinc-100 text-zinc-800 text-xs font-medium">
-                      {seg.label}
+                      {adminText(seg.label)}
                     </span>
                     {i < segments.length - 1 && <span className="text-zinc-300">›</span>}
                   </span>
                 ))}
               </div>
             ) : (
-              <div className="flex items-center gap-1.5 text-sm text-red-600"><AlertTriangle size={14} /> Path not available</div>
+              <div className="flex items-center gap-1.5 text-sm text-red-600"><AlertTriangle size={14} />{adminText(" Path not available")}</div>
             )}
           </div>
 
           {/* Stats */}
           <div className="grid grid-cols-3 gap-2">
-            <StatBox label={t('admin.auto.blocks')} value={blockCount} />
-            <StatBox label={t('admin.auto.words')} value={wordCount} />
-            <StatBox label={t('admin.auto.media')} value={mediaCount} />
+            <StatBox label={adminText(t('admin.auto.blocks'))} value={blockCount} />
+            <StatBox label={adminText(t('admin.auto.words'))} value={wordCount} />
+            <StatBox label={adminText(t('admin.auto.media'))} value={mediaCount} />
           </div>
 
           {/* Warnings */}
@@ -135,15 +138,13 @@ export default function PublishConfirmModal({ lesson, path, content, onClose, on
                 onClick={() => setMode('now')}
                 className={'flex-1 px-3 py-2 rounded-lg text-sm border ' + (mode === 'now' ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-medium' : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50')}
               >
-                <span className="inline-flex items-center gap-1"><Rocket size={13} /> Now</span>
+                <span className="inline-flex items-center gap-1"><Rocket size={13} />{adminText(" Now")}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setMode('later')}
                 className={'flex-1 px-3 py-2 rounded-lg text-sm border ' + (mode === 'later' ? 'bg-indigo-50 border-indigo-300 text-indigo-800 font-medium' : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50')}
-              >
-                ⏰ Schedule
-              </button>
+              >{adminText(" ⏰ Schedule ")}</button>
             </div>
             {mode === 'later' && (
               <input
@@ -161,9 +162,7 @@ export default function PublishConfirmModal({ lesson, path, content, onClose, on
           <button
             onClick={onClose}
             className="px-4 py-2 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-sm"
-          >
-            Cancel
-          </button>
+          >{adminText(" Cancel ")}</button>
           {mode === 'now' ? (
             <button
               onClick={onConfirm}
@@ -183,10 +182,12 @@ export default function PublishConfirmModal({ lesson, path, content, onClose, on
 }
 
 function StatBox({ label, value }) {
+  useAdminText();
+
   return (
     <div className="rounded-lg bg-zinc-50 border border-zinc-200 px-3 py-2 text-center">
       <div className="text-lg font-bold text-zinc-900 tabular-nums">{value}</div>
-      <div className="text-[10px] uppercase tracking-wider text-zinc-500 mt-0.5">{label}</div>
+      <div className="text-[10px] uppercase tracking-wider text-zinc-500 mt-0.5">{adminText(label)}</div>
     </div>
   );
 }

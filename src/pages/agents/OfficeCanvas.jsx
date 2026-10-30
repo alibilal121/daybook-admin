@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useRef } from 'react';
 import { roomsOf, effectiveState } from './officeModel';
 
@@ -265,6 +266,8 @@ function drawRoom(ctx, r, i) {
 }
 
 export default function OfficeCanvas({ agents, room, selected, onSelect }) {
+  useAdminText();
+
   const canvasRef = useRef(null);
   const data = useRef({ agents, room, selected });
   const desksRef = useRef([]);
@@ -341,7 +344,7 @@ export default function OfficeCanvas({ agents, room, selected, onSelect }) {
       className="block w-full h-auto cursor-pointer rounded-lg"
       style={{ imageRendering: 'pixelated' }}
       role="img"
-      aria-label="Agent office: each agent at a desk, animated by what it is doing"
+      aria-label={adminText("Agent office: each agent at a desk, animated by what it is doing")}
     />
   );
 }

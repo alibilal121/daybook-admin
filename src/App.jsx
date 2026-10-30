@@ -1,3 +1,5 @@
+import WrittenReviews from './pages/curriculum/WrittenReviews';
+import AdminSecurityGate from './components/AdminSecurityGate';
 import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
@@ -14,7 +16,8 @@ const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Users = lazy(() => import('./pages/Users'));
 const MyContent = lazy(() => import('./pages/MyContent'));
 const UserDetail = lazy(() => import('./pages/UserDetail'));
-const Settings = lazy(() => import('./pages/Settings'));
+const Profile = lazy(() => import('./pages/Profile'));
+const AISettings = lazy(() => import('./pages/ai/AISettings'));
 const ActivityLog = lazy(() => import('./pages/ActivityLog'));
 const AdminActivity = lazy(() => import('./pages/AdminActivity'));
 const SystemHealth = lazy(() => import('./pages/SystemHealth'));
@@ -24,7 +27,6 @@ import Layout from './components/Layout';
 const LearningManager = lazy(() => import('./pages/learning/LearningManager'));
 const CoursesList = lazy(() => import('./pages/learning/CoursesList'));
 const CourseDetail = lazy(() => import('./pages/learning/CourseDetail'));
-const CourseImport = lazy(() => import('./pages/learning/CourseImport'));
 const CoursePreview = lazy(() => import('./pages/learning/CoursePreview'));
 const UnitDetail = lazy(() => import('./pages/learning/UnitDetail'));
 const LessonDetail = lazy(() => import('./pages/learning/LessonDetail'));
@@ -47,8 +49,6 @@ const LearnerProfile = lazy(() => import('./pages/learning/LearnerProfile'));
 const AchievementsManager = lazy(() => import('./pages/learning/AchievementsManager'));
 const SpeakingQueue = lazy(() => import('./pages/learning/SpeakingQueue'));
 
-const AIStudio = lazy(() => import('./pages/ai/AIStudio'));
-const AISettings = lazy(() => import('./pages/ai/AISettings'));
 
 const Guidebooks = lazy(() => import('./pages/content/Guidebooks'));
 const PagesList = lazy(() => import('./pages/content/PagesList'));
@@ -75,10 +75,6 @@ const QuestsManager = lazy(() => import('./pages/gamification/QuestsManager'));
 const LeaderboardConfig = lazy(() => import('./pages/gamification/LeaderboardConfig'));
 const StreakSettings = lazy(() => import('./pages/gamification/StreakSettings'));
 const GemsManager = lazy(() => import('./pages/gamification/GemsManager'));
-const VocabularyGenerator = lazy(() => import('./pages/ai/VocabularyGenerator'));
-const ExerciseGenerator = lazy(() => import('./pages/ai/ExerciseGenerator'));
-const StoryGenerator = lazy(() => import('./pages/ai/StoryGenerator'));
-const AIHistory = lazy(() => import('./pages/ai/AIHistory'));
 const ChatStats = lazy(() => import('./pages/chat/ChatStats'));
 const ChatConversations = lazy(() => import('./pages/chat/ChatConversations'));
 const ChatMessages = lazy(() => import('./pages/chat/ChatMessages'));
@@ -99,7 +95,6 @@ const MarketplaceApplications = lazy(() => import('./pages/marketplace/Applicati
 const MarketplaceCoupons = lazy(() => import('./pages/marketplace/Coupons'));
 const MarketplaceBundles = lazy(() => import('./pages/marketplace/Bundles'));
 const MarketplaceStorefront = lazy(() => import('./pages/marketplace/Storefront'));
-const MarketplaceLibraryTool = lazy(() => import('./pages/marketplace/LibraryTool'));
 const FeaturedBooks = lazy(() => import('./pages/marketplace/FeaturedBooks'));
 const RevenueReport = lazy(() => import('./pages/marketplace/Revenue'));
 const Refunds = lazy(() => import('./pages/marketplace/Refunds'));
@@ -108,6 +103,7 @@ const OrdersList = lazy(() => import('./pages/payments/OrdersList'));
 const AccessList = lazy(() => import('./pages/payments/AccessList'));
 const ProPlans = lazy(() => import('./pages/payments/ProPlans'));
 const PayMethods = lazy(() => import('./pages/payments/PayMethods'));
+const Contributions = lazy(() => import('./pages/support/Contributions'));
 const SupportInbox = lazy(() => import('./pages/support/SupportInbox'));
 const SupportSettings = lazy(() => import('./pages/support/SupportSettings'));
 const ManualPayments = lazy(() => import('./pages/payments/ManualPayments'));
@@ -150,6 +146,7 @@ const AdventureQuestsAdmin = lazy(() => import('./pages/adventure/quests/QuestsA
 function PrivateRoute({ children, roles }) {
   const { token, user, loading } = useAuth();
   if (!token) return <Navigate to="/login" replace />;
+  if (loading || !user) return <PageLoader />;
   // If a roles array is provided, enforce role membership
   if (Array.isArray(roles) && roles.length > 0) {
     // On a direct load the profile is still on its way: wait for it
@@ -160,14 +157,14 @@ function PrivateRoute({ children, roles }) {
       return <Navigate to="/" replace />;
     }
   }
-  return children;
+  return <AdminSecurityGate>{children}</AdminSecurityGate>;
 }
 
 function App() {
   return (
     <AuthProvider>
       <>
-        <TwoFAChallenge />
+
         <Suspense fallback={<PageLoader />}>
           <Routes>
         <Route path="/login" element={<Login />} />
@@ -208,7 +205,7 @@ function App() {
         <Route path="/learning/clips" element={<PrivateRoute><Layout><ClipsLibrary /></Layout></PrivateRoute>} />
         <Route path="/learning/clip-pipeline" element={<PrivateRoute roles={['admin', 'developer']}><Layout><ClipPipeline /></Layout></PrivateRoute>} />
         <Route path="/learning/clips/:id" element={<PrivateRoute><Layout><ClipVideoEditor /></Layout></PrivateRoute>} />
-        <Route path="/learning/import-course" element={<PrivateRoute><Layout><CourseImport /></Layout></PrivateRoute>} />
+        <Route path="/learning/import-course" element={<PrivateRoute><Navigate to="/learning/studio?import=1" replace /></PrivateRoute>} />
         <Route path="/learning/analytics" element={<PrivateRoute><Layout><LearningAnalytics /></Layout></PrivateRoute>} />
         <Route path="/learning/exercises" element={<PrivateRoute><Layout><ExerciseManager /></Layout></PrivateRoute>} />
         <Route path="/learning/exercises/course/:courseId" element={<PrivateRoute><Layout><StudioFlow /></Layout></PrivateRoute>} />
@@ -216,7 +213,8 @@ function App() {
         {/* Learning - learners */}
         <Route path="/learning/learners" element={<PrivateRoute><Layout><LearnersList /></Layout></PrivateRoute>} />
         <Route path="/learning/learners/:userId" element={<PrivateRoute><Layout><LearnerProfile /></Layout></PrivateRoute>} />
-        <Route path="/learning/achievements" element={<PrivateRoute><Layout><AchievementsManager /></Layout></PrivateRoute>} />
+        <Route path="/learning/achievements" element={<Navigate to="/gamification/achievements" replace />} />
+        <Route path="/gamification/achievements" element={<PrivateRoute><Layout><AchievementsManager /></Layout></PrivateRoute>} />
         <Route path="/learning/speaking" element={<PrivateRoute><Layout><SpeakingQueue /></Layout></PrivateRoute>} />
 
         {/* Gamification */}
@@ -254,14 +252,12 @@ function App() {
 
         {/* Settings */}
         <Route path="/settings/gamification" element={<PrivateRoute><Layout><GamificationSettings /></Layout></PrivateRoute>} />
+        <Route path="/settings/ai" element={<PrivateRoute roles={['admin', 'developer']}><Layout><AISettings /></Layout></PrivateRoute>} />
 
-        {/* AI Content Assist */}
-        <Route path="/ai" element={<PrivateRoute><Layout><AIStudio /></Layout></PrivateRoute>} />
-        <Route path="/ai/vocabulary" element={<PrivateRoute><Layout><VocabularyGenerator /></Layout></PrivateRoute>} />
-        <Route path="/ai/exercises" element={<PrivateRoute><Layout><ExerciseGenerator /></Layout></PrivateRoute>} />
-        <Route path="/ai/story" element={<PrivateRoute><Layout><StoryGenerator /></Layout></PrivateRoute>} />
-        <Route path="/ai/settings" element={<PrivateRoute><Layout><AISettings /></Layout></PrivateRoute>} />
-        <Route path="/ai/history" element={<PrivateRoute><Layout><AIHistory /></Layout></PrivateRoute>} />
+        {/* Generic AI generators retired; old links lead to guided Language Studio. */}
+        <Route path="/ai/settings" element={<PrivateRoute roles={['admin', 'developer']}><Navigate to="/settings/ai" replace /></PrivateRoute>} />
+        <Route path="/ai" element={<PrivateRoute><Navigate to="/learning/studio" replace /></PrivateRoute>} />
+        <Route path="/ai/*" element={<PrivateRoute><Navigate to="/learning/studio" replace /></PrivateRoute>} />
 
         {/* Payments */}
         <Route path="/marketplace" element={<PrivateRoute><Layout><MarketplaceOverview /></Layout></PrivateRoute>} />
@@ -269,7 +265,6 @@ function App() {
         <Route path="/marketplace/coupons" element={<PrivateRoute><Layout><MarketplaceCoupons /></Layout></PrivateRoute>} />
         <Route path="/marketplace/bundles" element={<PrivateRoute><Layout><MarketplaceBundles /></Layout></PrivateRoute>} />
         <Route path="/marketplace/storefront" element={<PrivateRoute><Layout><MarketplaceStorefront /></Layout></PrivateRoute>} />
-        <Route path="/marketplace/library" element={<PrivateRoute><Layout><MarketplaceLibraryTool /></Layout></PrivateRoute>} />
         <Route path="/marketplace/pending" element={<PrivateRoute><Layout><PendingBooks /></Layout></PrivateRoute>} />
         <Route path="/marketplace/books" element={<PrivateRoute><Layout><PendingBooks /></Layout></PrivateRoute>} />
         <Route path="/marketplace/books/:id/edit" element={<PrivateRoute><Layout><BookEditor /></Layout></PrivateRoute>} />
@@ -290,6 +285,7 @@ function App() {
         <Route path="/payments/plans" element={<PrivateRoute><Layout><ProPlans /></Layout></PrivateRoute>} />
         <Route path="/payments/methods" element={<PrivateRoute><Layout><PayMethods /></Layout></PrivateRoute>} />
         <Route path="/support" element={<PrivateRoute><Layout><SupportInbox /></Layout></PrivateRoute>} />
+        <Route path="/support/contributions" element={<PrivateRoute><Layout><Contributions /></Layout></PrivateRoute>} />
         <Route path="/support/settings" element={<PrivateRoute><Layout><SupportSettings /></Layout></PrivateRoute>} />
         <Route path="/payments/manual" element={<PrivateRoute><Layout><ManualPayments /></Layout></PrivateRoute>} />
         <Route path="/payments/subscribers" element={<PrivateRoute><Layout><ProSubscribers /></Layout></PrivateRoute>} />
@@ -305,11 +301,13 @@ function App() {
         <Route path="/chat/blocks" element={<PrivateRoute><Layout><ChatBlocks /></Layout></PrivateRoute>} />
         <Route path="/chat/reports" element={<PrivateRoute><Layout><ChatReports /></Layout></PrivateRoute>} />
 
-        <Route path="/settings" element={<PrivateRoute><Layout><Settings /></Layout></PrivateRoute>} />
+        <Route path="/settings" element={<Navigate to="/profile" replace />} />
+        <Route path="/profile" element={<PrivateRoute><Layout><Profile /></Layout></PrivateRoute>} />
         <Route path="/settings/game" element={<PrivateRoute><Layout><GameSettings /></Layout></PrivateRoute>} />
       
         {/* ═══════ School Curriculum ═══════ */}
         <Route path="/curriculum"            element={<PrivateRoute><Layout><CurriculumOverview /></Layout></PrivateRoute>} />
+        <Route path="/curriculum/written-reviews" element={<PrivateRoute><Layout><WrittenReviews /></Layout></PrivateRoute>} />
         <Route path="/curriculum/stages"     element={<PrivateRoute><Layout><StagesList /></Layout></PrivateRoute>} />
         <Route path="/curriculum/grades"     element={<PrivateRoute><Layout><GradesList /></Layout></PrivateRoute>} />
         <Route path="/curriculum/branches"   element={<PrivateRoute><Layout><BranchesList /></Layout></PrivateRoute>} />

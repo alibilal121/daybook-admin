@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { toast } from 'react-toastify';
@@ -5,6 +6,8 @@ import api from '../../api/client';
 import { IntegrationHeader, SettingsSection, Field, Input, StatusPill } from '../../components/integrations/IntegrationCard';
 
 export default function RecaptchaPage() {
+  useAdminText();
+
   const { t } = useLocale();
   const [s, setS] = useState(null);
   const [secretKey, setSecretKey] = useState('');
@@ -14,7 +17,7 @@ export default function RecaptchaPage() {
   useEffect(() => {
     api.get('/admin/integrations/recaptcha')
       .then(r => setS(r.data))
-      .catch(() => toast.error('Failed to load'))
+      .catch(() => toast.error(adminText('Failed to load')))
       .finally(() => setLoading(false));
   }, []);
 
@@ -29,15 +32,15 @@ export default function RecaptchaPage() {
       const r = await api.put('/admin/integrations/recaptcha', payload);
       setS(r.data.settings);
       setSecretKey('');
-      toast.success('Saved');
+      toast.success(adminText('Saved'));
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Save failed');
+      toast.error(adminText(e.response?.data?.error || 'Save failed'));
     } finally {
       setSaving(false);
     }
   };
 
-  if (loading || !s) return <div className="p-12 text-center text-sm text-zinc-400">Loading…</div>;
+  if (loading || !s) return <div className="p-12 text-center text-sm text-zinc-400">{adminText("Loading…")}</div>;
 
   const configured = !!s.siteKey && s.secretKeySet;
 
@@ -48,28 +51,28 @@ export default function RecaptchaPage() {
       </div>
 
       <IntegrationHeader
-        title="reCAPTCHA v3"
-        description="Protect registration and login from bots using Google reCAPTCHA v3."
+        title={adminText("reCAPTCHA v3")}
+        description={adminText("Protect registration and login from bots using Google reCAPTCHA v3.")}
         enabled={s.enabled}
         onToggle={(v) => update({ enabled: v })}
         onSave={save}
         saving={saving}
       />
 
-      <SettingsSection title={t('admin.auto.google_recaptcha_keys')}>
+      <SettingsSection title={adminText(t('admin.auto.google_recaptcha_keys'))}>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Field label={t('admin.auto.site_key')} hint="public">
-            <Input value={s.siteKey || ''} onChange={(e) => update({ siteKey: e.target.value })} placeholder="6Lxxxxxxxxxxxxxxxxxx" />
+          <Field label={adminText(t('admin.auto.site_key'))} hint={adminText("public")}>
+            <Input value={s.siteKey || ''} onChange={(e) => update({ siteKey: e.target.value })} placeholder={adminText("6Lxxxxxxxxxxxxxxxxxx")} />
           </Field>
-          <Field label={t('admin.auto.secret_key')} hint={s.secretKeySet ? 'already set' : 'private'}>
+          <Field label={adminText(t('admin.auto.secret_key'))} hint={adminText(s.secretKeySet ? 'already set' : 'private')}>
             <Input
               type="password"
               value={secretKey}
               onChange={(e) => setSecretKey(e.target.value)}
-              placeholder={s.secretKeySet ? 'Leave blank to keep current' : '6Lxxxxxxxxxxxxxxxxxx'}
+              placeholder={adminText(s.secretKeySet ? 'Leave blank to keep current' : '6Lxxxxxxxxxxxxxxxxxx')}
             />
           </Field>
-          <Field label="Minimum score (0–1)" hint="higher = stricter">
+          <Field label={adminText("Minimum score (0–1)")} hint={adminText("higher = stricter")}>
             <Input
               type="number"
               step="0.1"
@@ -82,7 +85,7 @@ export default function RecaptchaPage() {
         </div>
       </SettingsSection>
 
-      <SettingsSection title={t('admin.auto.where_to_apply')}>
+      <SettingsSection title={adminText(t('admin.auto.where_to_apply'))}>
         <div className="space-y-2">
           {[
             { key: 'protectRegister', label: 'Registration', desc: 'Add captcha to /users/register' },
@@ -93,8 +96,8 @@ export default function RecaptchaPage() {
               className="flex cursor-pointer items-center justify-between gap-4 rounded-lg border border-zinc-100 px-4 py-3 transition-colors hover:bg-zinc-50"
             >
               <div>
-                <div className="text-sm font-medium text-zinc-900">{t.label}</div>
-                <div className="mt-0.5 text-xs text-zinc-500">{t.desc}</div>
+                <div className="text-sm font-medium text-zinc-900">{adminText(t.label)}</div>
+                <div className="mt-0.5 text-xs text-zinc-500">{adminText(t.desc)}</div>
               </div>
               <input
                 type="checkbox"
@@ -109,10 +112,8 @@ export default function RecaptchaPage() {
 
       <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-xs text-zinc-600">
         <strong className="text-zinc-800">{t('admin.auto.get_keys')}</strong>{' '}
-        <a href="https://www.google.com/recaptcha/admin/create" target="_blank" rel="noreferrer" className="font-medium text-emerald-700 hover:underline">
-          google.com/recaptcha/admin
-        </a>
-        {' '}→ type <strong>v3</strong> → add domain <code className="rounded bg-white px-1.5 py-0.5 text-[11px]">realtime.erydu.com</code>
+        <a href="https://www.google.com/recaptcha/admin/create" target="_blank" rel="noreferrer" className="font-medium text-emerald-700 hover:underline">{adminText(" google.com/recaptcha/admin ")}</a>
+        {' '}{adminText("→ type ")}<strong>v3</strong>{adminText(" → add domain ")}<code className="rounded bg-white px-1.5 py-0.5 text-[11px]">realtime.erydu.com</code>
       </div>
     </div>
   );

@@ -1,7 +1,11 @@
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 
 export function CopyButton({ text, label = 'Copy', className = '' }) {
+  useAdminText();
+
   const [done, setDone] = useState(false);
   const copy = async () => {
     try {
@@ -20,16 +24,18 @@ export function CopyButton({ text, label = 'Copy', className = '' }) {
       onClick={copy}
       className={`inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-medium hover:bg-stone-50 ${className}`}
     >
-      {done ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
-      {done ? 'Copied' : label}
+      {actionLabel(done ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />)}
+      {actionLabel(done ? adminText('Copied') : label)}
     </button>
   );
 }
 
 export function Bar({ value, max, color = '#0f766e', over = false, label }) {
+  useAdminText();
+
   const pct = Math.max(0, Math.min(100, max ? (value / max) * 100 : 0));
   return (
-    <div className="flex items-center gap-2" title={label}>
+    <div className="flex items-center gap-2" title={adminText(label)}>
       <div className="h-2 w-20 rounded-full bg-stone-200 overflow-hidden">
         <div className="h-full rounded-full" style={{ width: `${pct}%`, background: over ? '#dc2626' : color }} />
       </div>
@@ -46,9 +52,13 @@ const TONES = {
   blue: 'bg-sky-50 text-sky-700 border-sky-200',
 };
 export function Chip({ children, tone = 'gray', title }) {
-  return <span title={title} className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${TONES[tone]}`}>{children}</span>;
+  useAdminText();
+
+  return <span title={adminText(title)} className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${TONES[tone]}`}>{children}</span>;
 }
 
 export function Empty({ children }) {
+  useAdminText();
+
   return <div className="rounded-xl border border-dashed border-line bg-white p-8 text-center text-slate text-sm">{children}</div>;
 }

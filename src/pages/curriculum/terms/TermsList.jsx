@@ -1,9 +1,12 @@
+import { adminText, useAdminText } from "../../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import CrudPage from '../_shared/CrudPage';
 import { crud } from '../../../api/curriculum';
 
 export default function TermsList() {
+  useAdminText();
+
   const { t } = useLocale();
   const [stages, setStages] = useState([]);
   const [grades, setGrades] = useState([]);
@@ -28,8 +31,8 @@ export default function TermsList() {
 
   return (
     <CrudPage
-      title={t('admin.auto.terms')}
-      subtitle={t('admin.auto.terms_inside_grades_and_subjects')}
+      title={adminText(t('admin.auto.terms'))}
+      subtitle={adminText(t('admin.auto.terms_inside_grades_and_subjects'))}
       api={crud('terms')}
       filters={[
         { key: 'stage_id',   label: 'Filter by stage',   options: stageOpts },

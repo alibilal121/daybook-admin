@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../../i18n/adminText";
 import { useState } from 'react';
 import { toast } from 'react-toastify';
 import { Loader2, BookOpen, Layers, FileText, X, Check } from 'lucide-react';
@@ -11,6 +12,8 @@ const TYPE_META = {
 };
 
 export default function NewNodeModal({ type, parent, onClose, onCreated }) {
+  useAdminText();
+
   const { t } = useLocale();
   const meta = TYPE_META[type];
   const Icon = meta.icon;
@@ -25,9 +28,9 @@ export default function NewNodeModal({ type, parent, onClose, onCreated }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!form.id) return toast.error(t('admin.studio.idRequired'));
+    if (!form.id) return toast.error(adminText(t('admin.studio.idRequired')));
     const title = form.title || form.name;
-    if (!title) return toast.error(t('admin.studio.titleRequired'));
+    if (!title) return toast.error(adminText(t('admin.studio.titleRequired')));
 
     setSaving(true);
     try {
@@ -44,7 +47,7 @@ export default function NewNodeModal({ type, parent, onClose, onCreated }) {
           order_number: form.order_number, vocab_count: form.vocab_count,
           course_id: parent?.id,
         };
-        if (!parent?.id) return toast.error(t('admin.studio.createFailed'));
+        if (!parent?.id) return toast.error(adminText(t('admin.studio.createFailed')));
       } else if (type === 'lesson') {
         body = {
           id: form.id, title: form.title, description: form.description,
@@ -52,22 +55,22 @@ export default function NewNodeModal({ type, parent, onClose, onCreated }) {
           xp_reward: form.xp_reward, estimated_time: form.estimated_time,
           unit_id: parent?.id,
         };
-        if (!parent?.id) return toast.error(t('admin.studio.createFailed'));
+        if (!parent?.id) return toast.error(adminText(t('admin.studio.createFailed')));
       }
       const r = await api.post(meta.endpoint, body);
-      toast.success(t('admin.studio.create') + ' ✓');
+      toast.success(adminText(t('admin.studio.create') + ' ✓'));
       onCreated?.(r.data || { id: form.id });
     } catch (err) {
-      toast.error(err.response?.data?.error || t('admin.studio.createFailed'));
+      toast.error(adminText(err.response?.data?.error || t('admin.studio.createFailed')));
     } finally {
       setSaving(false);
     }
   };
 
   const Label = ({ children, required }) => (
-    <label className="text-[11px] font-semibold text-zinc-600 uppercase tracking-wider block mb-1">
+    (useAdminText(), <label className="text-[11px] font-semibold text-zinc-600 uppercase tracking-wider block mb-1">
       {children} {required && <span className="text-rose-500">*</span>}
-    </label>
+    </label>)
   );
 
   return (
@@ -98,7 +101,7 @@ export default function NewNodeModal({ type, parent, onClose, onCreated }) {
               required
               value={form.id}
               onChange={e => setForm({ ...form, id: e.target.value })}
-              placeholder={t('admin.studio.slugHint')}
+              placeholder={adminText(t('admin.studio.slugHint'))}
               className="w-full h-9 px-3 border border-zinc-200 rounded-lg text-sm font-mono"
             />
           </div>
@@ -163,9 +166,9 @@ export default function NewNodeModal({ type, parent, onClose, onCreated }) {
                     <select value={form.type}
                       onChange={e => setForm({ ...form, type: e.target.value })}
                       className="w-full h-9 px-3 border border-zinc-200 rounded-lg text-sm bg-white">
-                      <option value="regular">{t('admin.studio.regular')}</option>
-                      <option value="checkpoint">{t('admin.studio.checkpoint')}</option>
-                      <option value="story">{t('admin.studio.story')}</option>
+                      <option value="regular">{adminText(t('admin.studio.regular'))}</option>
+                      <option value="checkpoint">{adminText(t('admin.studio.checkpoint'))}</option>
+                      <option value="story">{adminText(t('admin.studio.story'))}</option>
                     </select>
                   </div>
                 )}

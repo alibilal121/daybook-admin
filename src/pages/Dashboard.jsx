@@ -1,3 +1,9 @@
+import SystemReadiness from '../components/SystemReadiness';
+import { economySourceLabel, economyCurrencyLabel } from '../i18n/economyLabels';
+import { HeroCard, SmallCard, MiniCard, QuickLink } from '../components/ui/DashboardCards';
+import PageTitle from "../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../components/ui/labels";
+import { adminText, useAdminText } from "../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -15,7 +21,9 @@ import api from '../api/client';
 import { useLocale } from '../contexts/LocaleContext';
 
 export default function Dashboard() {
-  const { t } = useLocale();
+  useAdminText();
+
+  const { t, lang } = useLocale();
   const [stats, setStats] = useState(null);
   const [trend, setTrend] = useState([]);
   const [activity, setActivity] = useState(null);
@@ -37,7 +45,7 @@ export default function Dashboard() {
       setActivity(a.data);
       setSchool(sch.data);
       setEconomy(eco.data);
-    }).catch(() => toast.error(t('admin.dash.loadFailed')))
+    }).catch(() => toast.error(adminText(t('admin.dash.loadFailed'))))
       .finally(() => setLoading(false));
   }, []);
 
@@ -69,12 +77,10 @@ export default function Dashboard() {
 
       {/* ─── Title ─── */}
       <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-900">
-          {t('admin.dash.title')}
-        </h1>
-        <p className="text-sm text-zinc-500 mt-1">
-          {t('admin.dash.subtitle')}
-        </p>
+        <PageTitle as="h1" className="text-2xl font-bold tracking-tight text-zinc-900">
+          {headingLabel(t('admin.dash.title'))}
+        </PageTitle>
+        
       </div>
 
       {/* ─── BENTO — Hero + 4 small cards ─── */}
@@ -82,42 +88,44 @@ export default function Dashboard() {
         <HeroCard
           to="/users"
           icon={Users}
-          label={t('admin.dash.totalUsers')}
+          label={adminText(t('admin.dash.totalUsers'))}
           value={stats?.users ?? 0}
-          sub={`${stats?.activeUsers7d ?? 0} ${t('admin.dash.active7d')}`}
+          sub={adminText(`${stats?.activeUsers7d ?? 0} ${t('admin.dash.active7d')}`)}
         />
         <SmallCard
           to="/learning/courses"
           icon={GraduationCap}
-          label={t('admin.dash.courses')}
+          label={adminText(t('admin.dash.courses'))}
           value={stats?.courses ?? 0}
         />
         <SmallCard
           to="/learning/exercises"
           icon={ScrollText}
-          label={t('admin.dash.exercises')}
+          label={adminText(t('admin.dash.exercises'))}
           value={stats?.exercises ?? 0}
         />
         <SmallCard
           to="/learning/courses"
           icon={BookOpen}
-          label={t('admin.dash.lessons')}
+          label={adminText(t('admin.dash.lessons'))}
           value={stats?.lessons ?? 0}
         />
         <SmallCard
           icon={Activity}
-          label={t('admin.dash.active7d')}
+          label={adminText(t('admin.dash.active7d'))}
           value={stats?.activeUsers7d ?? 0}
         />
       </div>
 
       {/* ─── CHART + SIGNUPS ─── */}
+      <SystemReadiness />
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-8">
         <div className="lg:col-span-2 bg-white rounded-xl border border-zinc-200 p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-sm font-semibold text-zinc-800">
-                {t('admin.dash.signups30d')}
+                {headingLabel(t('admin.dash.signups30d'))}
               </h2>
               <p className="text-xs text-zinc-400 mt-0.5">
                 {totalSignups} {t('admin.dash.total')}
@@ -171,7 +179,7 @@ export default function Dashboard() {
         </div>
 
         <ActivityList
-          title={t('admin.dash.recentSignups')}
+          title={adminText(t('admin.dash.recentSignups'))}
           to="/users"
           viewAllLabel={t('admin.dash.viewAll')}
           empty={t('admin.dash.noSignups')}
@@ -186,7 +194,7 @@ export default function Dashboard() {
       {/* ─── ORDERS + COMPLETIONS ─── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-8">
         <ActivityList
-          title={t('admin.dash.recentOrders')}
+          title={adminText(t('admin.dash.recentOrders'))}
           to="/payments/orders"
           viewAllLabel={t('admin.dash.viewAll')}
           empty={t('admin.dash.noOrders')}
@@ -198,7 +206,7 @@ export default function Dashboard() {
           }))}
         />
         <ActivityList
-          title={t('admin.dash.recentCompletions')}
+          title={adminText(t('admin.dash.recentCompletions'))}
           to="/learning/learners"
           viewAllLabel={t('admin.dash.viewAll')}
           empty={t('admin.dash.noCompletions')}
@@ -214,15 +222,15 @@ export default function Dashboard() {
       {/* ─── CHAT & PAYMENTS ─── */}
       <SectionHeader
         icon={MessagesSquare}
-        label={t('admin.dash.chatPayments')}
+        label={adminText(t('admin.dash.chatPayments'))}
         viewAllTo="/payments"
         viewAllLabel={t('admin.dash.viewAll')}
       />
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
-        <MiniCard to="/chat"           icon={MessagesSquare} label={t('admin.dash.chats')}      value={stats?.conversations ?? 0} />
-        <MiniCard to="/chat/messages"  icon={Mail}           label={t('admin.dash.messages')}   value={stats?.messages ?? 0} />
-        <MiniCard to="/payments/orders" icon={ShoppingBag}   label={t('admin.dash.paidOrders')} value={stats?.paidOrders ?? 0} />
-        <MiniCard to="/payments"       icon={CreditCard}     label={t('admin.dash.revenue')}    value={`$${(stats?.totalRevenue || 0).toFixed(0)}`} />
+        <MiniCard to="/chat"           icon={MessagesSquare} label={adminText(t('admin.dash.chats'))}      value={stats?.conversations ?? 0} />
+        <MiniCard to="/chat/messages"  icon={Mail}           label={adminText(t('admin.dash.messages'))}   value={stats?.messages ?? 0} />
+        <MiniCard to="/payments/orders" icon={ShoppingBag}   label={adminText(t('admin.dash.paidOrders'))} value={stats?.paidOrders ?? 0} />
+        <MiniCard to="/payments"       icon={CreditCard}     label={adminText(t('admin.dash.revenue'))}    value={`$${(stats?.totalRevenue || 0).toFixed(0)}`} />
       </div>
 
       {/* ─── SCHOOL ─── */}
@@ -230,29 +238,28 @@ export default function Dashboard() {
         <>
           <SectionHeader
             icon={GraduationCap}
-            label="School"
+            label={adminText("School")}
             viewAllTo="/curriculum/schools"
             viewAllLabel={t('admin.dash.viewAll')}
           />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-            <MiniCard to="/curriculum/schools" icon={GraduationCap} label="Schools"   value={school?.counts?.schools ?? 0} />
-            <MiniCard to="/curriculum/schools" icon={BookOpen}      label="Classes"   value={school?.counts?.classes ?? 0} />
-            <MiniCard to="/curriculum/schools" icon={Users}         label="Students"  value={school?.counts?.students ?? 0} />
-            <MiniCard to="/curriculum/schools" icon={Activity}      label="Active 7d" value={school?.counts?.active_students_7d ?? 0} />
+            <MiniCard to="/curriculum/schools" icon={GraduationCap} label={adminText("Schools")}   value={school?.counts?.schools ?? 0} />
+            <MiniCard to="/curriculum/schools" icon={BookOpen}      label={adminText("Classes")}   value={school?.counts?.classes ?? 0} />
+            <MiniCard to="/curriculum/schools" icon={Users}         label={adminText("Students")}  value={school?.counts?.students ?? 0} />
+            <MiniCard to="/curriculum/schools" icon={Activity}      label={adminText("Active 7d")} value={school?.counts?.active_students_7d ?? 0} />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-8">
             <div className="lg:col-span-2 bg-white rounded-xl border border-zinc-200 p-5">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <h2 className="text-sm font-semibold text-zinc-800">School completions — last 30 days</h2>
+                  <h2 className="text-sm font-semibold text-zinc-800">{headingLabel(adminText("School completions — last 30 days"))}</h2>
                   <p className="text-xs text-zinc-400 mt-0.5">
-                    {school?.counts?.total_completions ?? 0} total · avg {school?.counts?.avg_accuracy ?? 0}% · {school?.counts?.passed_completions ?? 0} passed
-                  </p>
+                    {school?.counts?.total_completions ?? 0}{adminText(" total · avg ")}{school?.counts?.avg_accuracy ?? 0}% · {school?.counts?.passed_completions ?? 0}{adminText(" passed ")}</p>
                 </div>
               </div>
               {(!school?.trend || school.trend.length === 0) ? (
-                <div className="text-center text-zinc-400 py-12 text-sm">No school completions yet</div>
+                <div className="text-center text-zinc-400 py-12 text-sm">{adminText("No school completions yet")}</div>
               ) : (
                 <div className="h-48">
                   <ResponsiveContainer width="100%" height="100%">
@@ -262,7 +269,7 @@ export default function Dashboard() {
                         tickFormatter={(v) => (v || '').slice(5, 10)} />
                       <YAxis tick={{ fontSize: 11, fill: '#a1a1aa' }} tickLine={false} axisLine={false} width={28} allowDecimals={false} />
                       <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid #e4e4e7' }} />
-                      <Line type="monotone" dataKey="completions" stroke="#059669" strokeWidth={2.5} dot={false} activeDot={{ r: 5 }} />
+                      <Line type="monotone" dataKey="completions" name={lang === 'ar' ? 'الدروس المكتملة' : 'Lesson completions'} stroke="#059669" strokeWidth={2.5} dot={false} activeDot={{ r: 5 }} />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
@@ -270,7 +277,7 @@ export default function Dashboard() {
             </div>
 
             <ActivityList
-              title="Recent school completions"
+              title={adminText("Recent school completions")}
               to="/curriculum/schools"
               viewAllLabel={t('admin.dash.viewAll')}
               empty="No school completions yet"
@@ -285,16 +292,16 @@ export default function Dashboard() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-8">
             <div className="bg-white rounded-xl border border-zinc-200 p-5">
-              <h2 className="text-sm font-semibold text-zinc-800 mb-4">Schools</h2>
+              <h2 className="text-sm font-semibold text-zinc-800 mb-4">{headingLabel(adminText("Schools"))}</h2>
               {(!school?.schools || school.schools.length === 0) ? (
-                <div className="text-center text-zinc-400 py-8 text-sm">No schools yet</div>
+                <div className="text-center text-zinc-400 py-8 text-sm">{adminText("No schools yet")}</div>
               ) : (
                 <div className="space-y-2">
                   {school.schools.map(sc => (
                     <div key={sc.id} className="flex items-center justify-between py-2 border-b border-zinc-100 last:border-0">
                       <div className="min-w-0">
                         <div className="text-sm font-medium text-zinc-800 truncate">{sc.name_en || sc.name_ar || sc.id}</div>
-                        <div className="text-xs text-zinc-400">{sc.city || sc.governorate || '—'} · {sc.classes} classes · {sc.students} students</div>
+                        <div className="text-xs text-zinc-400">{sc.city || sc.governorate || '—'} · {sc.classes}{adminText(" classes · ")}{sc.students}{adminText(" students")}</div>
                       </div>
                       <div className="text-sm font-semibold text-emerald-700 tabular-nums">{sc.completions}</div>
                     </div>
@@ -304,9 +311,9 @@ export default function Dashboard() {
             </div>
 
             <div className="bg-white rounded-xl border border-zinc-200 p-5">
-              <h2 className="text-sm font-semibold text-zinc-800 mb-4">Top lessons</h2>
+              <h2 className="text-sm font-semibold text-zinc-800 mb-4">{headingLabel(adminText("Top lessons"))}</h2>
               {(!school?.topLessons || school.topLessons.length === 0) ? (
-                <div className="text-center text-zinc-400 py-8 text-sm">No lessons completed yet</div>
+                <div className="text-center text-zinc-400 py-8 text-sm">{adminText("No lessons completed yet")}</div>
               ) : (
                 <div className="space-y-2">
                   {school.topLessons.map(l => (
@@ -327,15 +334,15 @@ export default function Dashboard() {
         <>
           <SectionHeader
             icon={MapIcon}
-            label="Stages & Grades"
+            label={adminText("Stages & Grades")}
             viewAllTo="/curriculum"
             viewAllLabel={t('admin.dash.viewAll')}
           />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
-            <MiniCard to="/curriculum/stages"   icon={MapIcon}  label="Stages"   value={stats?.booksStages ?? 0} />
-            <MiniCard to="/curriculum/grades"   icon={Trophy}   label="Grades"   value={stats?.booksGrades ?? 0} />
-            <MiniCard to="/curriculum/branches" icon={Blocks}   label="Branches" value={stats?.booksBranches ?? 0} />
-            <MiniCard to="/curriculum/subjects" icon={Target}   label="Subjects" value={stats?.booksSubjects ?? 0} />
+            <MiniCard to="/curriculum/stages"   icon={MapIcon}  label={adminText("Stages")}   value={stats?.booksStages ?? 0} />
+            <MiniCard to="/curriculum/grades"   icon={Trophy}   label={adminText("Grades")}   value={stats?.booksGrades ?? 0} />
+            <MiniCard to="/curriculum/branches" icon={Blocks}   label={adminText("Branches")} value={stats?.booksBranches ?? 0} />
+            <MiniCard to="/curriculum/subjects" icon={Target}   label={adminText("Subjects")} value={stats?.booksSubjects ?? 0} />
           </div>
         </>
       )}
@@ -345,14 +352,14 @@ export default function Dashboard() {
         <>
           <SectionHeader
             icon={BookOpen}
-            label="Books & Lessons"
+            label={adminText("Books & Lessons")}
             viewAllTo="/curriculum"
             viewAllLabel={t('admin.dash.viewAll')}
           />
           <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-8">
-            <MiniCard to="/curriculum/terms"   icon={BookOpen}     label="Books"   value={stats?.booksTerms ?? 0} />
-            <MiniCard to="/curriculum/units"   icon={Layers}       label="Units"   value={stats?.booksUnits ?? 0} />
-            <MiniCard to="/curriculum/lessons" icon={Clapperboard} label="Lessons" value={stats?.booksLessons ?? 0} />
+            <MiniCard to="/curriculum/terms"   icon={BookOpen}     label={adminText("Books")}   value={stats?.booksTerms ?? 0} />
+            <MiniCard to="/curriculum/units"   icon={Layers}       label={adminText("Units")}   value={stats?.booksUnits ?? 0} />
+            <MiniCard to="/curriculum/lessons" icon={Clapperboard} label={adminText("Lessons")} value={stats?.booksLessons ?? 0} />
           </div>
         </>
       )}
@@ -363,8 +370,7 @@ export default function Dashboard() {
           onClick={() => setShowEmpty(true)}
           className="mb-8 inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-800"
         >
-          <ChevronRight size={12} /> Show empty sections
-        </button>
+          <ChevronRight size={12} />{actionLabel(adminText(" Show empty sections "))}</button>
       )}
 
       {/* ─── ECONOMY ─── */}
@@ -372,31 +378,31 @@ export default function Dashboard() {
         <>
           <SectionHeader
             icon={Trophy}
-            label="Economy"
+            label={adminText("Economy")}
             viewAllTo="/gamification"
             viewAllLabel={t('admin.dash.viewAll')}
           />
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-            <MiniCard icon={Target}  label="XP circulating"   value={Number(economy.totals?.xp_circulating   ?? 0).toLocaleString()} />
-            <MiniCard icon={Trophy}  label="Gems circulating" value={Number(economy.totals?.gems_circulating ?? 0).toLocaleString()} />
-            <MiniCard icon={Plus}    label="XP awarded"       value={Number(economy.totals?.xp_awarded_all   ?? 0).toLocaleString()} />
-            <MiniCard icon={Plus}    label="Gems awarded"     value={Number(economy.totals?.gems_awarded_all ?? 0).toLocaleString()} />
+            <MiniCard icon={Target}  label={adminText("XP circulating")}   value={Number(economy.totals?.xp_circulating   ?? 0).toLocaleString()} />
+            <MiniCard icon={Trophy}  label={adminText("Gems circulating")} value={Number(economy.totals?.gems_circulating ?? 0).toLocaleString()} />
+            <MiniCard icon={Plus}    label={adminText("XP awarded")}       value={Number(economy.totals?.xp_awarded_all   ?? 0).toLocaleString()} />
+            <MiniCard icon={Plus}    label={adminText("Gems awarded")}     value={Number(economy.totals?.gems_awarded_all ?? 0).toLocaleString()} />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-8">
             <div className="bg-white rounded-xl border border-zinc-200 p-5">
-              <h2 className="text-sm font-semibold text-zinc-800 mb-4">XP awarded by source — last 30 days</h2>
+              <h2 className="text-sm font-semibold text-zinc-800 mb-4">{headingLabel(adminText("XP awarded by source — last 30 days"))}</h2>
               {(() => {
-                const rows = (economy.bySource || []).filter(x => x.currency === 'xp' && Number(x.awarded) > 0);
-                if (rows.length === 0) return <div className="text-center text-zinc-400 py-8 text-sm">No XP awarded yet</div>;
+                const rows = (economy.bySource || []).filter(x => x.currency === 'xp' && Number(x.awarded) > 0).map(x => ({...x,sourceLabel:economySourceLabel(x.source,lang)}));
+                if (rows.length === 0) return <div className="text-center text-zinc-400 py-8 text-sm">{adminText("No XP awarded yet")}</div>;
                 return (
-                  <div style={{ height: Math.max(180, rows.slice(0, 8).length * 32) }}>
+                  <div dir="ltr" style={{ height: Math.max(180, rows.slice(0, 8).length * 32) }}>
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={rows.slice(0, 8)} layout="vertical" margin={{ top: 0, right: 12, left: 8, bottom: 0 }}>
                         <XAxis type="number" tick={{ fontSize: 11, fill: '#a1a1aa' }} tickLine={false} axisLine={false} allowDecimals={false} />
-                        <YAxis type="category" dataKey="source" tick={{ fontSize: 11, fill: '#71717a' }} tickLine={false} axisLine={false} width={140} />
+                        <YAxis type="category" dataKey="sourceLabel" tick={{ fontSize: 11, fill: '#71717a' }} tickLine={false} axisLine={false} width={140} />
                         <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid #e4e4e7' }} />
-                        <Bar dataKey="awarded" fill="#059669" radius={[0, 4, 4, 0]} />
+                        <Bar dataKey="awarded" name={lang === 'ar' ? 'نقاط الخبرة الممنوحة' : 'XP awarded'} fill="#059669" radius={[0, 4, 4, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -405,24 +411,24 @@ export default function Dashboard() {
             </div>
 
             <ActivityList
-              title="Recent transactions"
+              title={adminText("Recent transactions")}
               to="/gamification"
               viewAllLabel={t('admin.dash.viewAll')}
               empty="No transactions yet"
               items={(economy.recent || []).slice(0, 8).map(r => ({
                 avatar: r.points > 0 ? '+' : '−',
                 avatarColor: r.points > 0 ? 'emerald' : 'amber',
-                primary: `${r.username || '?'} · ${r.points > 0 ? '+' : ''}${r.points} ${r.currency}`,
-                secondary: r.type || r.source || '—',
+                primary: `${r.username || '?'} · ${r.points > 0 ? '+' : ''}${r.points} ${economyCurrencyLabel(r.currency,lang)}`,
+                secondary: economySourceLabel(r.type || r.source,lang),
               }))}
             />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-8">
             <div className="bg-white rounded-xl border border-zinc-200 p-5">
-              <h2 className="text-sm font-semibold text-zinc-800 mb-4">Top earners (XP)</h2>
+              <h2 className="text-sm font-semibold text-zinc-800 mb-4">{headingLabel(adminText("Top earners (XP)"))}</h2>
               {(!economy.topEarners || economy.topEarners.length === 0) ? (
-                <div className="text-center text-zinc-400 py-8 text-sm">No earners yet</div>
+                <div className="text-center text-zinc-400 py-8 text-sm">{adminText("No earners yet")}</div>
               ) : (
                 <div className="space-y-2">
                   {economy.topEarners.map((u, i) => (
@@ -431,7 +437,7 @@ export default function Dashboard() {
                         <span className="text-xs text-zinc-400 w-4">{i + 1}</span>
                         <span className="text-sm font-medium text-zinc-800 truncate">{u.username || `#${u.id}`}</span>
                       </div>
-                      <span className="text-sm font-semibold text-emerald-700 tabular-nums">{Number(u.xp || 0).toLocaleString()} XP</span>
+                      <span className="text-sm font-semibold text-emerald-700 tabular-nums">{Number(u.xp || 0).toLocaleString()}{adminText(" XP")}</span>
                     </div>
                   ))}
                 </div>
@@ -439,9 +445,9 @@ export default function Dashboard() {
             </div>
 
             <div className="bg-white rounded-xl border border-zinc-200 p-5">
-              <h2 className="text-sm font-semibold text-zinc-800 mb-4">Top spenders (gems)</h2>
+              <h2 className="text-sm font-semibold text-zinc-800 mb-4">{headingLabel(adminText("Top spenders (gems)"))}</h2>
               {(!economy.topSpenders || economy.topSpenders.length === 0) ? (
-                <div className="text-center text-zinc-400 py-8 text-sm">No gem spends yet</div>
+                <div className="text-center text-zinc-400 py-8 text-sm">{adminText("No gem spends yet")}</div>
               ) : (
                 <div className="space-y-2">
                   {economy.topSpenders.map((u, i) => (
@@ -450,7 +456,7 @@ export default function Dashboard() {
                         <span className="text-xs text-zinc-400 w-4">{i + 1}</span>
                         <span className="text-sm font-medium text-zinc-800 truncate">{u.username || `#${u.user_id}`}</span>
                       </div>
-                      <span className="text-sm font-semibold text-amber-700 tabular-nums">{Number(u.spent || 0).toLocaleString()} gems</span>
+                      <span className="text-sm font-semibold text-amber-700 tabular-nums">{Number(u.spent || 0).toLocaleString()}{adminText(" gems")}</span>
                     </div>
                   ))}
                 </div>
@@ -461,11 +467,11 @@ export default function Dashboard() {
       )}
 
       {/* ─── QUICK ACTIONS ─── */}
-      <SectionHeader label={t('admin.dash.quickActions')} />
+      <SectionHeader label={adminText(t('admin.dash.quickActions'))} />
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <QuickLink icon={Plus}   labelKey="admin.dash.newCourse"      to="/learning/courses" />
         <QuickLink icon={Target} labelKey="admin.dash.exerciseEditor" to="/learning/exercises" />
-        <QuickLink icon={Upload} labelKey="admin.dash.importCourse"   to="/learning/import-course" />
+        <QuickLink icon={Upload} labelKey="admin.dash.importCourse"   to="/learning/studio?import=1" />
         <QuickLink icon={Bell}   labelKey="admin.dash.sendPush"       to="/notifications" />
       </div>
 
@@ -477,74 +483,15 @@ export default function Dashboard() {
 //  Sub-components
 // ═══════════════════════════════════════════════════════════════
 
-function HeroCard({ to, icon: Icon, label, value, sub }) {
-  return (
-    <Link to={to} className="md:col-span-2 md:row-span-2 block group">
-      <div className="h-full min-h-[180px] rounded-xl bg-gradient-to-br from-emerald-600 to-emerald-700 p-6 text-white transition-transform group-hover:scale-[1.01] shadow-sm">
-        <div className="flex items-start justify-between mb-4">
-          <span className="text-[11px] font-semibold uppercase tracking-widest text-emerald-50/90">
-            {label}
-          </span>
-          {Icon && <Icon size={20} strokeWidth={1.75} className="text-emerald-50/70" />}
-        </div>
-        <div className="text-5xl font-bold tracking-tight tabular-nums leading-none">
-          {typeof value === 'number' ? value.toLocaleString() : value}
-        </div>
-        {sub && (
-          <div className="text-xs text-emerald-50/80 mt-4 leading-relaxed">
-            {sub}
-          </div>
-        )}
-      </div>
-    </Link>
-  );
-}
-
-function SmallCard({ to, icon: Icon, label, value }) {
-  const inner = (
-    <div className="h-full bg-white rounded-xl border border-zinc-200 p-4 flex flex-col justify-between hover:border-zinc-300 transition-colors group">
-      <div className="flex items-start justify-between mb-3">
-        <span className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
-          {label}
-        </span>
-        {Icon && <Icon size={16} strokeWidth={1.75} className="text-zinc-300 group-hover:text-zinc-400 transition-colors" />}
-      </div>
-      <div className="text-[26px] font-bold tracking-tight text-zinc-900 tabular-nums leading-none">
-        {typeof value === 'number' ? value.toLocaleString() : value}
-      </div>
-    </div>
-  );
-  return to
-    ? <Link to={to} className="md:col-span-2 block">{inner}</Link>
-    : <div className="md:col-span-2">{inner}</div>;
-}
-
-function MiniCard({ to, icon: Icon, label, value }) {
-  const inner = (
-    <div className="bg-white rounded-xl border border-zinc-200 px-4 py-3 flex items-center gap-3 hover:border-zinc-300 transition-colors">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-zinc-50 text-zinc-500">
-        <Icon size={16} strokeWidth={1.75} />
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="text-[10px] font-medium uppercase tracking-wider text-zinc-500 truncate">
-          {label}
-        </div>
-        <div className="text-lg font-bold tabular-nums text-zinc-900 leading-tight">
-          {typeof value === 'number' ? value.toLocaleString() : value}
-        </div>
-      </div>
-    </div>
-  );
-  return to ? <Link to={to} className="block">{inner}</Link> : inner;
-}
-
 function SectionHeader({ icon: Icon, label, viewAllTo, viewAllLabel }) {
+  useAdminText();
+
   return (
     <div className="mb-3 flex items-center justify-between">
       <div className="flex items-center gap-2">
         {Icon && <Icon size={15} strokeWidth={1.75} className="text-zinc-400" />}
         <h2 className="text-[11px] font-semibold text-zinc-500 uppercase tracking-widest">
-          {label}
+          {headingLabel(adminText(label))}
         </h2>
       </div>
       {viewAllTo && (
@@ -557,10 +504,12 @@ function SectionHeader({ icon: Icon, label, viewAllTo, viewAllLabel }) {
 }
 
 function ActivityList({ title, to, viewAllLabel, empty, items }) {
+  useAdminText();
+
   return (
     <div className="bg-white rounded-xl border border-zinc-200 p-5">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-sm font-semibold text-zinc-800">{title}</h2>
+        <h2 className="text-sm font-semibold text-zinc-800">{headingLabel(title)}</h2>
         {to && (
           <Link to={to} className="text-xs text-blue-600 hover:underline font-semibold">
             {viewAllLabel}
@@ -599,19 +548,3 @@ function ActivityList({ title, to, viewAllLabel, empty, items }) {
   );
 }
 
-function QuickLink({ icon: Icon, labelKey, to }) {
-  const { t } = useLocale();
-  return (
-    <Link
-      to={to}
-      className="group flex items-center gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 transition-colors hover:border-zinc-300 hover:bg-zinc-50/50"
-    >
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-zinc-50 text-zinc-500 group-hover:bg-zinc-100 group-hover:text-zinc-700 transition-colors">
-        <Icon size={15} strokeWidth={1.75} />
-      </div>
-      <span className="text-sm font-medium text-zinc-700 group-hover:text-zinc-900 truncate">
-        {t(labelKey)}
-      </span>
-    </Link>
-  );
-}

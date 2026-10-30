@@ -1,3 +1,6 @@
+import PageTitle from "../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../components/ui/labels";
+import { adminText, useAdminText } from "../i18n/adminText";
 import { useState } from 'react'
 import { useLocale } from '../contexts/LocaleContext';
 import { useAuth } from '../contexts/AuthContext'
@@ -5,6 +8,8 @@ import api from '../api/client'
 import { toast } from 'react-toastify'
 
 export default function Settings() {
+  useAdminText();
+
   const { t } = useLocale();
   const { user, logout } = useAuth()
   const [currentPassword, setCurrentPassword] = useState('')
@@ -15,11 +20,11 @@ export default function Settings() {
   const handlePasswordChange = async (e) => {
     e.preventDefault()
     if (newPassword !== confirmPassword) {
-      toast.error('Passwords do not match')
+      toast.error(adminText('Passwords do not match'))
       return
     }
     if (newPassword.length < 6) {
-      toast.error('Password must be at least 6 characters')
+      toast.error(adminText('Password must be at least 6 characters'))
       return
     }
     setLoading(true)
@@ -28,10 +33,10 @@ export default function Settings() {
         currentPassword,
         newPassword
       })
-      toast.success('Password changed successfully! Please login again.')
+      toast.success(adminText('Password changed successfully! Please login again.'))
       logout()
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Failed to change password')
+      toast.error(adminText(err.response?.data?.error || 'Failed to change password'))
     } finally {
       setLoading(false)
     }
@@ -39,7 +44,7 @@ export default function Settings() {
 
   return (
     <div>
-      <h2 className="text-2xl font-extrabold tracking-tight mb-6">{t('admin.settings.title')}</h2>
+      <PageTitle as="h2" className="text-2xl font-extrabold tracking-tight mb-6">{headingLabel(t('admin.settings.title'))}</PageTitle>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white shadow rounded-lg p-6">
           <h3 className="text-lg font-semibold mb-4">{t('admin.settings.changePassword')}</h3>
@@ -79,7 +84,7 @@ export default function Settings() {
               disabled={loading}
               className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
             >
-              {loading ? 'Changing...' : 'Change Password'}
+              {actionLabel(loading ? adminText('Changing...') : adminText('Change Password'))}
             </button>
           </form>
         </div>
@@ -91,7 +96,7 @@ export default function Settings() {
           <p><strong>{t('admin.settings.adminSince')}:</strong> {user?.created_at ? new Date(user.created_at).toLocaleDateString() : 'N/A'}</p>
           <hr className="my-4" />
           <h4 className="font-semibold mb-2">{t('admin.settings.systemInfo')}</h4>
-          <p className="text-sm text-slate">API: {import.meta.env.VITE_API_URL || 'Not set'}</p>
+          <p className="text-sm text-slate">{adminText("API: ")}{import.meta.env.VITE_API_URL || adminText('Not set')}</p>
         </div>
       </div>
     </div>

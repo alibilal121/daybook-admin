@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useParams, Link } from 'react-router-dom';
@@ -38,6 +41,8 @@ function parseOptions(opts) {
 }
 
 export default function LessonExercises() {
+  useAdminText();
+
   const { t } = useLocale();
   const { lessonId } = useParams();
   const [lesson, setLesson] = useState(null);
@@ -54,71 +59,58 @@ export default function LessonExercises() {
       ]);
       setLesson(lRes.data);
       setExercises(eRes.data || []);
-    } catch { toast.error('Failed to load'); }
+    } catch { toast.error(adminText('Failed to load')); }
     finally { setLoading(false); }
   };
 
   useEffect(() => { load(); }, [lessonId]);
 
   const handleDelete = async (id) => {
-    if (!confirm('Delete this exercise?')) return;
+    if (!confirm(adminText('Delete this exercise?'))) return;
     try {
       await api.delete(`/admin/learning/exercises/${id}`);
-      toast.success('Deleted'); load();
-    } catch { toast.error('Failed'); }
+      toast.success(adminText('Deleted')); load();
+    } catch { toast.error(adminText('Failed')); }
   };
 
   const handleSave = async (data) => {
     try {
       if (editing?.id) {
         await api.put(`/admin/learning/exercises/${editing.id}`, data);
-        toast.success('Updated');
+        toast.success(adminText('Updated'));
       } else {
         await api.post(`/admin/learning/lessons/${lessonId}/exercises`, data);
-        toast.success('Created');
+        toast.success(adminText('Created'));
       }
       setEditing(null); load();
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Failed to save');
+      toast.error(adminText(err.response?.data?.error || 'Failed to save'));
     }
   };
 
-  if (loading) return <div className="p-8 text-center text-slate">Loading…</div>;
+  if (loading) return <div className="p-8 text-center text-slate">{adminText("Loading…")}</div>;
 
   return (
     <div>
-      <div className="text-sm text-slate mb-4">
-        <Link to="/learning/courses" className="hover:text-blue-600">{t('admin.auto.courses')}</Link>
-        <span className="mx-2">/</span>
-        <Link to={`/learning/lessons/${lessonId}`} className="hover:text-blue-600">
-          {lesson?.title || 'Lesson'}
-        </Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">{t('admin.auto.exercises')}</span>
-      </div>
+      
 
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-ink">
-            Exercises — {lesson?.title || lessonId}
-          </h1>
+          <PageTitle contextual as="h1" className="text-2xl font-extrabold tracking-tight text-ink">{headingLabel(adminText(" Exercises — "))}{headingLabel(lesson?.title || lessonId)}
+          </PageTitle>
           <p className="text-sm text-slate">
-            {exercises.length} exercise{exercises.length === 1 ? '' : 's'}
+            {exercises.length}{adminText(" exercise")}{exercises.length === 1 ? '' : 's'}
           </p>
         </div>
         <button
           onClick={() => setEditing({})}
           className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-semibold"
-        >
-          + New Exercise
-        </button>
+        >{actionLabel(adminText(" + New Exercise "))}</button>
 
         <Link
           to={`/learning/lessons/${lessonId}/preview`}
           className="bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-lg font-semibold"
-        >
-          👁️ Preview as User
-        </Link>
+        >{adminText(" 👁️ Preview as User ")}</Link>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -128,7 +120,7 @@ export default function LessonExercises() {
             <div className="bg-white rounded-2xl border border-line p-10 text-center border-2 border-dashed border-line">
               <div className="text-5xl mb-3">📝</div>
               <div className="font-bold text-ink">{t('admin.auto.no_exercises_yet')}</div>
-              <div className="text-sm text-slate mt-1">Click + New Exercise</div>
+              <div className="text-sm text-slate mt-1">{adminText("Click + New Exercise")}</div>
             </div>
           ) : (
             exercises.map((ex, i) => {
@@ -140,15 +132,13 @@ export default function LessonExercises() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-xs font-bold text-zinc-400">#{i + 1}</span>
                       <span className="text-xs px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 font-semibold">
-                        {t.icon} {t.label}
+                        {t.icon} {adminText(t.label)}
                       </span>
-                      {ex.xp_reward && <span className="text-xs text-amber-600 font-semibold">+{ex.xp_reward} XP</span>}
+                      {ex.xp_reward && <span className="text-xs text-amber-600 font-semibold">+{ex.xp_reward}{adminText(" XP")}</span>}
                     </div>
                     <div className="flex gap-1">
                       <button onClick={() => setEditing(ex)}
-                        className="text-xs px-3 py-1 rounded bg-blue-50 text-blue-700 hover:bg-blue-100 font-semibold">
-                        Edit
-                      </button>
+                        className="text-xs px-3 py-1 rounded bg-blue-50 text-blue-700 hover:bg-blue-100 font-semibold">{actionLabel(adminText(" Edit "))}</button>
                       <button onClick={() => handleDelete(ex.id)}
                         className="text-xs px-3 py-1 rounded bg-rose-50 text-rose-700 hover:bg-rose-100 font-semibold">
                         ✕
@@ -180,7 +170,7 @@ export default function LessonExercises() {
             <div className="bg-white rounded-2xl border border-line p-8 text-center border-2 border-dashed border-line">
               <div className="text-5xl mb-3">✏️</div>
               <div className="font-bold text-ink">{t('admin.auto.select_an_exercise')}</div>
-              <div className="text-sm text-slate mt-1">Or click <strong>+ New Exercise</strong></div>
+              <div className="text-sm text-slate mt-1">{adminText("Or click ")}<strong>{adminText("+ New Exercise")}</strong></div>
             </div>
           )}
         </div>
@@ -191,6 +181,8 @@ export default function LessonExercises() {
 
 // ── Crossword entries editor: options = [{answer, clue}, ...] ──
 function CrosswordEntriesEditor({ value, onChange }) {
+  useAdminText();
+
   const { t } = useLocale();
   const list = Array.isArray(value) ? value : [];
   const update = (i, k, v) => onChange(list.map((e, j) => j === i ? { ...e, [k]: v } : e));
@@ -201,23 +193,23 @@ function CrosswordEntriesEditor({ value, onChange }) {
       {list.map((entry, i) => (
         <div key={i} className="flex gap-2 items-center">
           <input type="text" value={entry.answer || ''} onChange={(e) => update(i, 'answer', e.target.value)}
-            placeholder={t('admin.auto.answer')} className="w-32 px-2 py-1.5 border rounded text-sm font-mono uppercase" />
+            placeholder={adminText(t('admin.auto.answer'))} className="w-32 px-2 py-1.5 border rounded text-sm font-mono uppercase" />
           <input type="text" value={entry.clue || ''} onChange={(e) => update(i, 'clue', e.target.value)}
-            placeholder={t('admin.auto.clue_what_does_it_mean')} className="flex-1 px-2 py-1.5 border rounded text-sm" />
+            placeholder={adminText(t('admin.auto.clue_what_does_it_mean'))} className="flex-1 px-2 py-1.5 border rounded text-sm" />
           {list.length > 1 && (
             <button type="button" onClick={() => rm(i)} className="text-rose-500 text-lg leading-none">×</button>
           )}
         </div>
       ))}
-      <button type="button" onClick={add} className="text-xs text-blue-600 hover:text-blue-800 font-semibold">
-        + Add word
-      </button>
+      <button type="button" onClick={add} className="text-xs text-blue-600 hover:text-blue-800 font-semibold">{actionLabel(adminText(" + Add word "))}</button>
     </div>
   );
 }
 
 // ── Sentences/Words editor: options = [{text, hint} or {word, hint}] ──
 function SentenceListEditor({ value, onChange, wordKey = 'text' }) {
+  useAdminText();
+
   const { t } = useLocale();
   const list = Array.isArray(value) ? value : [];
   const update = (i, k, v) => onChange(list.map((e, j) => j === i ? { ...e, [k]: v } : e));
@@ -228,22 +220,23 @@ function SentenceListEditor({ value, onChange, wordKey = 'text' }) {
       {list.map((entry, i) => (
         <div key={i} className="flex gap-2 items-center">
           <input type="text" value={entry[wordKey] || ''} onChange={(e) => update(i, wordKey, e.target.value)}
-            placeholder={wordKey === 'word' ? 'Word' : 'Sentence'} className="flex-1 px-2 py-1.5 border rounded text-sm" />
+            placeholder={adminText(wordKey === 'word' ? 'Word' : 'Sentence')} className="flex-1 px-2 py-1.5 border rounded text-sm" />
           <input type="text" value={entry.hint || ''} onChange={(e) => update(i, 'hint', e.target.value)}
-            placeholder={t('admin.auto.hint_optional')} className="flex-1 px-2 py-1.5 border rounded text-sm" />
+            placeholder={adminText(t('admin.auto.hint_optional'))} className="flex-1 px-2 py-1.5 border rounded text-sm" />
           {list.length > 1 && (
             <button type="button" onClick={() => rm(i)} className="text-rose-500 text-lg leading-none">×</button>
           )}
         </div>
       ))}
-      <button type="button" onClick={add} className="text-xs text-blue-600 hover:text-blue-800 font-semibold">
-        + Add {wordKey === 'word' ? 'word' : 'sentence'}
+      <button type="button" onClick={add} className="text-xs text-blue-600 hover:text-blue-800 font-semibold">{actionLabel(adminText(" + Add "))}{actionLabel(wordKey === 'word' ? adminText('word') : adminText('sentence'))}
       </button>
     </div>
   );
 }
 
 function ExerciseEditor({ exercise, onSave, onCancel }) {
+  useAdminText();
+
   const { t } = useLocale();
   const initialOpts = parseOptions(exercise.options);
   const initialType = exercise.type || 'multiple-choice';
@@ -286,9 +279,9 @@ function ExerciseEditor({ exercise, onSave, onCancel }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!form.question.trim()) return toast.error('Question required');
+    if (!form.question.trim()) return toast.error(adminText('Question required'));
     const needsAnswer = !['crossword', 'word-search', 'spin-wheel'].includes(form.type);
-    if (needsAnswer && !form.correct_answer.trim()) return toast.error('Mark a correct answer');
+    if (needsAnswer && !form.correct_answer.trim()) return toast.error(adminText('Mark a correct answer'));
     setSaving(true);
     try {
       const cleanOptions = form.options.filter(o => {
@@ -304,7 +297,7 @@ function ExerciseEditor({ exercise, onSave, onCancel }) {
     <form onSubmit={submit} className="bg-white rounded-2xl border border-line p-5 space-y-4">
       <div className="flex items-center justify-between pb-3 border-b">
         <h2 className="font-bold text-lg text-ink">
-          {exercise.id ? 'Edit Exercise' : 'New Exercise'}
+          {headingLabel(exercise.id ? adminText('Edit Exercise') : adminText('New Exercise'))}
         </h2>
         <button type="button" onClick={onCancel} className="text-zinc-400 hover:text-ink text-2xl leading-none">×</button>
       </div>
@@ -319,7 +312,7 @@ function ExerciseEditor({ exercise, onSave, onCancel }) {
                 form.type === t.v ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-line hover:border-gray-300'
               }`}>
               <div className="text-lg mb-0.5">{t.icon}</div>
-              <div>{t.label}</div>
+              <div>{adminText(t.label)}</div>
             </button>
           ))}
         </div>
@@ -329,7 +322,7 @@ function ExerciseEditor({ exercise, onSave, onCancel }) {
       <div>
         <label className="block text-xs font-semibold text-slate uppercase mb-1">{t('admin.auto.question')}</label>
         <textarea value={form.question} onChange={e => update('question', e.target.value)}
-          rows={3} placeholder="e.g. Which one is 'hello'?"
+          rows={3} placeholder={adminText("e.g. Which one is 'hello'?")}
           className="w-full px-3 py-2 border rounded-lg text-sm focus:border-blue-500 outline-none" />
       </div>
 
@@ -337,7 +330,7 @@ function ExerciseEditor({ exercise, onSave, onCancel }) {
       <div>
         <label className="block text-xs font-semibold text-slate uppercase mb-1">{t('admin.auto.image_url_optional')}</label>
         <input type="text" value={form.image_url} onChange={e => update('image_url', e.target.value)}
-          placeholder="https://…"
+          placeholder={adminText("https://…")}
           className="w-full px-3 py-2 border rounded-lg text-xs font-mono" />
         {form.image_url && <img src={form.image_url} alt="" className="w-20 h-20 rounded mt-2 object-cover" />}
       </div>
@@ -346,7 +339,7 @@ function ExerciseEditor({ exercise, onSave, onCancel }) {
       <div>
         <label className="block text-xs font-semibold text-slate uppercase mb-1">{t('admin.auto.audio_url_optional')}</label>
         <input type="text" value={form.audio_url} onChange={e => update('audio_url', e.target.value)}
-          placeholder="https://…"
+          placeholder={adminText("https://…")}
           className="w-full px-3 py-2 border rounded-lg text-xs font-mono" />
       </div>
 
@@ -354,15 +347,15 @@ function ExerciseEditor({ exercise, onSave, onCancel }) {
       {ANSWER_ONLY_TYPES.includes(form.type) && (
         <div className="space-y-3 rounded-xl border-2 border-indigo-100 bg-indigo-50/40 p-4">
           <div className="text-xs font-bold uppercase text-indigo-700">
-            {form.type === 'unscramble' && '🔤 The word to unscramble'}
-            {form.type === 'sentence-builder' && '🧱 The correct sentence'}
-            {form.type === 'word-guess' && '❤️ The word to guess'}
+            {form.type === 'unscramble' && adminText('🔤 The word to unscramble')}
+            {form.type === 'sentence-builder' && adminText('🧱 The correct sentence')}
+            {form.type === 'word-guess' && adminText('❤️ The word to guess')}
           </div>
           <input
             type="text"
             value={form.correct_answer}
             onChange={e => update('correct_answer', e.target.value)}
-            placeholder={form.type === 'sentence-builder' ? 'e.g. I go to school every day' : 'e.g. النظام'}
+            placeholder={adminText(form.type === 'sentence-builder' ? 'e.g. I go to school every day' : 'e.g. النظام')}
             dir="auto"
             className="w-full px-3 py-2 border rounded-lg text-base font-semibold" />
           {form.type === 'word-guess' && (
@@ -376,9 +369,9 @@ function ExerciseEditor({ exercise, onSave, onCancel }) {
             </div>
           )}
           <p className="text-[11px] text-indigo-700">
-            {form.type === 'unscramble' && 'The letters of this word will be shuffled for the student.'}
-            {form.type === 'sentence-builder' && 'The words of this sentence will be shuffled for the student.'}
-            {form.type === 'word-guess' && 'The student guesses this word letter by letter.'}
+            {form.type === 'unscramble' && adminText('The letters of this word will be shuffled for the student.')}
+            {form.type === 'sentence-builder' && adminText('The words of this sentence will be shuffled for the student.')}
+            {form.type === 'word-guess' && adminText('The student guesses this word letter by letter.')}
           </p>
         </div>
       )}
@@ -387,8 +380,8 @@ function ExerciseEditor({ exercise, onSave, onCancel }) {
       {['word-search', 'spin-wheel'].includes(form.type) && (
         <div className="space-y-3 rounded-xl border-2 border-teal-100 bg-teal-50/40 p-4">
           <div className="text-xs font-bold uppercase text-teal-700">
-            {form.type === 'word-search' && '🔎 Words to find in the grid'}
-            {form.type === 'spin-wheel' && '🎡 Wheel segments'}
+            {form.type === 'word-search' && adminText('🔎 Words to find in the grid')}
+            {form.type === 'spin-wheel' && adminText('🎡 Wheel segments')}
           </div>
           <SentenceListEditor
             value={form.options.map(s => typeof s === 'string' ? { text: s, hint: '' } : s)}
@@ -425,7 +418,7 @@ function ExerciseEditor({ exercise, onSave, onCancel }) {
       {/* ── Crossword: list of {answer, clue} ── */}
       {OBJECT_OPTIONS_TYPES.includes(form.type) && (
         <div className="space-y-3 rounded-xl border-2 border-amber-100 bg-amber-50/40 p-4">
-          <div className="text-xs font-bold uppercase text-amber-700">✖️ Crossword words + clues</div>
+          <div className="text-xs font-bold uppercase text-amber-700">{adminText("✖️ Crossword words + clues")}</div>
           <CrosswordEntriesEditor
             value={form.options}
             onChange={(list) => setForm(f => ({ ...f, options: list }))} />
@@ -436,7 +429,7 @@ function ExerciseEditor({ exercise, onSave, onCancel }) {
       {/* ── Classic options list (multiple-choice etc.) ── */}
       {['multiple-choice', 'match', 'word-order', 'fill-blank'].includes(form.type) && (
         <div>
-          <label className="block text-xs font-semibold text-slate uppercase mb-1">Options (click ✓ for correct)</label>
+          <label className="block text-xs font-semibold text-slate uppercase mb-1">{adminText("Options (click ✓ for correct)")}</label>
           <div className="space-y-2">
             {form.options.map((opt, i) => (
               <div key={i} className="flex items-center gap-2">
@@ -445,7 +438,7 @@ function ExerciseEditor({ exercise, onSave, onCancel }) {
                     form.correct_answer === opt && opt ? 'bg-green-500 border-green-500 text-white' : 'border-gray-300 text-zinc-400'
                   }`}>✓</button>
                 <input type="text" value={opt} onChange={e => updateOpt(i, e.target.value)}
-                  placeholder={`Option ${i + 1}`}
+                  placeholder={adminText(`Option ${i + 1}`)}
                   className="flex-1 px-3 py-2 border rounded-lg text-sm" />
                 {form.options.length > 2 && (
                   <button type="button" onClick={() => rmOpt(i)} className="text-rose-500 text-lg leading-none">×</button>
@@ -453,7 +446,7 @@ function ExerciseEditor({ exercise, onSave, onCancel }) {
               </div>
             ))}
           </div>
-          <button type="button" onClick={addOpt} className="mt-2 text-xs text-blue-600 hover:text-blue-800 font-semibold">+ Add option</button>
+          <button type="button" onClick={addOpt} className="mt-2 text-xs text-blue-600 hover:text-blue-800 font-semibold">{actionLabel(adminText("+ Add option"))}</button>
         </div>
       )}
 
@@ -466,7 +459,7 @@ function ExerciseEditor({ exercise, onSave, onCancel }) {
               <button key={v} type="button" onClick={() => update('correct_answer', v)}
                 className={`flex-1 py-2 rounded-lg border-2 font-semibold capitalize ${
                   form.correct_answer === v ? 'border-green-500 bg-green-50 text-green-700' : 'border-line'
-                }`}>{v}</button>
+                }`}>{actionLabel(v)}</button>
             ))}
           </div>
         </div>
@@ -486,7 +479,7 @@ function ExerciseEditor({ exercise, onSave, onCancel }) {
             className="w-full px-3 py-2 border rounded-lg text-sm" />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate uppercase mb-1">XP</label>
+          <label className="block text-xs font-semibold text-slate uppercase mb-1">{adminText("XP")}</label>
           <input type="number" min="0" value={form.xp_reward}
             onChange={e => update('xp_reward', +e.target.value)}
             className="w-full px-3 py-2 border rounded-lg text-sm" />
@@ -500,7 +493,7 @@ function ExerciseEditor({ exercise, onSave, onCancel }) {
           <div className="flex items-start gap-2 mb-3">
             <div className="text-3xl">🦉</div>
             <div className="bg-white border border-line rounded-xl px-3 py-2 text-sm font-bold text-ink flex-1">
-              {form.question || 'Your question…'}
+              {form.question || adminText('Your question…')}
             </div>
           </div>
           {form.image_url && <img src={form.image_url} alt="" className="w-24 h-24 object-cover rounded-lg mx-auto mb-3" />}
@@ -525,10 +518,10 @@ function ExerciseEditor({ exercise, onSave, onCancel }) {
       <div className="flex gap-2 pt-2 border-t">
         <button type="submit" disabled={saving}
           className="flex-1 bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-lg font-semibold disabled:opacity-50">
-          {saving ? 'Saving…' : exercise.id ? '💾 Save' : '✨ Create'}
+          {actionLabel(saving ? adminText('Saving…') : exercise.id ? adminText('💾 Save') : adminText('✨ Create'))}
         </button>
         <button type="button" onClick={onCancel}
-          className="px-5 py-3 rounded-lg bg-zinc-100 hover:bg-gray-200 font-semibold">{t('admin.auto.cancel')}</button>
+          className="px-5 py-3 rounded-lg bg-zinc-100 hover:bg-gray-200 font-semibold">{actionLabel(t('admin.auto.cancel'))}</button>
       </div>
     </form>
   );

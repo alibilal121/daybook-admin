@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../../i18n/adminText";
 import { useState } from 'react';
 import { toast } from 'react-toastify';
 import { X, BookOpen, Loader2, Check } from 'lucide-react';
@@ -16,6 +17,8 @@ import { useLocale } from '../../../contexts/LocaleContext';
  *   onSaved   — fn(savedGuidebook)
  */
 export default function GuidebookModal({ unitId, unitTitle, existing, onClose, onSaved }) {
+  useAdminText();
+
   const { t } = useLocale();
   const isEdit = !!existing;
 
@@ -31,7 +34,7 @@ export default function GuidebookModal({ unitId, unitTitle, existing, onClose, o
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!form.title.trim()) return toast.error('Title is required');
+    if (!form.title.trim()) return toast.error(adminText('Title is required'));
     setSaving(true);
     try {
       if (isEdit) {
@@ -39,25 +42,25 @@ export default function GuidebookModal({ unitId, unitTitle, existing, onClose, o
       } else {
         await api.post('/admin/guidebooks', form);
       }
-      toast.success(isEdit ? 'Guidebook updated' : 'Guidebook created');
+      toast.success(adminText(isEdit ? 'Guidebook updated' : 'Guidebook created'));
       onSaved?.();
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Failed to save');
+      toast.error(adminText(err.response?.data?.error || 'Failed to save'));
     } finally {
       setSaving(false);
     }
   };
 
   const Field = ({ label, hint, children }) => (
-    <div>
+    (useAdminText(), <div>
       <div className="flex items-baseline justify-between mb-1">
         <label className="text-[11px] font-semibold text-zinc-600 uppercase tracking-wider">
-          {label}
+          {adminText(label)}
         </label>
-        {hint && <span className="text-[10px] text-zinc-400">{hint}</span>}
+        {hint && <span className="text-[10px] text-zinc-400">{adminText(hint)}</span>}
       </div>
       {children}
-    </div>
+    </div>)
   );
 
   return (
@@ -76,7 +79,7 @@ export default function GuidebookModal({ unitId, unitTitle, existing, onClose, o
           </span>
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold text-lg text-zinc-900">
-              {isEdit ? 'Edit guidebook' : 'New guidebook'}
+              {isEdit ? adminText('Edit guidebook') : adminText('New guidebook')}
             </h3>
             <p className="text-xs text-zinc-500 mt-0.5 truncate">
               {unitTitle || unitId}
@@ -89,7 +92,7 @@ export default function GuidebookModal({ unitId, unitTitle, existing, onClose, o
 
         {/* Body */}
         <form onSubmit={submit} className="flex-1 overflow-y-auto p-5 space-y-4">
-          <Field label="Title" hint="Shown to the learner">
+          <Field label={adminText("Title")} hint={adminText("Shown to the learner")}>
             <input
               required
               value={form.title}
@@ -98,27 +101,27 @@ export default function GuidebookModal({ unitId, unitTitle, existing, onClose, o
             />
           </Field>
 
-          <Field label="Grammar notes" hint="Rules, patterns, exceptions">
+          <Field label={adminText("Grammar notes")} hint={adminText("Rules, patterns, exceptions")}>
             <textarea
               value={form.grammarNotes}
               onChange={e => setForm({ ...form, grammarNotes: e.target.value })}
               rows={5}
-              placeholder="Present tense verb endings, articles, gender agreement…"
+              placeholder={adminText("Present tense verb endings, articles, gender agreement…")}
               className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-sm resize-none font-mono"
             />
           </Field>
 
-          <Field label="Key phrases" hint="One per line">
+          <Field label={adminText("Key phrases")} hint={adminText("One per line")}>
             <textarea
               value={form.keyPhrases}
               onChange={e => setForm({ ...form, keyPhrases: e.target.value })}
               rows={5}
-              placeholder={"Hello — 你好\nThank you — 谢谢\nGoodbye — 再见"}
+              placeholder={adminText("Hello — 你好\nThank you — 谢谢\nGoodbye — 再见")}
               className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-sm resize-none font-mono"
             />
           </Field>
 
-          <Field label="Tips" hint="Cultural notes, shortcuts, memory aids">
+          <Field label={adminText("Tips")} hint={adminText("Cultural notes, shortcuts, memory aids")}>
             <textarea
               value={form.tips}
               onChange={e => setForm({ ...form, tips: e.target.value })}
@@ -133,16 +136,14 @@ export default function GuidebookModal({ unitId, unitTitle, existing, onClose, o
           <button
             onClick={onClose}
             className="px-4 h-9 rounded-lg border border-zinc-200 bg-white text-zinc-700 text-sm hover:bg-zinc-50"
-          >
-            Cancel
-          </button>
+          >{adminText(" Cancel ")}</button>
           <button
             onClick={submit}
             disabled={saving}
             className="inline-flex items-center gap-1.5 px-4 h-9 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 disabled:opacity-40"
           >
             {saving ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
-            {saving ? 'Saving…' : isEdit ? 'Save' : 'Create'}
+            {saving ? adminText('Saving…') : isEdit ? adminText('Save') : adminText('Create')}
           </button>
         </div>
       </div>

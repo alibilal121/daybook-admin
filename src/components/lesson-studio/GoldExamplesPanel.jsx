@@ -1,9 +1,12 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 import React, { useState, useMemo } from 'react';
 import { GOLD, goldToMarkdown, fullLessonToMarkdown } from '../../lib/lesson-gold';
 
 const CATEGORIES = ['Shell', 'Style', 'Patterns', 'Figures', 'Blocks', 'AI'];
 
 export default function GoldExamplesPanel({ onClose }) {
+  useAdminText();
+
   const [active, setActive] = useState(GOLD.sections[0].id);
   const [search, setSearch] = useState('');
   const [copied, setCopied] = useState(null);
@@ -145,7 +148,7 @@ export default function GoldExamplesPanel({ onClose }) {
               <>
                 <div className="flex items-start justify-between mb-4">
                   <div>
-                    <h3 className="font-bold text-xl text-zinc-900">{section.icon} {section.title}</h3>
+                    <h3 className="font-bold text-xl text-zinc-900">{section.icon} {adminText(section.title)}</h3>
                     <p className="text-sm text-zinc-500 mt-1">{section.titleEn}</p>
                   </div>
                   {section.example && (
@@ -153,7 +156,7 @@ export default function GoldExamplesPanel({ onClose }) {
                       onClick={() => copy(buildAiPromptForSection(section), 'ai-' + section.id)}
                       className="text-xs px-3 py-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700"
                     >
-                      {copied === 'ai-' + section.id ? '✓ نُسخ' : '🤖 نسخ كبرومبت AI'}
+                      {copied === adminText('ai-') + section.id ? '✓ نُسخ' : '🤖 نسخ كبرومبت AI'}
                     </button>
                   )}
                 </div>
@@ -179,7 +182,7 @@ export default function GoldExamplesPanel({ onClose }) {
                           {section.fields.map((f, i) => (
                             <tr key={i} className="border-t border-zinc-100">
                               <td className="px-3 py-2 font-mono text-emerald-700">{f.name}</td>
-                              <td className="px-3 py-2 text-zinc-600">{f.type}</td>
+                              <td className="px-3 py-2 text-zinc-600">{adminText(f.type)}</td>
                               <td className="px-3 py-2">{f.req ? '✓' : '—'}</td>
                               <td className="px-3 py-2 text-zinc-700">{String(f.example)}</td>
                             </tr>
@@ -198,7 +201,7 @@ export default function GoldExamplesPanel({ onClose }) {
                         onClick={() => copy(JSON.stringify(section.example, null, 2), 'ex-' + section.id)}
                         className="text-xs px-2 py-1 rounded bg-zinc-100 hover:bg-zinc-200"
                       >
-                        {copied === 'ex-' + section.id ? '✓ نُسخ' : 'نسخ'}
+                        {copied === adminText('ex-') + section.id ? '✓ نُسخ' : 'نسخ'}
                       </button>
                     </div>
                     <pre className="bg-zinc-900 text-emerald-300 text-xs p-4 rounded-lg overflow-x-auto leading-relaxed whitespace-pre-wrap" dir="ltr">
@@ -213,8 +216,8 @@ export default function GoldExamplesPanel({ onClose }) {
                     <div className="grid grid-cols-2 gap-2">
                       {section.blockTypes.map((b, i) => (
                         <div key={i} className="border border-zinc-200 rounded-lg p-2.5 bg-white">
-                          <div className="font-mono text-xs text-emerald-700 font-semibold">{b.type}</div>
-                          <div className="text-xs text-zinc-700 mt-0.5">{b.label}</div>
+                          <div className="font-mono text-xs text-emerald-700 font-semibold">{adminText(b.type)}</div>
+                          <div className="text-xs text-zinc-700 mt-0.5">{adminText(b.label)}</div>
                           <div className="text-[10px] text-zinc-500 mt-1 font-mono" dir="ltr">{b.props}</div>
                         </div>
                       ))}

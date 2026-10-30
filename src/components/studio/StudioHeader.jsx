@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { Save, Loader2, Check, AlertTriangle } from 'lucide-react';
 import { useLocale } from '../../contexts/LocaleContext';
 
@@ -8,6 +9,8 @@ export default function StudioHeader({
   lastSaved = null,
   onSave,
 }) {
+  useAdminText();
+
   const { t } = useLocale();
 
   if (breadcrumb.length === 0) return null;
@@ -23,11 +26,11 @@ export default function StudioHeader({
                 onClick={crumb.onClick}
                 className="text-zinc-500 hover:text-zinc-800 truncate text-xs"
               >
-                {crumb.label}
+                {adminText(crumb.label)}
               </button>
             ) : (
               <span className="text-zinc-800 font-medium truncate text-xs">
-                {crumb.label}
+                {adminText(crumb.label)}
               </span>
             )}
           </span>
@@ -51,7 +54,7 @@ export default function StudioHeader({
           onClick={onSave}
           disabled={!dirty || saving}
           className="inline-flex items-center gap-1.5 px-3 h-7 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed"
-          title="Ctrl/Cmd + S"
+          title={adminText("Ctrl/Cmd + S")}
         >
           {saving ? <Loader2 size={11} className="animate-spin" /> : <Save size={11} />}
           {saving ? t('admin.studio.saving') : t('admin.studio.save')}

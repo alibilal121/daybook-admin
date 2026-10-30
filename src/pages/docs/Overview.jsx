@@ -34,7 +34,7 @@ export default function DocsOverview() {
           Documentation
         </div>
         <h1 className="text-3xl font-semibold tracking-tight text-zinc-900">
-          Daybook Reference
+          Erydu Reference
         </h1>
         <p className="mt-2 text-base text-zinc-600 max-w-2xl">
           Everything you need to work on the project — the shape of the API,
@@ -70,14 +70,14 @@ export default function DocsOverview() {
         </div>
       </section>
 
-      {/* What is Daybook */}
+      {/* What is Erydu */}
       <section className="mb-10">
         <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-500 mb-3">
-          What is Daybook
+          What is Erydu
         </h2>
         <div className="rounded-xl border border-zinc-200 bg-white p-6 space-y-3 text-sm text-zinc-700 leading-relaxed">
           <p>
-            Daybook is a two-part product:
+            Erydu is a two-part product:
           </p>
           <ul className="list-disc pl-5 space-y-1.5">
             <li>

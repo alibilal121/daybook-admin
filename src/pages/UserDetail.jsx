@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../i18n/adminText";
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import api from '../api/client'
@@ -7,6 +8,8 @@ import InlineAssignmentPanel from '../components/InlineAssignmentPanel'
 import { listByUser, unassign } from '../api/assignments'
 
 export default function UserDetail() {
+  useAdminText();
+
   const { userId } = useParams()
   const navigate = useNavigate()
   const [loading, setLoading] = useState(true)
@@ -22,7 +25,7 @@ export default function UserDetail() {
       setUser(userRes.data)
       setAssignments(asgRes || [])
     } catch (err) {
-      toast.error('Failed to load user data')
+      toast.error(adminText('Failed to load user data'))
       navigate('/users')
     } finally {
       setLoading(false)
@@ -32,23 +35,23 @@ export default function UserDetail() {
   useEffect(() => { if (userId) loadUser() }, [userId])
 
   const handleUnassign = async (id) => {
-    if (!confirm('Remove this assignment?')) return
+    if (!confirm(adminText('Remove this assignment?'))) return
     try {
       await unassign(id)
-      toast.success('Removed')
+      toast.success(adminText('Removed'))
       loadUser()
     } catch (err) {
-      toast.error('Failed to remove')
+      toast.error(adminText('Failed to remove'))
     }
   }
 
-  if (loading) return <div className="text-center py-12 text-zinc-400 text-sm">Loading…</div>
-  if (!user) return <div className="text-center py-12 text-red-500">User not found</div>
+  if (loading) return <div className="text-center py-12 text-zinc-400 text-sm">{adminText("Loading…")}</div>
+  if (!user) return <div className="text-center py-12 text-red-500">{adminText("User not found")}</div>
 
   return (
     <div className="max-w-6xl">
       <div className="mb-5 flex items-center gap-2 text-sm text-zinc-500">
-        <Link to="/users" className="hover:text-zinc-800">Users</Link>
+        <Link to="/users" className="hover:text-zinc-800">{adminText("Users")}</Link>
         <span>/</span>
         <span className="text-zinc-800 font-medium">{user.username}</span>
       </div>
@@ -64,7 +67,7 @@ export default function UserDetail() {
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <span className="px-2 py-0.5 text-xs rounded-full bg-zinc-100 text-zinc-700 font-medium">
-            {user.role}
+            {adminText(user.role)}
           </span>
           {user.content_role && user.content_role !== 'none' && (
             <span className="px-2 py-0.5 text-xs rounded-full bg-emerald-50 text-emerald-700 font-medium">
@@ -80,16 +83,13 @@ export default function UserDetail() {
         <div>
           <div className="mb-3 flex items-center gap-2">
             <Layers size={15} className="text-zinc-400" />
-            <h3 className="text-[11px] font-semibold text-zinc-500 uppercase tracking-widest">
-              Current assignments ({assignments.length})
+            <h3 className="text-[11px] font-semibold text-zinc-500 uppercase tracking-widest">{adminText(" Current assignments (")}{assignments.length})
             </h3>
           </div>
 
           <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden">
             {assignments.length === 0 ? (
-              <div className="text-center py-10 text-zinc-400 text-sm px-4">
-                Nothing yet. Use the picker on the right to add the first one.
-              </div>
+              <div className="text-center py-10 text-zinc-400 text-sm px-4">{adminText(" Nothing yet. Use the picker on the right to add the first one. ")}</div>
             ) : (
               <ul>
                 {assignments.map(a => (
@@ -100,9 +100,9 @@ export default function UserDetail() {
                       </div>
                       <div className="text-[11px] text-zinc-500 mt-1 flex flex-wrap gap-1">
                         <span className="px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600">{a.content_type}</span>
-                        <span className="px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600">{a.role}</span>
+                        <span className="px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600">{adminText(a.role)}</span>
                         <span className="px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-600">
-                          {a.scope === 'descendants' ? 'whole subtree' : 'this item only'}
+                          {a.scope === 'descendants' ? adminText('whole subtree') : adminText('this item only')}
                         </span>
                       </div>
                       {a.note && (
@@ -112,7 +112,7 @@ export default function UserDetail() {
                     <button
                       onClick={() => handleUnassign(a.id)}
                       className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 shrink-0"
-                      title="Remove assignment"
+                      title={adminText("Remove assignment")}
                     >
                       <Trash2 size={14} />
                     </button>
@@ -127,9 +127,7 @@ export default function UserDetail() {
         <div>
           <div className="mb-3 flex items-center gap-2">
             <Layers size={15} className="text-zinc-400" />
-            <h3 className="text-[11px] font-semibold text-zinc-500 uppercase tracking-widest">
-              Give a new rule
-            </h3>
+            <h3 className="text-[11px] font-semibold text-zinc-500 uppercase tracking-widest">{adminText(" Give a new rule ")}</h3>
           </div>
           <InlineAssignmentPanel userId={parseInt(userId)} onCreated={loadUser} />
         </div>

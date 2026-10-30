@@ -1,3 +1,6 @@
+import PageTitle from "../../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../../components/ui/labels";
+import { adminText, useAdminText } from "../../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { useParams, Link } from 'react-router-dom';
@@ -5,6 +8,8 @@ import { toast } from 'react-toastify';
 import { schoolsApi } from '../../../api/schools';
 
 export default function ClassDetail() {
+  useAdminText();
+
   const { t } = useLocale();
   const { id } = useParams();
   const [cls, setCls] = useState(null);
@@ -19,7 +24,7 @@ export default function ClassDetail() {
       const c = await schoolsApi.getClass(id);
       setCls(c);
       setProgress(await schoolsApi.classProgress(id));
-    } catch { toast.error('Load failed'); }
+    } catch { toast.error(adminText('Load failed')); }
     finally { setLoading(false); }
   };
 
@@ -30,48 +35,42 @@ export default function ClassDetail() {
     setBusy(true);
     try {
       await schoolsApi.enroll(id, newUser.trim());
-      toast.success('Enrolled');
+      toast.success(adminText('Enrolled'));
       setNewUser('');
       load();
-    } catch (e) { toast.error(e.response?.data?.error || 'Enroll failed'); }
+    } catch (e) { toast.error(adminText(e.response?.data?.error || 'Enroll failed')); }
     finally { setBusy(false); }
   };
 
   const unenroll = async (enrollmentId, username) => {
-    if (!confirm(`Remove ${username} from this class?`)) return;
-    try { await schoolsApi.unenroll(enrollmentId); toast.success('Removed'); load(); }
-    catch (e) { toast.error(e.response?.data?.error || 'Failed'); }
+    if (!confirm(adminText(`Remove ${username} from this class?`))) return;
+    try { await schoolsApi.unenroll(enrollmentId); toast.success(adminText('Removed')); load(); }
+    catch (e) { toast.error(adminText(e.response?.data?.error || 'Failed')); }
   };
 
-  if (loading) return <div className="p-8 text-slate">Loading…</div>;
+  if (loading) return <div className="p-8 text-slate">{adminText("Loading…")}</div>;
   if (!cls) return <div className="p-8 text-slate">{t('admin.auto.class_not_found')}</div>;
 
   return (
     <div className="p-8 max-w-5xl">
-      <div className="text-sm text-slate mb-4">
-        <Link to="/curriculum/schools" className="hover:text-emerald-600">{t('admin.auto.schools')}</Link>
-        <span className="mx-2">/</span>
-        <Link to={`/curriculum/schools/${cls.school_id}`} className="hover:text-emerald-600">{cls.school_name}</Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">{cls.name}</span>
-      </div>
+      
 
-      <h1 className="text-2xl font-extrabold text-ink mb-1">{cls.name}</h1>
+      <PageTitle contextual as="h1" className="text-2xl font-extrabold text-ink mb-1">{headingLabel(cls.name)}</PageTitle>
       <p className="text-slate mb-8">
-        {cls.grade_id} · {cls.students?.length || 0} student{(cls.students?.length || 0) === 1 ? '' : 's'}
-        {cls.teacher_username && ' · teacher ' + cls.teacher_username}
+        {cls.grade_id} · {cls.students?.length || 0}{adminText(" student")}{(cls.students?.length || 0) === 1 ? '' : 's'}
+        {cls.teacher_username && adminText(' · teacher ') + cls.teacher_username}
       </p>
 
       {/* Enroll form */}
       <div className="bg-white rounded-2xl border border-line p-6 mb-6">
-        <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{t('admin.auto.enroll_a_student')}</h2>
+        <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{headingLabel(t('admin.auto.enroll_a_student'))}</h2>
         <div className="flex gap-2">
           <input type="text" value={newUser} onChange={e => setNewUser(e.target.value)}
-            placeholder="user ID, email, or username"
+            placeholder={adminText("user ID, email, or username")}
             className="flex-1 h-10 px-3 rounded-xl border border-line text-sm" />
           <button onClick={enroll} disabled={busy || !newUser.trim()}
             className="h-10 px-5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 disabled:opacity-40">
-            {busy ? 'Adding…' : 'Enroll'}
+            {actionLabel(busy ? adminText('Adding…') : adminText('Enroll'))}
           </button>
         </div>
       </div>
@@ -108,7 +107,7 @@ export default function ClassDetail() {
                   <td className="px-4 py-3 text-end text-xs font-mono text-slate">{p.skills_touched || 0}</td>
                   <td className="px-4 py-3 text-end">
                     <button onClick={() => unenroll(s.enrollment_id, s.username)}
-                      className="text-rose-600 hover:underline text-xs">{t('admin.auto.remove')}</button>
+                      className="text-rose-600 hover:underline text-xs">{actionLabel(t('admin.auto.remove'))}</button>
                   </td>
                 </tr>
               );

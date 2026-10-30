@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
@@ -64,6 +67,8 @@ const LAYER_META = {
 };
 
 export default function AvatarsList() {
+  useAdminText();
+
   const { t } = useLocale();
   const [cosmetics, setCosmetics] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -75,7 +80,7 @@ export default function AvatarsList() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="p-8 text-zinc-400 text-sm">Loading…</div>;
+  if (loading) return <div className="p-8 text-zinc-400 text-sm">{adminText("Loading…")}</div>;
 
   const byLayer = cosmetics.reduce((acc, c) => {
     (acc[c.layer_type] ||= []).push(c);
@@ -87,15 +92,14 @@ export default function AvatarsList() {
 
       <div className="mb-8">
         <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-900">
-          {t('admin.auto.avatars_cosmetics')}
-        </h1>
+        <PageTitle as="h1" className="text-2xl font-bold tracking-tight text-zinc-900">
+          {headingLabel(t('admin.auto.avatars_cosmetics'))}
+        </PageTitle>
           <Link
             to="/adventure/avatars/manage"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700"
           >
-            <Plus size={14} /> Manage
-          </Link>
+            <Plus size={14} />{adminText(" Manage ")}</Link>
         </div>
         <p className="text-sm text-zinc-500 mt-1">
           {t('admin.auto.character_bases_and_shop_items')}
@@ -106,8 +110,7 @@ export default function AvatarsList() {
          BROOMRIDER ARCHETYPES — the 3 real characters
          ═══════════════════════════════════════════════════════ */}
       <Section
-        title="Broomrider archetypes"
-        subtitle="The 3 characters every student picks from."
+        title={adminText("Broomrider archetypes")}
         count={RIDERS.length}
       />
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-10">
@@ -124,11 +127,11 @@ export default function AvatarsList() {
                 height={130}
                 scale={1.3}
                 speed={0.3}
-                title={rider.label}
+                title={adminText(rider.label)}
               />
             </div>
             <div className="text-center">
-              <div className="font-semibold text-zinc-900">{rider.label}</div>
+              <div className="font-semibold text-zinc-900">{adminText(rider.label)}</div>
               <div className="text-xs text-zinc-500 font-mono mt-1">{rider.id}</div>
               {rider.blurb && (
                 <p className="text-xs text-zinc-400 mt-2 leading-relaxed px-2">
@@ -147,7 +150,7 @@ export default function AvatarsList() {
         const meta = LAYER_META[layer] || { label: layer };
         return (
           <div key={layer}>
-            <Section title={meta.label} count={items.length} />
+            <Section title={adminText(meta.label)} count={items.length} />
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-10">
               {items.map((c) => (
                 <CosmeticCard key={c.id} cosmetic={c} layer={layer} />
@@ -165,6 +168,8 @@ export default function AvatarsList() {
 //  Cosmetic card — renders the actual character wearing the item
 // ═══════════════════════════════════════════════════════════════════════
 function CosmeticCard({ cosmetic, layer }) {
+  useAdminText();
+
   const { t } = useLocale();
 
   // Compose the params for the renderer based on which layer this is
@@ -203,18 +208,13 @@ function CosmeticCard({ cosmetic, layer }) {
 
         <div className="mt-2 flex items-center justify-center gap-1.5">
           {isFree ? (
-            <span className="inline-block px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">
-              FREE
-            </span>
+            <span className="inline-block px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">{adminText(" FREE ")}</span>
           ) : (
             <span className="inline-block px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 text-[10px] font-bold">
-              {cosmetic.unlock_price_gems} gems
-            </span>
+              {cosmetic.unlock_price_gems}{adminText(" gems ")}</span>
           )}
           {cosmetic.is_default === 1 && (
-            <span className="inline-block px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold">
-              DEFAULT
-            </span>
+            <span className="inline-block px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold">{adminText(" DEFAULT ")}</span>
           )}
         </div>
 
@@ -227,17 +227,19 @@ function CosmeticCard({ cosmetic, layer }) {
 }
 
 function Section({ title, subtitle, count }) {
+  useAdminText();
+
   return (
     <div className="mb-3">
       <div className="flex items-baseline justify-between">
         <h2 className="text-[11px] font-semibold text-zinc-500 uppercase tracking-widest">
-          {title}
-          {typeof count === 'number' && (
+          {headingLabel(title)}
+          {headingLabel(typeof count === 'number' && (
             <span className="text-zinc-400 font-normal normal-case ms-2">({count})</span>
-          )}
+          ))}
         </h2>
       </div>
-      {subtitle && <p className="text-xs text-zinc-400 mt-1">{subtitle}</p>}
+      {subtitle && <p className="text-xs text-zinc-400 mt-1">{adminText(subtitle)}</p>}
     </div>
   );
 }

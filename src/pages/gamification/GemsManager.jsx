@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -5,6 +8,8 @@ import api from '../../api/client';
 import { toast } from 'react-toastify';
 
 export default function GemsManager() {
+  useAdminText();
+
   const { t } = useLocale();
   const [users, setUsers] = useState([]);
   const [search, setSearch] = useState('');
@@ -15,7 +20,7 @@ export default function GemsManager() {
     try {
       const res = await api.get('/admin/insights/users', { params: { search, limit: 100 } });
       setUsers(res.data);
-    } catch { toast.error('Failed'); }
+    } catch { toast.error(adminText('Failed')); }
     finally { setLoading(false); }
   };
 
@@ -23,31 +28,27 @@ export default function GemsManager() {
 
   const handleSave = async (user_id) => {
     const value = parseInt(edits[user_id]);
-    if (isNaN(value) || value < 0) return toast.error('Invalid value');
+    if (isNaN(value) || value < 0) return toast.error(adminText('Invalid value'));
     try {
       await api.post('/admin/gamification/streak/adjust', { user_id, gems: value });
-      toast.success('Saved');
+      toast.success(adminText('Saved'));
       setEdits({ ...edits, [user_id]: undefined });
       load();
-    } catch { toast.error('Failed'); }
+    } catch { toast.error(adminText('Failed')); }
   };
 
   return (
     <div>
-      <div className="text-sm text-slate mb-4">
-        <Link to="/gamification" className="hover:text-blue-600">{t('admin.auto.gamification')}</Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">{t('admin.auto.gems_rewards')}</span>
-      </div>
+      
 
-      <h2 className="text-2xl font-extrabold tracking-tight mb-2">{t('admin.auto.gems_rewards')}</h2>
-      <p className="text-sm text-slate mb-6">{t('admin.auto.adjust_user_gems_for_support_cases')}</p>
+      <PageTitle as="h2" className="text-2xl font-extrabold tracking-tight mb-2">{headingLabel(t('admin.auto.gems_rewards'))}</PageTitle>
+      
 
-      <input placeholder="Search users…" value={search}
+      <input placeholder={adminText("Search users…")} value={search}
         onChange={e => setSearch(e.target.value)}
         className="w-full md:w-80 px-3 py-2 border rounded-lg mb-4" />
 
-      {loading ? <div>Loading…</div> : (
+      {loading ? <div>{adminText("Loading…")}</div> : (
         <div className="bg-white rounded-2xl border border-line overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-zinc-50 text-start text-xs text-slate uppercase">
@@ -79,9 +80,7 @@ export default function GemsManager() {
                   <td className="px-5 py-3 text-end">
                     {edits[u.id] !== undefined && +edits[u.id] !== (u.gems || 0) && (
                       <button onClick={() => handleSave(u.id)}
-                        className="text-xs bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700">
-                        Save
-                      </button>
+                        className="text-xs bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700">{actionLabel(adminText(" Save "))}</button>
                     )}
                   </td>
                 </tr>

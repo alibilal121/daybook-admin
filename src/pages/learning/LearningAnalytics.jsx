@@ -1,9 +1,14 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import api from '../../api/client';
 import { toast } from 'react-toastify';
 
 export default function LearningAnalytics() {
+  useAdminText();
+
   const { t } = useLocale();
   const [overview, setOverview] = useState(null);
   const [courses, setCourses] = useState([]);
@@ -27,22 +32,22 @@ export default function LearningAnalytics() {
         setDaily(d.data || []);
         setActivity(a.data || []);
       })
-      .catch(() => toast.error('Failed to load analytics'))
+      .catch(() => toast.error(adminText('Failed to load analytics')))
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div>Loading analytics…</div>;
+  if (loading) return <div>{adminText("Loading analytics…")}</div>;
 
   return (
     <div>
-      <h2 className="text-2xl font-extrabold tracking-tight mb-6">{t('admin.auto.learning_analytics')}</h2>
+      <PageTitle as="h2" className="text-2xl font-extrabold tracking-tight mb-6">{headingLabel(t('admin.auto.learning_analytics'))}</PageTitle>
 
       {/* Overview */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <Card label={t('admin.auto.active_learners')} value={overview?.activeLearners} sub="Last 7 days" />
-        <Card label={t('admin.auto.lessons_completed')} value={overview?.lessonsCompleted} />
-        <Card label={t('admin.auto.exercises_answered')} value={overview?.exercisesAnswered} />
-        <Card label={t('admin.auto.accuracy')} value={`${overview?.accuracy}%`} highlight />
+        <Card label={adminText(t('admin.auto.active_learners'))} value={overview?.activeLearners} sub={adminText("Last 7 days")} />
+        <Card label={adminText(t('admin.auto.lessons_completed'))} value={overview?.lessonsCompleted} />
+        <Card label={adminText(t('admin.auto.exercises_answered'))} value={overview?.exercisesAnswered} />
+        <Card label={adminText(t('admin.auto.accuracy'))} value={`${overview?.accuracy}%`} highlight />
       </div>
 
       {/* Course Performance */}
@@ -80,7 +85,7 @@ export default function LearningAnalytics() {
       {/* Hardest Questions */}
       <div className="bg-white rounded-2xl border border-line mb-6">
         <div className="p-5 border-b">
-          <h3 className="font-semibold">🎯 Hardest Questions</h3>
+          <h3 className="font-semibold">{adminText("🎯 Hardest Questions")}</h3>
           <p className="text-xs text-slate mt-1">{t('admin.auto.questions_with_the_highest_wrong_answer_rate')}</p>
         </div>
         {hardest.length === 0 ? (
@@ -93,8 +98,7 @@ export default function LearningAnalytics() {
                 <div className="flex-1">
                   <div className="text-sm font-medium">{q.question}</div>
                   <div className="text-xs text-slate mt-1">{t('admin.auto.correct')}<span className="text-green-700 font-medium">{q.correct_answer}</span>
-                    {' · '}{q.correct_count} ✅ / {q.wrong_count} ❌ ({q.total_attempts} total)
-                  </div>
+                    {' · '}{q.correct_count} ✅ / {q.wrong_count} ❌ ({q.total_attempts}{adminText(" total) ")}</div>
                 </div>
               </div>
             ))}
@@ -135,11 +139,13 @@ export default function LearningAnalytics() {
 }
 
 function Card({ label, value, sub, highlight }) {
+  useAdminText();
+
   return (
     <div className={`rounded-lg shadow p-4 ${highlight ? 'bg-green-50' : 'bg-white'}`}>
       <div className="text-2xl font-extrabold tracking-tight text-ink">{value ?? '—'}</div>
-      <div className="text-sm text-slate mt-1">{label}</div>
-      {sub && <div className="text-xs text-zinc-400 mt-1">{sub}</div>}
+      <div className="text-sm text-slate mt-1">{adminText(label)}</div>
+      {sub && <div className="text-xs text-zinc-400 mt-1">{adminText(sub)}</div>}
     </div>
   );
 }

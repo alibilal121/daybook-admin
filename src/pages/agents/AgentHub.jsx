@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useCallback, useState } from 'react';
 import { useHub } from './useHub';
 import AgentOffice from './AgentOffice';
@@ -12,6 +15,8 @@ const TABS = [
 ];
 
 export default function AgentHub() {
+  useAdminText();
+
   const hub = useHub();
   const [tab, setTab] = useState('office');
   const [focus, setFocus] = useState(null);
@@ -20,15 +25,15 @@ export default function AgentHub() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-extrabold tracking-tight">Agent Office</h1>
-        <span className="text-sm text-slate">{hub.registry.length} agents</span>
-        {hub.freeze && <span className="rounded-full border border-red-300 bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700">Frozen</span>}
+        <PageTitle as="h1" className="text-2xl font-extrabold tracking-tight">{headingLabel(adminText("Agent Office"))}</PageTitle>
+        <span className="text-sm text-slate">{hub.registry.length}{adminText(" agents")}</span>
+        {hub.freeze && <span className="rounded-full border border-red-300 bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700">{adminText("Frozen")}</span>}
         {!hub.checking && !hub.remoteMode && (
-          <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800" title="The registry API is not deployed yet">Saved in this browser</span>
+          <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800" title={adminText("The registry API is not deployed yet")}>{adminText("Saved in this browser")}</span>
         )}
       </div>
 
-      <div role="tablist" aria-label="Agent Office sections" className="flex flex-wrap gap-1 border-b border-line">
+      <div role="tablist" aria-label={adminText("Agent Office sections")} className="admin-tab-list admin-tab-list-wrap">
         {TABS.map(([k, label]) => (
           <button
             key={k}
@@ -38,8 +43,8 @@ export default function AgentHub() {
             aria-controls={`agent-panel-${k}`}
             type="button"
             onClick={() => goto(k, null)}
-            className={`-mb-px rounded-t-lg border px-4 py-2 text-sm font-medium ${tab === k ? 'border-line border-b-white bg-white text-teal-800' : 'border-transparent text-slate hover:text-ink'}`}
-          >{label}</button>
+            className="admin-tab"
+          >{actionLabel(adminText(label))}</button>
         ))}
       </div>
 

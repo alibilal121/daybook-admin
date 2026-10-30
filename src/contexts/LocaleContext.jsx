@@ -1,3 +1,5 @@
+import localKeys from '../i18n/admin-keys.json';
+import { translateAdminText } from '../i18n/translateAdminText';
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import api from '../api/client';
 
@@ -7,6 +9,7 @@ const STORAGE_KEY = 'admin_lang';
 export function LocaleProvider({ children }) {
   const [lang, setLangState] = useState(() => localStorage.getItem(STORAGE_KEY) || 'en');
   const [strings, setStrings] = useState({});
+  const [stringsLang, setStringsLang] = useState(null);
   const [loaded, setLoaded] = useState(false);
 
   // Fetch translations for current lang (no auth needed on i18n endpoint)
@@ -14,8 +17,8 @@ export function LocaleProvider({ children }) {
     let alive = true;
     fetch(`https://realtime.erydu.com/api/i18n/translations/${lang}`)
       .then((r) => r.json())
-      .then((d) => { if (alive) { setStrings(d || {}); setLoaded(true); } })
-      .catch(() => { if (alive) { setStrings({}); setLoaded(true); } });
+      .then((d) => { if (alive) { setStrings(d || {}); setStringsLang(lang); setLoaded(true); } })
+      .catch(() => { if (alive) { setStrings({}); setStringsLang(lang); setLoaded(true); } });
     return () => { alive = false; };
   }, [lang]);
 
@@ -34,14 +37,16 @@ export function LocaleProvider({ children }) {
 
   // t('key') with {n} / {name} interpolation
   const t = useCallback((key, vars) => {
-    let out = strings[key] || key;
+    let out = (stringsLang === lang ? strings[key] : null) || localKeys[lang]?.[key] || localKeys.en[key] || key;
+    if (lang === 'ar' && out !== key) out = translateAdminText(out, lang);
+    if (typeof out === 'string') out=out.replace(/\bdaybook\b/gi, lang==='ar'?'اريدو':'Erydu').replace(/دايبوك|داي بوك|إيريدو|إريدو/g,'اريدو');
     if (vars && typeof out === 'string') {
       for (const [k, v] of Object.entries(vars)) {
         out = out.replaceAll(`{${k}}`, String(v));
       }
     }
     return out;
-  }, [strings]);
+  }, [strings, stringsLang, lang]);
 
   return (
     <Ctx.Provider value={{ lang, setLang, t, isRtl, locale: lang, loaded }}>

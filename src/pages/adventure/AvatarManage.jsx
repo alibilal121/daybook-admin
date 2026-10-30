@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, Eye, EyeOff, X } from 'lucide-react';
 import { toast } from 'react-toastify';
@@ -18,6 +21,8 @@ const emptyCos = () => ({
 });
 
 export default function AvatarManage() {
+  useAdminText();
+
   const [tab, setTab] = useState('bases');
   const [bases, setBases] = useState([]);
   const [cosmetics, setCosmetics] = useState([]);
@@ -34,7 +39,7 @@ export default function AvatarManage() {
       setBases(b || []);
       setCosmetics(c || []);
     } catch (e) {
-      toast.error('Failed to load');
+      toast.error(adminText('Failed to load'));
     } finally {
       setLoading(false);
     }
@@ -46,11 +51,11 @@ export default function AvatarManage() {
     try {
       if (data.id) await adventureApi.updateBase(data.id, data);
       else await adventureApi.createBase(data);
-      toast.success('Saved');
+      toast.success(adminText('Saved'));
       setEditing(null);
       reload();
     } catch (e) {
-      toast.error(e?.response?.data?.error || e.message);
+      toast.error(adminText(e?.response?.data?.error || e.message));
     }
   };
 
@@ -58,11 +63,11 @@ export default function AvatarManage() {
     try {
       if (data.id) await adventureApi.updateCosmetic(data.id, data);
       else await adventureApi.createCosmetic(data);
-      toast.success('Saved');
+      toast.success(adminText('Saved'));
       setEditing(null);
       reload();
     } catch (e) {
-      toast.error(e?.response?.data?.error || e.message);
+      toast.error(adminText(e?.response?.data?.error || e.message));
     }
   };
 
@@ -71,10 +76,10 @@ export default function AvatarManage() {
     try {
       if (kind === 'bases') await adventureApi.deleteBase(id);
       else await adventureApi.deleteCosmetic(id);
-      toast.success('Deleted');
+      toast.success(adminText('Deleted'));
       reload();
     } catch (e) {
-      toast.error(e?.response?.data?.error || e.message);
+      toast.error(adminText(e?.response?.data?.error || e.message));
     }
   };
 
@@ -84,11 +89,11 @@ export default function AvatarManage() {
       else await adventureApi.togglePublishCosmetic(id);
       reload();
     } catch (e) {
-      toast.error(e?.response?.data?.error || e.message);
+      toast.error(adminText(e?.response?.data?.error || e.message));
     }
   };
 
-  if (loading) return <div className="p-8 text-zinc-400 text-sm">Loading…</div>;
+  if (loading) return <div className="p-8 text-zinc-400 text-sm">{adminText("Loading…")}</div>;
 
   const rows = tab === 'bases' ? bases : cosmetics;
 
@@ -96,14 +101,14 @@ export default function AvatarManage() {
     <div className="max-w-6xl mx-auto">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900">Avatar shop</h1>
-          <p className="text-sm text-zinc-500 mt-1">Manage avatar bases and cosmetics.</p>
+          <PageTitle as="h1" className="text-2xl font-bold tracking-tight text-zinc-900">{headingLabel(adminText("Avatar shop"))}</PageTitle>
+          
         </div>
         <button
           onClick={() => setEditing({ kind: tab, data: tab === 'bases' ? emptyBase() : emptyCos() })}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700"
         >
-          <Plus size={14} /> New {tab === 'bases' ? 'base' : 'cosmetic'}
+          <Plus size={14} />{actionLabel(adminText(" New "))}{actionLabel(tab === 'bases' ? adminText('base') : adminText('cosmetic'))}
         </button>
       </div>
 
@@ -121,7 +126,7 @@ export default function AvatarManage() {
                 : 'text-zinc-500 border-transparent hover:text-zinc-800'
             }`}
           >
-            {label}
+            {actionLabel(adminText(label))}
           </button>
         ))}
       </div>
@@ -130,14 +135,14 @@ export default function AvatarManage() {
         <table className="w-full text-sm">
           <thead className="bg-zinc-50 text-zinc-500 text-xs uppercase tracking-wide">
             <tr>
-              <th className="text-left px-3 py-2 font-medium">Code</th>
-              <th className="text-left px-3 py-2 font-medium">Title</th>
-              {tab === 'cosmetics' && <th className="text-left px-3 py-2 font-medium">Layer</th>}
-              {tab === 'cosmetics' && <th className="text-right px-3 py-2 font-medium">Gems</th>}
-              {tab === 'cosmetics' && <th className="text-right px-3 py-2 font-medium">XP</th>}
-              <th className="text-center px-3 py-2 font-medium">Published</th>
-              <th className="text-right px-3 py-2 font-medium">Sort</th>
-              <th className="text-right px-3 py-2 font-medium">Actions</th>
+              <th className="text-left px-3 py-2 font-medium">{adminText("Code")}</th>
+              <th className="text-left px-3 py-2 font-medium">{adminText("Title")}</th>
+              {tab === 'cosmetics' && <th className="text-left px-3 py-2 font-medium">{adminText("Layer")}</th>}
+              {tab === 'cosmetics' && <th className="text-right px-3 py-2 font-medium">{adminText("Gems")}</th>}
+              {tab === 'cosmetics' && <th className="text-right px-3 py-2 font-medium">{adminText("XP")}</th>}
+              <th className="text-center px-3 py-2 font-medium">{adminText("Published")}</th>
+              <th className="text-right px-3 py-2 font-medium">{adminText("Sort")}</th>
+              <th className="text-right px-3 py-2 font-medium">{adminText("Actions")}</th>
             </tr>
           </thead>
           <tbody>
@@ -162,9 +167,9 @@ export default function AvatarManage() {
                         ? 'text-emerald-600 hover:bg-emerald-50'
                         : 'text-zinc-400 hover:bg-zinc-100'
                     }`}
-                    title={r.is_published ? 'Published — click to unpublish' : 'Draft — click to publish'}
+                    title={adminText(r.is_published ? 'Published — click to unpublish' : 'Draft — click to publish')}
                   >
-                    {r.is_published ? <Eye size={14} /> : <EyeOff size={14} />}
+                    {actionLabel(r.is_published ? <Eye size={14} /> : <EyeOff size={14} />)}
                   </button>
                 </td>
                 <td className="px-3 py-2 text-right tabular-nums text-zinc-500">{r.sort_order}</td>
@@ -172,14 +177,14 @@ export default function AvatarManage() {
                   <button
                     onClick={() => setEditing({ kind: tab, data: { ...r } })}
                     className="inline-flex items-center justify-center w-7 h-7 rounded-lg text-zinc-500 hover:text-emerald-700 hover:bg-emerald-50 mr-1"
-                    title="Edit"
+                    title={adminText("Edit")}
                   >
                     <Pencil size={14} />
                   </button>
                   <button
                     onClick={() => del(tab, r.id)}
                     className="inline-flex items-center justify-center w-7 h-7 rounded-lg text-zinc-500 hover:text-red-600 hover:bg-red-50"
-                    title="Delete"
+                    title={adminText("Delete")}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -188,9 +193,7 @@ export default function AvatarManage() {
             ))}
             {rows.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-3 py-12 text-center text-zinc-400">
-                  No {tab} yet. Click "New" to create one.
-                </td>
+                <td colSpan={8} className="px-3 py-12 text-center text-zinc-400">{adminText(" No ")}{tab}{adminText(" yet. Click \"New\" to create one. ")}</td>
               </tr>
             )}
           </tbody>
@@ -210,6 +213,8 @@ export default function AvatarManage() {
 }
 
 function EditModal({ kind, data, onClose, onSave }) {
+  useAdminText();
+
   const [form, setForm] = useState(data);
   const isBase = kind === 'bases';
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
@@ -225,7 +230,7 @@ function EditModal({ kind, data, onClose, onSave }) {
       >
         <div className="flex items-center justify-between p-4 border-b border-zinc-200">
           <h2 className="text-sm font-semibold text-zinc-800">
-            {data.id ? 'Edit' : 'New'} {isBase ? 'base' : 'cosmetic'}
+            {headingLabel(data.id ? adminText('Edit') : adminText('New'))} {headingLabel(isBase ? adminText('base') : adminText('cosmetic'))}
           </h2>
           <button onClick={onClose} className="text-zinc-400 hover:text-zinc-700">
             <X size={16} />
@@ -233,42 +238,42 @@ function EditModal({ kind, data, onClose, onSave }) {
         </div>
 
         <div className="p-4 grid grid-cols-2 gap-3">
-          <Field label="Code">
+          <Field label={adminText("Code")}>
             <input className={INPUT} value={form.code || ''} onChange={(e) => set('code', e.target.value)} />
           </Field>
 
           {!isBase && (
-            <Field label="Layer type">
+            <Field label={adminText("Layer type")}>
               <select
                 className={INPUT}
                 value={form.layer_type || 'hair'}
                 onChange={(e) => set('layer_type', e.target.value)}
               >
                 {['hair', 'outfit_top', 'outfit_bottom', 'accessory', 'held_item'].map((l) => (
-                  <option key={l} value={l}>{l}</option>
+                  <option key={l} value={l}>{adminText(l)}</option>
                 ))}
               </select>
             </Field>
           )}
 
-          <Field label="Title AR">
+          <Field label={adminText("Title AR")}>
             <input className={INPUT} value={form.title_ar || ''} onChange={(e) => set('title_ar', e.target.value)} />
           </Field>
 
-          <Field label="Title EN">
+          <Field label={adminText("Title EN")}>
             <input className={INPUT} value={form.title_en || ''} onChange={(e) => set('title_en', e.target.value)} />
           </Field>
 
-          <Field label="Sprite URL" className="col-span-2">
+          <Field label={adminText("Sprite URL")} className="col-span-2">
             <input className={INPUT} value={form.sprite_url || ''} onChange={(e) => set('sprite_url', e.target.value)} />
           </Field>
 
-          <Field label="Preview URL" className="col-span-2">
+          <Field label={adminText("Preview URL")} className="col-span-2">
             <input className={INPUT} value={form.preview_url || ''} onChange={(e) => set('preview_url', e.target.value)} />
           </Field>
 
           {isBase && (
-            <Field label="Frame count">
+            <Field label={adminText("Frame count")}>
               <input
                 type="number"
                 className={INPUT}
@@ -280,7 +285,7 @@ function EditModal({ kind, data, onClose, onSave }) {
 
           {!isBase && (
             <>
-              <Field label="Unlock price (gems)">
+              <Field label={adminText("Unlock price (gems)")}>
                 <input
                   type="number"
                   className={INPUT}
@@ -288,7 +293,7 @@ function EditModal({ kind, data, onClose, onSave }) {
                   onChange={(e) => set('unlock_price_gems', Number(e.target.value))}
                 />
               </Field>
-              <Field label="Unlock price (XP)">
+              <Field label={adminText("Unlock price (XP)")}>
                 <input
                   type="number"
                   className={INPUT}
@@ -299,7 +304,7 @@ function EditModal({ kind, data, onClose, onSave }) {
             </>
           )}
 
-          <Field label="Sort order">
+          <Field label={adminText("Sort order")}>
             <input
               type="number"
               className={INPUT}
@@ -308,7 +313,7 @@ function EditModal({ kind, data, onClose, onSave }) {
             />
           </Field>
 
-          <Field label="Published">
+          <Field label={adminText("Published")}>
             <label className="inline-flex items-center gap-2 mt-1.5 cursor-pointer">
               <input
                 type="checkbox"
@@ -316,12 +321,12 @@ function EditModal({ kind, data, onClose, onSave }) {
                 onChange={(e) => set('is_published', e.target.checked)}
                 className="rounded"
               />
-              <span className="text-sm text-zinc-600">{form.is_published ? 'Visible' : 'Draft'}</span>
+              <span className="text-sm text-zinc-600">{form.is_published ? adminText('Visible') : adminText('Draft')}</span>
             </label>
           </Field>
 
           {isBase && (
-            <Field label="Free for everyone">
+            <Field label={adminText("Free for everyone")}>
               <label className="inline-flex items-center gap-2 mt-1.5 cursor-pointer">
                 <input
                   type="checkbox"
@@ -329,13 +334,13 @@ function EditModal({ kind, data, onClose, onSave }) {
                   onChange={(e) => set('is_free', e.target.checked)}
                   className="rounded"
                 />
-                <span className="text-sm text-zinc-600">{form.is_free ? 'Free' : 'Locked'}</span>
+                <span className="text-sm text-zinc-600">{form.is_free ? adminText('Free') : adminText('Locked')}</span>
               </label>
             </Field>
           )}
 
           {!isBase && (
-            <Field label="Default (owned by all)">
+            <Field label={adminText("Default (owned by all)")}>
               <label className="inline-flex items-center gap-2 mt-1.5 cursor-pointer">
                 <input
                   type="checkbox"
@@ -343,7 +348,7 @@ function EditModal({ kind, data, onClose, onSave }) {
                   onChange={(e) => set('is_default', e.target.checked)}
                   className="rounded"
                 />
-                <span className="text-sm text-zinc-600">{form.is_default ? 'Yes' : 'No'}</span>
+                <span className="text-sm text-zinc-600">{form.is_default ? adminText('Yes') : adminText('No')}</span>
               </label>
             </Field>
           )}
@@ -353,15 +358,11 @@ function EditModal({ kind, data, onClose, onSave }) {
           <button
             onClick={onClose}
             className="px-3 py-1.5 text-sm text-zinc-600 hover:text-zinc-900"
-          >
-            Cancel
-          </button>
+          >{actionLabel(adminText(" Cancel "))}</button>
           <button
             onClick={() => onSave(form)}
             className="px-4 py-1.5 text-sm bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 font-medium"
-          >
-            Save
-          </button>
+          >{actionLabel(adminText(" Save "))}</button>
         </div>
       </div>
     </div>
@@ -369,9 +370,11 @@ function EditModal({ kind, data, onClose, onSave }) {
 }
 
 function Field({ label, children, className = '' }) {
+  useAdminText();
+
   return (
     <label className={`block ${className}`}>
-      <div className="text-xs text-zinc-500 mb-1">{label}</div>
+      <div className="text-xs text-zinc-500 mb-1">{adminText(label)}</div>
       {children}
     </label>
   );

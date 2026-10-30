@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../i18n/adminText";
 import { useRef, useState } from 'react';
 import { useLocale } from '../contexts/LocaleContext';
 import { Upload, X, Loader2, ImageIcon } from 'lucide-react';
@@ -12,7 +13,9 @@ import { toast } from 'react-toastify';
  *
  * Uploads to /media/upload (existing), then returns the URL via onChange.
  */
-export default function ImageUploader({ value, onChange, variant = 'cover', disabled = false }) {
+export default function ImageUploader({ value, onChange, variant = 'cover', disabled = false, endpoint = '/media/upload' }) {
+  useAdminText();
+
   const { t } = useLocale();
   const inputRef = useRef(null);
   const [uploading, setUploading] = useState(false);
@@ -23,20 +26,20 @@ export default function ImageUploader({ value, onChange, variant = 'cover', disa
 
   const upload = async (file) => {
     if (!file) return;
-    if (!/^image\//.test(file.type)) return toast.error('Only image files allowed');
-    if (file.size > 5 * 1024 * 1024) return toast.error('Image must be under 5 MB');
+    if (!/^image\//.test(file.type)) return toast.error(adminText('Only image files allowed'));
+    if (file.size > 5 * 1024 * 1024) return toast.error(adminText('Image must be under 5 MB'));
 
     setUploading(true);
     try {
       const fd = new FormData();
       fd.append('file', file);
-      const r = await api.post('/media/upload', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+      const r = await api.post(endpoint, fd, { headers: { 'Content-Type': 'multipart/form-data' } });
       const url = r.data?.url || r.data?.media?.url || r.data?.[0]?.url;
       if (!url) throw new Error('No URL returned from server');
       onChange(url);
-      toast.success('Uploaded');
+      toast.success(adminText('Uploaded'));
     } catch (e) {
-      toast.error(e.response?.data?.error || e.message || 'Upload failed');
+      toast.error(adminText(e.response?.data?.error || e.message || 'Upload failed'));
     } finally {
       setUploading(false);
     }
@@ -80,7 +83,7 @@ export default function ImageUploader({ value, onChange, variant = 'cover', disa
           onDrop={onDrop}
         >
           {value ? (
-            <img src={value} alt="avatar" className="w-full h-full object-cover" />
+            <img src={value} alt={adminText("avatar")} className="w-full h-full object-cover" />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-zinc-400">
               {uploading ? <Loader2 size={18} className="animate-spin" /> : <ImageIcon size={18} />}
@@ -94,12 +97,10 @@ export default function ImageUploader({ value, onChange, variant = 'cover', disa
         </div>
         <div className="text-xs text-zinc-500">
           <button type="button" onClick={pick} disabled={disabled || uploading} className="text-emerald-700 hover:underline font-medium">
-            {value ? 'Change avatar' : 'Upload avatar'}
+            {value ? adminText('Change avatar') : adminText('Upload avatar')}
           </button>
           {value && (
-            <button type="button" onClick={clear} disabled={disabled} className="text-rose-600 hover:underline ms-3">
-              Remove
-            </button>
+            <button type="button" onClick={clear} disabled={disabled} className="text-rose-600 hover:underline ms-3">{adminText(" Remove ")}</button>
           )}
           <div className="mt-1">{t('admin.auto.png_or_jpg_max_5_mb_square')}</div>
         </div>
@@ -135,7 +136,7 @@ export default function ImageUploader({ value, onChange, variant = 'cover', disa
             onClick={clear}
             disabled={disabled}
             className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-white/95 hover:bg-white flex items-center justify-center shadow-sm text-zinc-700"
-            aria-label={t('admin.auto.remove_image')}
+            aria-label={adminText(t('admin.auto.remove_image'))}
           >
             <X size={14} />
           </button>
@@ -143,7 +144,7 @@ export default function ImageUploader({ value, onChange, variant = 'cover', disa
       ) : (
         <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-zinc-400 text-xs">
           {uploading ? <Loader2 size={22} className="animate-spin text-emerald-600" /> : <Upload size={22} />}
-          <div>{uploading ? 'Uploading…' : 'Click or drag to upload'}</div>
+          <div>{uploading ? adminText('Uploading…') : adminText('Click or drag to upload')}</div>
           <div className="text-[10px]">{t('admin.auto.png_jpg_3_4_recommended')}</div>
         </div>
       )}

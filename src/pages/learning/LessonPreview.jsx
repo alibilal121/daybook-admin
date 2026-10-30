@@ -1,3 +1,5 @@
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useParams, Link } from 'react-router-dom';
@@ -5,6 +7,8 @@ import { toast } from 'react-toastify';
 import api from '../../api/client';
 
 export default function LessonPreview() {
+  useAdminText();
+
   const { t } = useLocale();
   const { lessonId } = useParams();
   const [lesson, setLesson] = useState(null);
@@ -47,11 +51,11 @@ export default function LessonPreview() {
       setSelected(null);
       setStatus('none');
     } else {
-      toast.success('🎉 Lesson complete!');
+      toast.success(adminText('🎉 Lesson complete!'));
     }
   };
 
-  if (loading) return <div className="p-8 text-center text-slate">Loading…</div>;
+  if (loading) return <div className="p-8 text-center text-slate">{adminText("Loading…")}</div>;
   if (!ex) return (
     <div className="p-8 text-center">
       <div className="text-5xl mb-3">📭</div>
@@ -142,7 +146,7 @@ export default function LessonPreview() {
                     'border-line bg-white'
                   }`}
                 >
-                  {v}
+                  {actionLabel(v)}
                 </button>
               );
             })}
@@ -161,28 +165,28 @@ export default function LessonPreview() {
             status === 'correct' ? 'text-green-600' :
             status === 'wrong' ? 'text-rose-600' : 'invisible'
           }`}>
-            {status === 'correct' ? '✅ Nicely done!' :
-             status === 'wrong' ? '❌ Try again.' : '·'}
+            {status === 'correct' ? adminText('✅ Nicely done!') :
+             status === 'wrong' ? adminText('❌ Try again.') : '·'}
           </div>
 
           {status === 'wrong' ? (
             <button
               onClick={() => { setSelected(null); setStatus('none'); }}
               className="bg-rose-500 hover:bg-rose-600 text-white px-6 py-3 rounded-2xl font-bold uppercase tracking-wide border-b-4 border-rose-700 active:border-b-0"
-            >{t('admin.auto.retry')}</button>
+            >{actionLabel(t('admin.auto.retry'))}</button>
           ) : status === 'correct' ? (
             <button
               onClick={next}
               className="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-2xl font-bold uppercase tracking-wide border-b-4 border-green-700 active:border-b-0"
             >
-              {idx === exercises.length - 1 ? 'Finish' : 'Next'}
+              {actionLabel(idx === exercises.length - 1 ? adminText('Finish') : adminText('Next'))}
             </button>
           ) : (
             <button
               onClick={check}
               disabled={selected === null}
               className="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-2xl font-bold uppercase tracking-wide border-b-4 border-green-700 active:border-b-0 disabled:opacity-40"
-            >{t('admin.auto.check')}</button>
+            >{actionLabel(t('admin.auto.check'))}</button>
           )}
         </div>
       </footer>

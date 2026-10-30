@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../../i18n/adminText";
 import { forwardRef, useEffect, useImperativeHandle, useState, useCallback } from 'react';
 import { toast } from 'react-toastify';
 import {
@@ -11,6 +12,8 @@ const UnitEditor = forwardRef(function UnitEditor(
   { unitId, onChanged, onSelectLesson },
   ref
 ) {
+  useAdminText();
+
   const { t } = useLocale();
   const [unit, setUnit] = useState(null);
   const [lessons, setLessons] = useState([]);
@@ -39,7 +42,7 @@ const UnitEditor = forwardRef(function UnitEditor(
       );
       setGuidebook(g || null);
     } catch {
-      toast.error(t('admin.studio.createFailed'));
+      toast.error(adminText(t('admin.studio.createFailed')));
     } finally {
       setLoading(false);
     }
@@ -52,24 +55,24 @@ const UnitEditor = forwardRef(function UnitEditor(
     e.preventDefault();
     try {
       await api.post('/admin/learning/lessons', { ...form, unit_id: unitId });
-      toast.success(t('admin.studio.lessonAdded'));
+      toast.success(adminText(t('admin.studio.lessonAdded')));
       setShowNew(false);
       setForm({ id: '', title: '', description: '', order_number: lessons.length + 1, type: 'regular', xp_reward: 10, estimated_time: 5 });
       await load();
       onChanged?.();
     } catch (err) {
-      toast.error(err.response?.data?.error || t('admin.studio.createFailed'));
+      toast.error(adminText(err.response?.data?.error || t('admin.studio.createFailed')));
     }
   };
 
   const deleteLesson = async (id, title) => {
-    if (!confirm(t('admin.studio.confirmDeleteLesson', { title }))) return;
+    if (!confirm(adminText(t('admin.studio.confirmDeleteLesson', { title })))) return;
     try {
       await api.delete(`/admin/learning/lessons/${id}`);
-      toast.success(t('admin.studio.delete'));
+      toast.success(adminText(t('admin.studio.delete')));
       await load();
       onChanged?.();
-    } catch { toast.error(t('admin.studio.createFailed')); }
+    } catch { toast.error(adminText(t('admin.studio.createFailed'))); }
   };
 
   const moveLesson = async (index, dir) => {
@@ -82,7 +85,7 @@ const UnitEditor = forwardRef(function UnitEditor(
       await api.post(`/admin/learning/units/${unitId}/lessons/reorder`, {
         order: next.map(l => l.id),
       });
-    } catch { toast.error(t('admin.studio.createFailed')); load(); }
+    } catch { toast.error(adminText(t('admin.studio.createFailed'))); load(); }
   };
 
   if (loading) {
@@ -130,27 +133,23 @@ const UnitEditor = forwardRef(function UnitEditor(
                 <BookOpen size={18} />
               </span>
               <div className="min-w-0 flex-1">
-                <div className="text-[11px] font-semibold text-zinc-500 uppercase tracking-widest">
-                  Guidebook
-                </div>
+                <div className="text-[11px] font-semibold text-zinc-500 uppercase tracking-widest">{adminText(" Guidebook ")}</div>
                 <div className="mt-0.5">
                   {guidebook ? (
                     <>
                       <div className="font-semibold text-zinc-800 truncate">{guidebook.title}</div>
                       <div className="text-xs text-zinc-500 mt-1">
                         {[
-                          guidebook.grammarNotes || guidebook.grammar_notes ? 'grammar' : null,
-                          guidebook.keyPhrases || guidebook.key_phrases ? 'phrases' : null,
-                          guidebook.tips ? 'tips' : null,
-                        ].filter(Boolean).join(' · ') || 'empty'}
+                          guidebook.grammarNotes || guidebook.grammar_notes ? adminText('grammar') : null,
+                          guidebook.keyPhrases || guidebook.key_phrases ? adminText('phrases') : null,
+                          guidebook.tips ? adminText('tips') : null,
+                        ].filter(Boolean).join(' · ') || adminText('empty')}
                       </div>
                     </>
                   ) : (
                     <>
-                      <div className="font-semibold text-zinc-800">No guidebook yet</div>
-                      <div className="text-xs text-zinc-500 mt-0.5">
-                        Grammar rules, key phrases, and tips for this unit.
-                      </div>
+                      <div className="font-semibold text-zinc-800">{adminText("No guidebook yet")}</div>
+                      <div className="text-xs text-zinc-500 mt-0.5">{adminText(" Grammar rules, key phrases, and tips for this unit. ")}</div>
                     </>
                   )}
                 </div>
@@ -160,7 +159,7 @@ const UnitEditor = forwardRef(function UnitEditor(
               onClick={() => setShowGuideModal(true)}
               className="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700 shrink-0"
             >
-              {guidebook ? 'Edit guidebook' : 'Create guidebook'}
+              {guidebook ? adminText('Edit guidebook') : adminText('Create guidebook')}
             </button>
           </div>
         </div>
@@ -181,29 +180,29 @@ const UnitEditor = forwardRef(function UnitEditor(
           {showNew && (
             <div className="rounded-xl border border-sky-200 bg-sky-50/30 p-4 mb-3">
               <form onSubmit={addLesson} className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <input required placeholder={t('admin.studio.lessonIdPlaceholder')} value={form.id}
+                <input required placeholder={adminText(t('admin.studio.lessonIdPlaceholder'))} value={form.id}
                   onChange={e => setForm({ ...form, id: e.target.value })}
                   className="h-9 px-3 border border-zinc-200 rounded-lg text-sm bg-white" />
-                <input required placeholder={t('admin.studio.title')} value={form.title}
+                <input required placeholder={adminText(t('admin.studio.title'))} value={form.title}
                   onChange={e => setForm({ ...form, title: e.target.value })}
                   className="h-9 px-3 border border-zinc-200 rounded-lg text-sm bg-white" />
-                <input type="number" placeholder={t('admin.studio.order')} value={form.order_number}
+                <input type="number" placeholder={adminText(t('admin.studio.order'))} value={form.order_number}
                   onChange={e => setForm({ ...form, order_number: +e.target.value })}
                   className="h-9 px-3 border border-zinc-200 rounded-lg text-sm bg-white" />
                 <select value={form.type}
                   onChange={e => setForm({ ...form, type: e.target.value })}
                   className="h-9 px-3 border border-zinc-200 rounded-lg text-sm bg-white">
-                  <option value="regular">{t('admin.studio.regular')}</option>
-                  <option value="checkpoint">{t('admin.studio.checkpoint')}</option>
-                  <option value="story">{t('admin.studio.story')}</option>
+                  <option value="regular">{adminText(t('admin.studio.regular'))}</option>
+                  <option value="checkpoint">{adminText(t('admin.studio.checkpoint'))}</option>
+                  <option value="story">{adminText(t('admin.studio.story'))}</option>
                 </select>
-                <input type="number" placeholder={t('admin.studio.xpReward')} value={form.xp_reward}
+                <input type="number" placeholder={adminText(t('admin.studio.xpReward'))} value={form.xp_reward}
                   onChange={e => setForm({ ...form, xp_reward: +e.target.value })}
                   className="h-9 px-3 border border-zinc-200 rounded-lg text-sm bg-white" />
-                <input type="number" placeholder={t('admin.studio.estMinutes')} value={form.estimated_time}
+                <input type="number" placeholder={adminText(t('admin.studio.estMinutes'))} value={form.estimated_time}
                   onChange={e => setForm({ ...form, estimated_time: +e.target.value })}
                   className="h-9 px-3 border border-zinc-200 rounded-lg text-sm bg-white" />
-                <textarea placeholder={t('admin.studio.descriptionOptional')} value={form.description}
+                <textarea placeholder={adminText(t('admin.studio.descriptionOptional'))} value={form.description}
                   onChange={e => setForm({ ...form, description: e.target.value })}
                   rows={2}
                   className="md:col-span-2 px-3 py-2 border border-zinc-200 rounded-lg text-sm bg-white resize-none" />
@@ -256,21 +255,19 @@ const UnitEditor = forwardRef(function UnitEditor(
                   >
                     <div className="font-semibold text-zinc-800 truncate">{l.title}</div>
                     <div className="text-xs text-zinc-500 mt-0.5">
-                      {l.type || t('admin.studio.regular')} · {t('admin.studio.exercisesCount', { n: l.exercise_count ?? 0 })} · {l.xp_reward ?? 10} XP
-                    </div>
+                      {l.type || t('admin.studio.regular')} · {t('admin.studio.exercisesCount', { n: l.exercise_count ?? 0 })} · {l.xp_reward ?? 10}{adminText(" XP ")}</div>
                   </button>
 
                   <button
                     onClick={() => onSelectLesson?.({ id: l.id, data: l })}
                     className="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700 shrink-0"
                   >
-                    <Sparkles size={11} /> Studio
-                  </button>
+                    <Sparkles size={11} />{adminText(" Studio ")}</button>
 
                   <button
                     onClick={() => deleteLesson(l.id, l.title)}
                     className="p-2 rounded-lg text-rose-500 hover:bg-rose-50 shrink-0"
-                    title={t('admin.studio.delete')}
+                    title={adminText(t('admin.studio.delete'))}
                   >
                     <Trash2 size={14} />
                   </button>

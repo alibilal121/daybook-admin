@@ -1,3 +1,5 @@
+import { curriculumLabel } from '../i18n/curriculumLabel';
+import { adminText, useAdminText } from "../i18n/adminText";
 // DynamicNavTree.jsx — collapsible curriculum drill-down.
 // Levels: Stage → Grade → Subject → Term → Unit → Lesson
 // Each level lazy-loads on expand. Clicking a name navigates to the
@@ -67,7 +69,9 @@ const PARAM_KEY_OF = {
 };
 
 function TreeNode({ levelIdx, item, parentParams, urlParams }) {
-  const { t } = useLocale();
+  useAdminText();
+
+  const { t, isRtl, lang } = useLocale();
   const cfg = LEVELS[levelIdx];
   const nextCfg = LEVELS[levelIdx + 1];
   const hasChildren = Boolean(nextCfg);
@@ -88,7 +92,7 @@ function TreeNode({ levelIdx, item, parentParams, urlParams }) {
     if (!open && children === null) {
       setLoading(true);
       try {
-        const p = nextCfg.params(myParams);
+        const p = { ...nextCfg.params(myParams), lang };
         const r = await api.get(nextCfg.endpoint, { params: p });
         setChildren(r.data || []);
       } catch {
@@ -100,22 +104,22 @@ function TreeNode({ levelIdx, item, parentParams, urlParams }) {
     setOpen((v) => !v);
   };
 
-  const indent = levelIdx * 10;
+  const indent = Math.min(levelIdx, 2) * 10;
 
   return (
     <li className="relative">
-      <div className="flex items-center" style={{ paddingLeft: indent }}>
+      <div className="flex items-center" style={{ paddingInlineStart: indent }}>
         {hasChildren ? (
           <button
             type="button"
             onClick={toggle}
-            aria-label={open ? 'Collapse' : 'Expand'}
-            className="cursor-pointer rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+            aria-label={adminText(t(open?'admin.nav.v2.collapse_section':'admin.nav.v2.expand_section'))}
+            className="cursor-pointer rounded p-0.5 min-h-6 min-w-6 text-mute hover:bg-paper hover:text-ink"
           >
             <ChevronRight
               className={cx(
                 'h-3 w-3 transition-transform duration-150',
-                open && 'rotate-90',
+                open ? 'rotate-90' : (isRtl?'rotate-180':''),
               )}
             />
           </button>
@@ -126,23 +130,23 @@ function TreeNode({ levelIdx, item, parentParams, urlParams }) {
         <Link
           to={cfg.path(item, myParams)}
           className={cx(
-            'ml-0.5 flex-1 truncate rounded-lg px-2 py-1 text-sm transition-colors',
+            'ms-0.5 flex-1 truncate rounded-lg px-2 py-1 text-[13px] transition-colors',
             isActive
-              ? 'bg-emerald-50 font-medium text-emerald-800'
-              : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900',
+              ? 'bg-pine/10 font-medium text-pine'
+              : 'text-slate hover:bg-paper hover:text-ink',
           )}
-          title={cfg.label(item)}
+          title={curriculumLabel(item, cfg.key, lang)}
         >
-          {cfg.label(item)}
+          {curriculumLabel(item, cfg.key, lang)}
         </Link>
       </div>
 
       {open && hasChildren && (
         <ul className="mt-px flex flex-col gap-px">
           {loading ? (
-            <li className="py-1 pl-6 text-xs text-zinc-400">Loading…</li>
+            <li role="status" aria-label={adminText(t('admin.nav.v2.loading'))} className="py-1 ps-6"><span aria-hidden="true" className="admin-tree-skeleton"/></li>
           ) : children === null ? null : children.length === 0 ? (
-            <li className="py-1 pl-6 text-xs text-zinc-400">{t('admin.auto.no_items')}</li>
+            <li className="py-1 ps-6 text-xs text-mute">{t('admin.auto.no_items')}</li>
           ) : (
             children.map((child) => (
               <TreeNode
@@ -161,6 +165,9 @@ function TreeNode({ levelIdx, item, parentParams, urlParams }) {
 }
 
 export default function DynamicNavTree() {
+  useAdminText();
+
+  const { t, lang }=useLocale();
   const { search } = useLocation();
   const urlParams = new URLSearchParams(search);
 
@@ -168,26 +175,26 @@ export default function DynamicNavTree() {
 
   useEffect(() => {
     let cancelled = false;
-    api.get('/admin/curriculum/stages')
+    api.get('/admin/curriculum/stages', { params: { lang } })
       .then((r) => { if (!cancelled) setStages(r.data || []); })
       .catch(() => { if (!cancelled) setStages([]); });
     return () => { cancelled = true; };
-  }, []);
+  }, [lang]);
 
   if (stages === null) {
     return (
-      <div className="ml-[17px] mt-1 border-l border-zinc-200 py-2 pl-3 text-xs text-zinc-400">
-        Loading…
+      <div className="ms-0 mt-1 border-s border-line py-2 ps-3 text-xs text-mute">
+        <span role="status" aria-label={adminText(t('admin.nav.v2.loading'))}><span aria-hidden="true" className="admin-tree-skeleton"/></span>
       </div>
     );
   }
   if (stages.length === 0) return null;
 
   return (
-    <ul className="my-1 ml-[17px] flex flex-col gap-px border-l border-zinc-200">
+    <ul className="my-1 ms-0 flex flex-col gap-px border-s border-line">
       {stages.map((stage) => (
         <TreeNode
-          key={stage.id}
+          key={lang + ":" + stage.id}
           levelIdx={0}
           item={stage}
           parentParams={{}}
@@ -197,3 +204,4 @@ export default function DynamicNavTree() {
     </ul>
   );
 }
+

@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useRef } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { renderRichText, wrapSelection, wrapLink, unwrapLink } from './richtext';
@@ -5,6 +6,8 @@ import { renderRichText, wrapSelection, wrapLink, unwrapLink } from './richtext'
 const btn = 'px-2 py-1 rounded text-xs font-semibold border border-zinc-200 bg-white hover:bg-zinc-50 disabled:opacity-40';
 
 export default function RichText({ value, onChange, placeholder, rows = 3, size = 'md' }) {
+  useAdminText();
+
   const { t } = useLocale();
   const ref = useRef(null);
 
@@ -32,7 +35,7 @@ export default function RichText({ value, onChange, placeholder, rows = 3, size 
 
   const link = () => {
     const { start, end } = getSelection();
-    const url = prompt('Paste or type the URL:', 'https://');
+    const url = prompt(adminText('Paste or type the URL:'), 'https://');
     if (!url) return;
     const r = wrapLink(value || '', start, end, url);
     onChange(r.text);
@@ -56,28 +59,22 @@ export default function RichText({ value, onChange, placeholder, rows = 3, size 
     <div className="rounded-lg border border-zinc-200 overflow-hidden bg-white">
       {/* Toolbar */}
       <div className="flex items-center gap-1 px-2 py-1.5 border-b border-zinc-200 bg-zinc-50 flex-wrap">
-        <button type="button" onClick={() => wrap('**')} className={btn} title="Bold (Ctrl+B)">
+        <button type="button" onClick={() => wrap('**')} className={btn} title={adminText("Bold (Ctrl+B)")}>
           <span className="font-bold">B</span>
         </button>
-        <button type="button" onClick={() => wrap('*')} className={btn} title="Italic (Ctrl+I)">
+        <button type="button" onClick={() => wrap('*')} className={btn} title={adminText("Italic (Ctrl+I)")}>
           <span className="italic font-serif">I</span>
         </button>
-        <button type="button" onClick={() => wrap('<u>', '</u>')} className={btn} title={t('admin.auto.underline')}>
+        <button type="button" onClick={() => wrap('<u>', '</u>')} className={btn} title={adminText(t('admin.auto.underline'))}>
           <span className="underline">U</span>
         </button>
-        <button type="button" onClick={() => wrap('`')} className={btn} title={t('admin.auto.code')}>
+        <button type="button" onClick={() => wrap('`')} className={btn} title={adminText(t('admin.auto.code'))}>
           <span className="font-mono">&lt;/&gt;</span>
         </button>
         <div className="w-px h-5 bg-zinc-200 mx-1" />
-        <button type="button" onClick={link} className={btn} title={t('admin.auto.insert_link')}>
-          🔗 Link
-        </button>
-        <button type="button" onClick={unlink} className={btn} title={t('admin.auto.remove_link')}>
-          ⛓ Unlink
-        </button>
-        <div className="ml-auto text-[10px] text-zinc-400 hidden md:inline">
-          [text](url) · **bold** · *italic*
-        </div>
+        <button type="button" onClick={link} className={btn} title={adminText(t('admin.auto.insert_link'))}>{adminText(" 🔗 Link ")}</button>
+        <button type="button" onClick={unlink} className={btn} title={adminText(t('admin.auto.remove_link'))}>{adminText(" ⛓ Unlink ")}</button>
+        <div className="ml-auto text-[10px] text-zinc-400 hidden md:inline">{adminText(" [text](url) · **bold** · *italic* ")}</div>
       </div>
 
       {/* Textarea */}
@@ -85,7 +82,7 @@ export default function RichText({ value, onChange, placeholder, rows = 3, size 
         ref={ref}
         value={value || ''}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
+        placeholder={adminText(placeholder)}
         rows={rows}
         className={'w-full px-3 py-2 border-0 focus:outline-none resize-y ' + sizeCls}
       />

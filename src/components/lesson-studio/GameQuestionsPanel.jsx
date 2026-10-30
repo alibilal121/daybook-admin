@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 // GameQuestionsPanel.jsx — admin bulk entry for the 3 Adventure games.
 // Saves to question_bank (topic = lesson_id). If empty, the game falls back
 // to the lesson's own custom.trueFalse / custom.quiz blocks, then to samples.
@@ -33,6 +34,8 @@ const GAMES = [
 ];
 
 export default function GameQuestionsPanel({ lessonId, lessonTitle, onClose }) {
+  useAdminText();
+
   const { t } = useLocale();
   const [activeGame, setActiveGame] = useState('catcher');
   const [state, setState] = useState({
@@ -111,10 +114,10 @@ export default function GameQuestionsPanel({ lessonId, lessonTitle, onClose }) {
         game_type: activeGame,
         questions: clean,
       });
-      toast.success(`Saved ${clean.length} ${game.label} questions`);
+      toast.success(adminText(`Saved ${clean.length} ${game.label} questions`));
       setState((s) => ({ ...s, [activeGame]: { ...s[activeGame], saving: false } }));
     } catch (e) {
-      toast.error(e?.response?.data?.error || 'Save failed');
+      toast.error(adminText(e?.response?.data?.error || 'Save failed'));
       setState((s) => ({ ...s, [activeGame]: { ...s[activeGame], saving: false } }));
     }
   };
@@ -124,12 +127,11 @@ export default function GameQuestionsPanel({ lessonId, lessonTitle, onClose }) {
       <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200">
           <div>
-            <h2 className="text-lg font-bold text-zinc-900">🎮 Adventure Game Questions</h2>
+            <h2 className="text-lg font-bold text-zinc-900">{adminText("🎮 Adventure Game Questions")}</h2>
             <p className="text-xs text-zinc-500 mt-0.5">
-              {lessonTitle || lessonId} · these questions run in the Adventure mode
-            </p>
+              {lessonTitle || lessonId}{adminText(" · these questions run in the Adventure mode ")}</p>
           </div>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-zinc-100" aria-label={t('admin.auto.close')}>
+          <button onClick={onClose} className="p-2 rounded-lg hover:bg-zinc-100" aria-label={adminText(t('admin.auto.close'))}>
             <X size={18} />
           </button>
         </div>
@@ -145,13 +147,13 @@ export default function GameQuestionsPanel({ lessonId, lessonTitle, onClose }) {
                   : 'bg-white border-zinc-200 text-zinc-600 hover:bg-zinc-50'
               }`}
             >
-              {g.icon} {g.label}
+              {g.icon} {adminText(g.label)}
             </button>
           ))}
         </div>
 
         <div className="mx-5 mt-3 rounded-lg bg-amber-50 border border-amber-200 px-4 py-3 text-xs text-amber-900 leading-relaxed">
-          <strong>How {game.label} plays:</strong> {game.hint}
+          <strong>{adminText("How ")}{adminText(game.label)}{adminText(" plays:")}</strong> {adminText(game.hint)}
         </div>
 
         <div className="flex-1 overflow-y-auto px-5 py-4">
@@ -160,12 +162,8 @@ export default function GameQuestionsPanel({ lessonId, lessonTitle, onClose }) {
               <LoaderCircle size={24} className="animate-spin mx-auto" />
             </div>
           ) : current.items.length === 0 ? (
-            <div className="text-center py-8 text-sm text-zinc-500">
-              No {game.label} questions yet. The game will use the lesson's own content.
-              <br />
-              <button onClick={addItem} className="mt-3 text-violet-700 underline">
-                + Add the first question
-              </button>
+            <div className="text-center py-8 text-sm text-zinc-500">{adminText(" No ")}{adminText(game.label)}{adminText(" questions yet. The game will use the lesson's own content. ")}<br />
+              <button onClick={addItem} className="mt-3 text-violet-700 underline">{adminText(" + Add the first question ")}</button>
             </div>
           ) : (
             <div className="space-y-3">
@@ -179,7 +177,7 @@ export default function GameQuestionsPanel({ lessonId, lessonTitle, onClose }) {
                           <input
                             value={it.text || ''}
                             onChange={(e) => updateItem(i, { text: e.target.value })}
-                            placeholder={t('admin.auto.statement')}
+                            placeholder={adminText(t('admin.auto.statement'))}
                             className="w-full px-3 py-2 border border-zinc-200 rounded text-sm"
                           />
                           <div className="flex items-center gap-2 flex-wrap">
@@ -191,9 +189,7 @@ export default function GameQuestionsPanel({ lessonId, lessonTitle, onClose }) {
                                   ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
                                   : 'border-zinc-200 text-zinc-500'
                               }`}
-                            >
-                              ✓ True
-                            </button>
+                            >{adminText(" ✓ True ")}</button>
                             <button
                               onClick={() => updateItem(i, { ok: false })}
                               className={`px-3 py-1 rounded-lg text-xs font-medium border ${
@@ -201,9 +197,7 @@ export default function GameQuestionsPanel({ lessonId, lessonTitle, onClose }) {
                                   ? 'bg-rose-50 border-rose-300 text-rose-800'
                                   : 'border-zinc-200 text-zinc-500'
                               }`}
-                            >
-                              ✗ False
-                            </button>
+                            >{adminText(" ✗ False ")}</button>
                           </div>
                         </>
                       ) : (
@@ -211,13 +205,13 @@ export default function GameQuestionsPanel({ lessonId, lessonTitle, onClose }) {
                           <input
                             value={it.q || ''}
                             onChange={(e) => updateItem(i, { q: e.target.value })}
-                            placeholder={t('admin.auto.question')}
+                            placeholder={adminText(t('admin.auto.question'))}
                             className="w-full px-3 py-2 border border-zinc-200 rounded text-sm"
                           />
                           <input
                             value={it.correct || ''}
                             onChange={(e) => updateItem(i, { correct: e.target.value })}
-                            placeholder="✓ Correct answer"
+                            placeholder={adminText("✓ Correct answer")}
                             className="w-full px-3 py-2 border border-emerald-200 bg-emerald-50/50 rounded text-sm"
                           />
                           {[0, 1, 2].map((wi) => (
@@ -229,7 +223,7 @@ export default function GameQuestionsPanel({ lessonId, lessonTitle, onClose }) {
                                 w[wi] = e.target.value;
                                 updateItem(i, { wrong: w });
                               }}
-                              placeholder={`✗ Wrong ${wi + 1}`}
+                              placeholder={adminText(`✗ Wrong ${wi + 1}`)}
                               className="w-full px-3 py-2 border border-rose-200 bg-rose-50/30 rounded text-sm"
                             />
                           ))}
@@ -239,7 +233,7 @@ export default function GameQuestionsPanel({ lessonId, lessonTitle, onClose }) {
                     <button
                       onClick={() => removeItem(i)}
                       className="p-2 rounded hover:bg-rose-50 text-rose-600 shrink-0"
-                      aria-label={t('admin.auto.remove')}
+                      aria-label={adminText(t('admin.auto.remove'))}
                     >
                       <Trash2 size={14} />
                     </button>
@@ -256,20 +250,16 @@ export default function GameQuestionsPanel({ lessonId, lessonTitle, onClose }) {
         </div>
 
         <div className="px-5 py-4 border-t border-zinc-200 flex items-center justify-between bg-zinc-50">
-          <div className="text-xs text-zinc-500">
-            Leave empty → game falls back to the lesson's own content
-          </div>
+          <div className="text-xs text-zinc-500">{adminText(" Leave empty → game falls back to the lesson's own content ")}</div>
           <div className="flex gap-2">
-            <button onClick={onClose} className="px-4 py-2 rounded-lg text-sm text-zinc-600 hover:bg-zinc-200">
-              Cancel
-            </button>
+            <button onClick={onClose} className="px-4 py-2 rounded-lg text-sm text-zinc-600 hover:bg-zinc-200">{adminText(" Cancel ")}</button>
             <button
               onClick={save}
               disabled={current.saving}
               className="px-4 py-2 rounded-lg text-sm font-semibold bg-violet-600 text-white hover:bg-violet-700 disabled:opacity-50 flex items-center gap-2"
             >
               {current.saving && <LoaderCircle size={14} className="animate-spin" />}
-              <Save size={14} /> Save {game.label}
+              <Save size={14} />{adminText(" Save ")}{adminText(game.label)}
             </button>
           </div>
         </div>

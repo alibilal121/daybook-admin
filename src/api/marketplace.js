@@ -93,12 +93,3 @@ export const getBundleFull   = (id) => api.get(`/marketplace/bundles/${id}`).the
 // ── Storefront hero settings ────────────────────────────────────────
 export const getStorefrontSettings = () => api.get('/admin/marketplace/settings/storefront').then(r => r.data);
 export const updateStorefrontSettings = (d) => api.put('/admin/marketplace/settings/storefront', d).then(r => r.data);
-
-// ── Free-book library tool ──────────────────────────────────────────
-export const getLibraryBooks = () => api.get(`${base}/library/books`).then(r => r.data);
-export const updateLibraryBook = (id, d) => api.patch(`${base}/library/books/${id}`, d).then(r => r.data);
-export const searchGutenberg = (params) => api.get(`${base}/library/search`, { params, timeout: 90000 }).then(r => r.data);
-export const lookupAudio = (params) => api.get(`${base}/library/audio-lookup`, { params, timeout: 90000 }).then(r => r.data);
-export const importGutenberg = (ids, language) => api.post(`${base}/library/import`, { ids, language }).then(r => r.data);
-export const importAudio = (bookId) => api.post(`${base}/library/audio`, { bookId }).then(r => r.data);
-export const getLibraryJob = (id) => api.get(`${base}/library/jobs/${id}`).then(r => r.data);

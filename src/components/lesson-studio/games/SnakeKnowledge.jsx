@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../../i18n/adminText";
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { makeGame } from '../gameKit.jsx';
 import {
@@ -26,6 +27,8 @@ const T = {
 };
 
 function Inner({ props, onAnswer, locked, replay }) {
+  useAdminText();
+
   const mode = props?.mode === 'adventure' ? 'adventure' : 'lesson';
   const isAdventure = mode === 'adventure';
 
@@ -474,10 +477,10 @@ function Inner({ props, onAnswer, locked, replay }) {
               <div className="bg-white/95 dark:bg-zinc-800/95 rounded-full px-3 py-1 shadow text-sm">{hudScore}</div>
               <button onClick={() => setPhase('paused')}
                 className="w-8 h-8 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 flex items-center justify-center text-sm"
-                aria-label={T.paused}>{'\u23F8'}</button>
+                aria-label={adminText(T.paused)}>{'\u23F8'}</button>
               <button onClick={() => setMuted((m) => !m)}
                 className="w-8 h-8 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 flex items-center justify-center text-sm"
-                aria-label={T.title}>{muted ? '\u{1F507}' : '\u{1F50A}'}</button>
+                aria-label={adminText(T.title)}>{muted ? '\u{1F507}' : '\u{1F50A}'}</button>
             </div>
           </div>
         )}
@@ -544,20 +547,20 @@ function Inner({ props, onAnswer, locked, replay }) {
             <button
               onTouchStart={(e) => { e.preventDefault(); setDir('up'); }}
               className="w-10 h-10 rounded-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 shadow text-lg"
-              aria-label="up">{'\u2191'}</button>
+              aria-label={adminText("up")}>{'\u2191'}</button>
             <div />
             <button
               onTouchStart={(e) => { e.preventDefault(); setDir('left'); }}
               className="w-10 h-10 rounded-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 shadow text-lg"
-              aria-label="left">{'\u2190'}</button>
+              aria-label={adminText("left")}>{'\u2190'}</button>
             <button
               onTouchStart={(e) => { e.preventDefault(); setDir('down'); }}
               className="w-10 h-10 rounded-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 shadow text-lg"
-              aria-label="down">{'\u2193'}</button>
+              aria-label={adminText("down")}>{'\u2193'}</button>
             <button
               onTouchStart={(e) => { e.preventDefault(); setDir('right'); }}
               className="w-10 h-10 rounded-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 shadow text-lg"
-              aria-label="right">{'\u2192'}</button>
+              aria-label={adminText("right")}>{'\u2192'}</button>
           </div>
         </div>
       )}

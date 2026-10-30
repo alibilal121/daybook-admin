@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../../i18n/adminText";
 import { forwardRef, useEffect, useImperativeHandle, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -12,6 +13,8 @@ const CourseEditor = forwardRef(function CourseEditor(
   { courseId, onChanged, onSelectUnit },
   ref
 ) {
+  useAdminText();
+
   const { t } = useLocale();
   const [course, setCourse] = useState(null);
   const [units, setUnits] = useState([]);
@@ -34,7 +37,7 @@ const CourseEditor = forwardRef(function CourseEditor(
       setCourse(cRes.data);
       setUnits(uRes.data || []);
     } catch {
-      toast.error(t('admin.studio.createFailed'));
+      toast.error(adminText(t('admin.studio.createFailed')));
     } finally {
       setLoading(false);
     }
@@ -48,11 +51,11 @@ const CourseEditor = forwardRef(function CourseEditor(
     setSaving(true);
     try {
       await api.put(`/admin/learning/courses/${courseId}`, course);
-      toast.success(t('admin.studio.courseUpdated'));
+      toast.success(adminText(t('admin.studio.courseUpdated')));
       setEditing(false);
       onChanged?.();
     } catch {
-      toast.error(t('admin.studio.createFailed'));
+      toast.error(adminText(t('admin.studio.createFailed')));
     } finally {
       setSaving(false);
     }
@@ -62,13 +65,13 @@ const CourseEditor = forwardRef(function CourseEditor(
   const togglePublish = async () => {
     const next = course.is_published ? 0 : 1;
     const label = next ? t('admin.studio.published') : t('admin.studio.draft');
-    if (!confirm(`${label} "${course.name}"?`)) return;
+    if (!confirm(adminText(`${label} "${course.name}"?`))) return;
     try {
       await api.put(`/admin/learning/courses/${courseId}`, { ...course, is_published: next });
-      toast.success(label);
+      toast.success(adminText(label));
       await load();
       onChanged?.();
-    } catch { toast.error(t('admin.studio.createFailed')); }
+    } catch { toast.error(adminText(t('admin.studio.createFailed'))); }
   };
 
   // ── Add unit ───────────────────────────────────────────────────────
@@ -76,25 +79,25 @@ const CourseEditor = forwardRef(function CourseEditor(
     e.preventDefault();
     try {
       await api.post('/admin/learning/units', { ...unitForm, course_id: courseId });
-      toast.success(t('admin.studio.unitAdded'));
+      toast.success(adminText(t('admin.studio.unitAdded')));
       setShowNewUnit(false);
       setUnitForm({ id: '', title: '', description: '', order_number: units.length + 1, vocab_count: 0 });
       await load();
       onChanged?.();
     } catch (err) {
-      toast.error(err.response?.data?.error || t('admin.studio.createFailed'));
+      toast.error(adminText(err.response?.data?.error || t('admin.studio.createFailed')));
     }
   };
 
   // ── Delete unit ────────────────────────────────────────────────────
   const deleteUnit = async (id, title) => {
-    if (!confirm(t('admin.studio.confirmDeleteUnit', { title }))) return;
+    if (!confirm(adminText(t('admin.studio.confirmDeleteUnit', { title })))) return;
     try {
       await api.delete(`/admin/learning/units/${id}`);
-      toast.success(t('admin.studio.delete'));
+      toast.success(adminText(t('admin.studio.delete')));
       await load();
       onChanged?.();
-    } catch { toast.error(t('admin.studio.createFailed')); }
+    } catch { toast.error(adminText(t('admin.studio.createFailed'))); }
   };
 
   // ── Reorder units ──────────────────────────────────────────────────
@@ -108,23 +111,23 @@ const CourseEditor = forwardRef(function CourseEditor(
       await api.post(`/admin/learning/courses/${courseId}/units/reorder`, {
         order: next.map(u => u.id),
       });
-    } catch { toast.error(t('admin.studio.createFailed')); load(); }
+    } catch { toast.error(adminText(t('admin.studio.createFailed'))); load(); }
   };
 
   // ── Duplicate course ───────────────────────────────────────────────
   const duplicate = async () => {
-    const newId = prompt(t('admin.studio.duplicatePromptId'));
+    const newId = prompt(adminText(t('admin.studio.duplicatePromptId')));
     if (!newId) return;
-    const newName = prompt(t('admin.studio.duplicatePromptName'));
+    const newName = prompt(adminText(t('admin.studio.duplicatePromptName')));
     if (!newName) return;
     try {
       await api.post(`/admin/learning/courses/${courseId}/duplicate`, {
         new_id: newId, new_name: newName,
       });
-      toast.success(t('admin.studio.courseDuplicated'));
+      toast.success(adminText(t('admin.studio.courseDuplicated')));
       onChanged?.();
     } catch (err) {
-      toast.error(err.response?.data?.error || t('admin.studio.createFailed'));
+      toast.error(adminText(err.response?.data?.error || t('admin.studio.createFailed')));
     }
   };
 
@@ -140,7 +143,7 @@ const CourseEditor = forwardRef(function CourseEditor(
       a.click();
       URL.revokeObjectURL(url);
     } catch {
-      toast.error(t('admin.studio.createFailed'));
+      toast.error(adminText(t('admin.studio.createFailed')));
     }
   };
 
@@ -220,13 +223,13 @@ const CourseEditor = forwardRef(function CourseEditor(
                   <input
                     value={course.name || ''}
                     onChange={e => setCourse({ ...course, name: e.target.value })}
-                    placeholder={t('admin.studio.courseName')}
+                    placeholder={adminText(t('admin.studio.courseName'))}
                     className="w-full h-10 px-3 border border-zinc-200 rounded-lg text-sm font-semibold"
                   />
                   <textarea
                     value={course.description || ''}
                     onChange={e => setCourse({ ...course, description: e.target.value })}
-                    placeholder={t('admin.studio.description')}
+                    placeholder={adminText(t('admin.studio.description'))}
                     rows={2}
                     className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-sm resize-none"
                   />
@@ -234,19 +237,19 @@ const CourseEditor = forwardRef(function CourseEditor(
                     <input
                       value={course.language || ''}
                       onChange={e => setCourse({ ...course, language: e.target.value })}
-                      placeholder={t('admin.studio.language')}
+                      placeholder={adminText(t('admin.studio.language'))}
                       className="h-9 px-3 border border-zinc-200 rounded-lg text-sm"
                     />
                     <input
                       value={course.level || ''}
                       onChange={e => setCourse({ ...course, level: e.target.value })}
-                      placeholder={t('admin.studio.level')}
+                      placeholder={adminText(t('admin.studio.level'))}
                       className="h-9 px-3 border border-zinc-200 rounded-lg text-sm"
                     />
                     <input
                       value={course.icon || ''}
                       onChange={e => setCourse({ ...course, icon: e.target.value })}
-                      placeholder={t('admin.studio.icon')}
+                      placeholder={adminText(t('admin.studio.icon'))}
                       className="h-9 px-3 border border-zinc-200 rounded-lg text-sm"
                     />
                   </div>
@@ -315,19 +318,19 @@ const CourseEditor = forwardRef(function CourseEditor(
           {showNewUnit && (
             <div className="rounded-xl border border-emerald-200 bg-emerald-50/30 p-4 mb-3">
               <form onSubmit={addUnit} className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <input required placeholder={t('admin.studio.unitIdPlaceholder')} value={unitForm.id}
+                <input required placeholder={adminText(t('admin.studio.unitIdPlaceholder'))} value={unitForm.id}
                   onChange={e => setUnitForm({ ...unitForm, id: e.target.value })}
                   className="h-9 px-3 border border-zinc-200 rounded-lg text-sm bg-white" />
-                <input required placeholder={t('admin.studio.title')} value={unitForm.title}
+                <input required placeholder={adminText(t('admin.studio.title'))} value={unitForm.title}
                   onChange={e => setUnitForm({ ...unitForm, title: e.target.value })}
                   className="h-9 px-3 border border-zinc-200 rounded-lg text-sm bg-white" />
-                <input type="number" placeholder={t('admin.studio.order')} value={unitForm.order_number}
+                <input type="number" placeholder={adminText(t('admin.studio.order'))} value={unitForm.order_number}
                   onChange={e => setUnitForm({ ...unitForm, order_number: +e.target.value })}
                   className="h-9 px-3 border border-zinc-200 rounded-lg text-sm bg-white" />
-                <input type="number" placeholder={t('admin.studio.vocabCount')} value={unitForm.vocab_count}
+                <input type="number" placeholder={adminText(t('admin.studio.vocabCount'))} value={unitForm.vocab_count}
                   onChange={e => setUnitForm({ ...unitForm, vocab_count: +e.target.value })}
                   className="h-9 px-3 border border-zinc-200 rounded-lg text-sm bg-white" />
-                <textarea placeholder={t('admin.studio.descriptionOptional')} value={unitForm.description}
+                <textarea placeholder={adminText(t('admin.studio.descriptionOptional'))} value={unitForm.description}
                   onChange={e => setUnitForm({ ...unitForm, description: e.target.value })}
                   rows={2}
                   className="md:col-span-2 px-3 py-2 border border-zinc-200 rounded-lg text-sm bg-white resize-none" />
@@ -388,7 +391,7 @@ const CourseEditor = forwardRef(function CourseEditor(
                   <button
                     onClick={() => deleteUnit(u.id, u.title)}
                     className="p-2 rounded-lg text-rose-500 hover:bg-rose-50 shrink-0"
-                    title={t('admin.studio.delete')}
+                    title={adminText(t('admin.studio.delete'))}
                   >
                     <Trash2 size={14} />
                   </button>

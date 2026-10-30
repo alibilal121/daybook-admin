@@ -5,7 +5,10 @@ import { ToastContainer } from 'react-toastify'
 import App from './App'
 import { LocaleProvider } from './contexts/LocaleContext'
 import './index.css'
+import '@fontsource-variable/lexend'
 import 'react-toastify/dist/ReactToastify.css'
+import './admin-theme.css'
+import './admin-polish.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

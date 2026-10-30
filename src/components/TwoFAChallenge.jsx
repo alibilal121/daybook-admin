@@ -1,9 +1,12 @@
+import { adminText, useAdminText } from "../i18n/adminText";
 import { useEffect, useState, useRef } from 'react';
 import { useLocale } from '../contexts/LocaleContext';
 import { toast } from 'react-toastify';
 import api from '../api/client';
 
 export default function TwoFAChallenge() {
+  useAdminText();
+
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState('');
@@ -23,23 +26,23 @@ export default function TwoFAChallenge() {
   const submit = async (e) => {
     e?.preventDefault?.();
     if (!code || code.length < 6) {
-      return toast.error('Enter the 6-digit code');
+      return toast.error(adminText('Enter the 6-digit code'));
     }
     setSubmitting(true);
     try {
       const res = await api.post('/admin/2fa/verify', { code });
       if (res.data?.token) {
         localStorage.setItem('admin_token', res.data.token);
-        toast.success('Verified');
+        toast.success(adminText('Verified'));
         setOpen(false);
         setCode('');
         // Reload so all queries retry with the new token
         setTimeout(() => window.location.reload(), 300);
       } else {
-        toast.error('Verification failed');
+        toast.error(adminText('Verification failed'));
       }
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Invalid code');
+      toast.error(adminText(err.response?.data?.error || 'Invalid code'));
     } finally {
       setSubmitting(false);
     }
@@ -77,7 +80,7 @@ export default function TwoFAChallenge() {
             className="w-full h-11 rounded-xl bg-emerald-600 text-white font-bold
                        hover:bg-emerald-700 disabled:opacity-50 transition"
           >
-            {submitting ? 'Verifying…' : 'Verify'}
+            {submitting ? adminText('Verifying…') : adminText('Verify')}
           </button>
 
           <button

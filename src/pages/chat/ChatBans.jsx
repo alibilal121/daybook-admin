@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useState, useMemo } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Search, ShieldCheck } from 'lucide-react';
@@ -8,6 +9,8 @@ import { Card, Button, Avatar, Skeleton, EmptyState, PageHeader, Input, Badge, C
 const fmt = (iso) => (iso ? new Date(iso).toLocaleString() : '—');
 
 export default function ChatBans() {
+  useAdminText();
+
   const { t } = useLocale();
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -20,7 +23,7 @@ export default function ChatBans() {
     try {
       const res = await api.get('/admin/chat/bans');
       setRows(Array.isArray(res.data) ? res.data : []);
-    } catch { toast.error('Failed to load bans'); }
+    } catch { toast.error(adminText('Failed to load bans')); }
     finally { setLoading(false); }
   };
 
@@ -41,10 +44,10 @@ export default function ChatBans() {
     setBusy(true);
     try {
       await api.delete(`/admin/chat/ban/${confirm.user_id}`);
-      toast.success('User unbanned');
+      toast.success(adminText('User unbanned'));
       setConfirm(null);
       load();
-    } catch { toast.error('Unban failed'); }
+    } catch { toast.error(adminText('Unban failed')); }
     finally { setBusy(false); }
   };
 
@@ -53,14 +56,14 @@ export default function ChatBans() {
   return (
     <div>
       <PageHeader
-        breadcrumbs={[{ label: 'Chat', href: '/chat' }, { label: 'Bans' }]}
-        title={t('admin.auto.banned_users')}
-        description={`${rows.length} user${rows.length === 1 ? '' : 's'} banned from chat`}
+        
+        title={adminText(t('admin.auto.banned_users'))}
+        description={adminText(`${rows.length} user${rows.length === 1 ? '' : 's'} banned from chat`)}
       />
 
       <div className="relative mb-5 max-w-md">
         <Search strokeWidth={1.75} className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-        <Input placeholder="Search by username, email, or reason…" value={search} onChange={e => setSearch(e.target.value)} className="!pl-9" />
+        <Input placeholder={adminText("Search by username, email, or reason…")} value={search} onChange={e => setSearch(e.target.value)} className="!pl-9" />
       </div>
 
       {loading ? (
@@ -81,8 +84,8 @@ export default function ChatBans() {
       ) : filtered.length === 0 ? (
         <EmptyState
           icon={ShieldCheck}
-          title={search ? 'No matching bans' : 'No banned users'}
-          description={search ? `Nothing matches "${search}"` : 'Everyone is behaving. 🎉'}
+          title={adminText(search ? 'No matching bans' : 'No banned users')}
+          description={adminText(search ? `Nothing matches "${search}"` : 'Everyone is behaving. 🎉')}
         />
       ) : (
         <Card padded={false}>
@@ -110,14 +113,14 @@ export default function ChatBans() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-5 py-3 text-xs">{r.reason || <span className="italic text-zinc-400">none</span>}</td>
+                    <td className="px-5 py-3 text-xs">{r.reason || <span className="italic text-zinc-400">{adminText("none")}</span>}</td>
                     <td className="px-5 py-3 text-xs text-zinc-600">{r.banned_by_username || '—'}</td>
                     <td className="px-5 py-3 text-xs text-zinc-500">{fmt(r.banned_at)}</td>
                     <td className="px-5 py-3 text-xs">
                       {!r.expires_at ? (
-                        <Badge tone="red">{t('admin.auto.never')}</Badge>
+                        <Badge tone="red">{adminText(t('admin.auto.never'))}</Badge>
                       ) : isExpired(r.expires_at) ? (
-                        <Badge tone="zinc">{t('admin.auto.expired')}</Badge>
+                        <Badge tone="zinc">{adminText(t('admin.auto.expired'))}</Badge>
                       ) : (
                         <span className="text-zinc-600">{fmt(r.expires_at)}</span>
                       )}
@@ -136,8 +139,8 @@ export default function ChatBans() {
 
       <ConfirmDialog
         open={!!confirm}
-        title={`Unban ${confirm?.username}?`}
-        description="They will be able to send messages again immediately."
+        title={adminText(`Unban ${confirm?.username}?`)}
+        description={adminText("They will be able to send messages again immediately.")}
         confirmLabel={busy ? 'Unbanning…' : 'Unban'}
         tone="primary"
         onConfirm={handleUnban}

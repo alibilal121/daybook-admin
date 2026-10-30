@@ -1,8 +1,10 @@
-import { useLocale } from '../../../contexts/LocaleContext';
+import { adminText, useAdminText } from "../../../i18n/adminText";
 // Simple per-template preview renderer.
 // The real game renderers come later in the student app; this is author feedback.
 
 export default function ItemPreview({ templateCode, payload, lang = 'en' }) {
+  useAdminText();
+
   const { t } = useLocale();
   if (!payload) return <div className="text-slate text-sm">{t('admin.auto.no_payload_yet')}</div>;
 
@@ -50,7 +52,7 @@ export default function ItemPreview({ templateCode, payload, lang = 'en' }) {
           <div className="text-base">{txt}</div>
           <ul className="text-xs text-slate space-y-1">
             {blanks.map((b, i) => (
-              <li key={i}>Blank {i + 1}: {(b.accepted_answers || []).map(a => g(a)).join(' / ')}</li>
+              <li key={i}>{adminText("Blank ")}{i + 1}: {(b.accepted_answers || []).map(a => g(a)).join(' / ')}</li>
             ))}
           </ul>
         </div>
@@ -75,8 +77,7 @@ export default function ItemPreview({ templateCode, payload, lang = 'en' }) {
               {right.map((x, i) => <li key={i} className="px-3 py-2 bg-emerald-50 rounded-lg text-sm">{x}</li>)}
             </ul>
           </div>
-          <div className="col-span-2 text-xs text-slate">
-            Pairs: {pairs.map(([a, b], i) => <span key={i} className="inline-block mr-2 bg-zinc-100 px-2 py-0.5 rounded">{a}→{b}</span>)}
+          <div className="col-span-2 text-xs text-slate">{adminText(" Pairs: ")}{pairs.map(([a, b], i) => <span key={i} className="inline-block mr-2 bg-zinc-100 px-2 py-0.5 rounded">{a}→{b}</span>)}
           </div>
         </div>
       );
@@ -112,8 +113,8 @@ export default function ItemPreview({ templateCode, payload, lang = 'en' }) {
           <ol className="space-y-2 list-decimal list-inside">
             {steps.map((s, i) => (
               <li key={i} className="border-l-2 border-sky-300 pl-3 text-sm">
-                <div className="font-semibold">{g(s.step_label) || `Step ${i + 1}`}</div>
-                <div className="text-xs text-slate">Accept: {(s.accepted_answers || []).map(a => g(a)).join(' / ')}</div>
+                <div className="font-semibold">{g(s.step_label) || `${adminText("Step ")}${i + 1}`}</div>
+                <div className="text-xs text-slate">{adminText("Accept: ")}{(s.accepted_answers || []).map(a => g(a)).join(' / ')}</div>
               </li>
             ))}
           </ol>
@@ -126,8 +127,7 @@ export default function ItemPreview({ templateCode, payload, lang = 'en' }) {
         <div className="space-y-2" dir={lang === 'ar' || lang === 'ku' ? 'rtl' : 'ltr'}>
           <div className="font-bold text-lg">{g(payload.title)}</div>
           <div className="text-xs text-slate">
-            ⏱ {payload.duration_seconds}s · {payload.item_ids?.length || 0} items
-          </div>
+            ⏱ {payload.duration_seconds}s · {payload.item_ids?.length || 0}{adminText(" items ")}</div>
         </div>
       );
     }

@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import api from '../../api/client';
@@ -5,6 +6,8 @@ import { toast } from 'react-toastify';
 import { Button, Input } from '../ui';
 
 export default function RenameGroupModal({ open, conv, onClose, onRenamed }) {
+  useAdminText();
+
   const { t } = useLocale();
   const [title, setTitle] = useState('');
   const [busy, setBusy] = useState(false);
@@ -16,14 +19,14 @@ export default function RenameGroupModal({ open, conv, onClose, onRenamed }) {
   if (!open) return null;
 
   const submit = async () => {
-    if (!title.trim()) return toast.error('Title cannot be empty');
+    if (!title.trim()) return toast.error(adminText('Title cannot be empty'));
     setBusy(true);
     try {
       await api.put(`/chat/conversations/${conv.id}`, { title: title.trim() });
-      toast.success('Group renamed');
+      toast.success(adminText('Group renamed'));
       onRenamed?.();
       onClose();
-    } catch (e) { toast.error(e.response?.data?.error || 'Failed to rename'); }
+    } catch (e) { toast.error(adminText(e.response?.data?.error || 'Failed to rename')); }
     finally { setBusy(false); }
   };
 
@@ -35,7 +38,7 @@ export default function RenameGroupModal({ open, conv, onClose, onRenamed }) {
         <Input value={title} onChange={e => setTitle(e.target.value)} maxLength={80} autoFocus className="mt-3" />
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose} disabled={busy}>{t('admin.auto.cancel')}</Button>
-          <Button onClick={submit} disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button>
+          <Button onClick={submit} disabled={busy}>{busy ? adminText('Saving…') : adminText('Save')}</Button>
         </div>
       </div>
     </div>

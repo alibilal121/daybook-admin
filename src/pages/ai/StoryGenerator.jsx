@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -5,7 +8,8 @@ import api from '../../api/client';
 import { toast } from 'react-toastify';
 
 export default function StoryGenerator() {
-  const { t } = useLocale();
+  useAdminText();
+
   const [topic, setTopic] = useState('ordering coffee');
   const [language, setLanguage] = useState('French');
   const [lines, setLines] = useState(6);
@@ -26,34 +30,30 @@ export default function StoryGenerator() {
         topic, language, lines, course_id: courseId || null,
       });
       setResult(res.data);
-      toast.success(`Generated ${res.data.lines.length} lines via ${res.data.provider}`);
+      toast.success(adminText(`Generated ${res.data.lines.length} lines via ${res.data.provider}`));
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Failed');
+      toast.error(adminText(err.response?.data?.error || 'Failed'));
     } finally { setLoading(false); }
   };
 
   const apply = async () => {
-    if (!courseId) return toast.error('Select a course first');
+    if (!courseId) return toast.error(adminText('Select a course first'));
     try {
       const res = await api.post('/admin/ai/apply/story', {
         course_id: courseId,
         title: result.title,
         lines: result.lines,
       });
-      toast.success(`Story saved (ID: ${res.data.story_id})`);
-    } catch (err) { toast.error('Failed to save'); }
+      toast.success(adminText(`Story saved (ID: ${res.data.story_id})`));
+    } catch (err) { toast.error(adminText('Failed to save')); }
   };
 
   return (
     <div>
-      <div className="text-sm text-slate mb-4">
-        <Link to="/ai" className="hover:text-blue-600">{t('admin.auto.ai_studio')}</Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">{t('admin.auto.story')}</span>
-      </div>
+      
 
-      <h2 className="text-2xl font-extrabold tracking-tight mb-2">{t('admin.auto.generate_story')}</h2>
-      <p className="text-sm text-slate mb-6">{t('admin.auto.create_a_dialogue_based_learning_story')}</p>
+      <PageTitle as="h2" className="text-2xl font-extrabold tracking-tight mb-2">{headingLabel(t('admin.auto.generate_story'))}</PageTitle>
+      
 
       <div className="bg-white rounded-2xl border border-line p-6 mb-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
@@ -77,9 +77,9 @@ export default function StoryGenerator() {
             <label className="block text-sm font-medium mb-1">{t('admin.auto.save_to_course')}</label>
             <select value={courseId} onChange={e => setCourseId(e.target.value)}
               className="w-full px-3 py-2 border rounded-lg">
-              <option value="">— Don't save yet —</option>
+              <option value="">{adminText("— Don't save yet —")}</option>
               {courses.map(c => (
-                <option key={c.id} value={c.id}>{c.icon} {c.name}</option>
+                <option key={c.id} value={c.id}>{adminText(c.icon)} {adminText(c.name)}</option>
               ))}
             </select>
           </div>
@@ -87,7 +87,7 @@ export default function StoryGenerator() {
 
         <button onClick={generate} disabled={loading}
           className="bg-pink-600 text-white px-6 py-2 rounded-lg hover:bg-pink-700 disabled:opacity-50">
-          {loading ? 'Generating…' : '✨ Generate Story'}
+          {actionLabel(loading ? adminText('Generating…') : adminText('✨ Generate Story'))}
         </button>
       </div>
 
@@ -96,15 +96,12 @@ export default function StoryGenerator() {
           <div className="flex justify-between items-center mb-4">
             <h3 className="font-semibold">
               {result.title}
-              <span className="ml-2 text-xs bg-zinc-100 text-slate px-2 py-1 rounded">
-                via {result.provider}
+              <span className="ml-2 text-xs bg-zinc-100 text-slate px-2 py-1 rounded">{adminText(" via ")}{result.provider}
               </span>
             </h3>
             {courseId && (
               <button onClick={apply}
-                className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 text-sm">
-                💾 Save Story
-              </button>
+                className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 text-sm">{actionLabel(adminText(" 💾 Save Story "))}</button>
             )}
           </div>
 

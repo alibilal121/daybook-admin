@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -17,12 +20,14 @@ const PAYOUT_LABEL = {
 };
 
 function RejectModal({ application, onClose, onConfirm }) {
+  useAdminText();
+
   const { t } = useLocale();
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const submit = async (e) => {
     e.preventDefault();
-    if (!reason.trim()) return toast.error('Reason required');
+    if (!reason.trim()) return toast.error(adminText('Reason required'));
     setBusy(true);
     try { await onConfirm(application.id, reason); }
     finally { setBusy(false); }
@@ -37,12 +42,12 @@ function RejectModal({ application, onClose, onConfirm }) {
         </div>
         <label className="block text-xs font-medium text-zinc-600 mb-1">{t('admin.auto.reason')}</label>
         <textarea value={reason} onChange={e => setReason(e.target.value)} rows={4}
-          placeholder={t('admin.auto.what_should_they_improve_before_re_applying')}
+          placeholder={adminText(t('admin.auto.what_should_they_improve_before_re_applying'))}
           className="w-full border rounded-lg p-2 text-sm mb-4" />
         <div className="flex gap-2 justify-end">
-          <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg border text-sm">{t('admin.auto.cancel')}</button>
+          <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg border text-sm">{actionLabel(t('admin.auto.cancel'))}</button>
           <button type="submit" disabled={busy} className="px-4 py-2 rounded-lg bg-rose-600 text-white hover:bg-rose-700 text-sm disabled:opacity-50">
-            {busy ? 'Rejecting…' : 'Confirm rejection'}
+            {actionLabel(busy ? adminText('Rejecting…') : adminText('Confirm rejection'))}
           </button>
         </div>
       </form>
@@ -51,6 +56,8 @@ function RejectModal({ application, onClose, onConfirm }) {
 }
 
 function DetailPanel({ id, onClose, onAction }) {
+  useAdminText();
+
   const { t } = useLocale();
   const [app, setApp] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -64,21 +71,21 @@ function DetailPanel({ id, onClose, onAction }) {
   useEffect(load, [id]);
 
   const approve = async () => {
-    if (!confirm(`Approve ${app.username} as a teacher?`)) return;
+    if (!confirm(adminText(`Approve ${app.username} as a teacher?`))) return;
     setBusy(true);
-    try { await approveApplication(app.id); toast.success('Approved'); onAction(); onClose(); }
-    catch (e) { toast.error(e.response?.data?.error || 'Failed'); }
+    try { await approveApplication(app.id); toast.success(adminText('Approved')); onAction(); onClose(); }
+    catch (e) { toast.error(adminText(e.response?.data?.error || 'Failed')); }
     finally { setBusy(false); }
   };
 
   const doReject = async (appId, reason) => {
-    try { await rejectApplication(appId, reason); toast.success('Rejected'); setRejectTarget(null); onAction(); onClose(); }
-    catch (e) { toast.error(e.response?.data?.error || 'Failed'); }
+    try { await rejectApplication(appId, reason); toast.success(adminText('Rejected')); setRejectTarget(null); onAction(); onClose(); }
+    catch (e) { toast.error(adminText(e.response?.data?.error || 'Failed')); }
   };
 
   if (loading) return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-xl max-w-2xl w-full p-8" onClick={e => e.stopPropagation()}>Loading…</div>
+      <div className="bg-white rounded-xl max-w-2xl w-full p-8" onClick={e => e.stopPropagation()}>{adminText("Loading…")}</div>
     </div>
   );
   if (!app) return null;
@@ -89,10 +96,10 @@ function DetailPanel({ id, onClose, onAction }) {
         <div className="bg-white w-full max-w-2xl md:rounded-2xl overflow-hidden flex flex-col max-h-screen" onClick={e => e.stopPropagation()}>
           <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-200 shrink-0">
             <div>
-              <h3 className="font-semibold">Application from {app.username}</h3>
-              <div className="text-xs text-zinc-500 mt-0.5">{app.email} · submitted {new Date(app.submitted_at).toLocaleDateString()}</div>
+              <h3 className="font-semibold">{adminText("Application from ")}{app.username}</h3>
+              <div className="text-xs text-zinc-500 mt-0.5">{app.email}{adminText(" · submitted ")}{new Date(app.submitted_at).toLocaleDateString()}</div>
             </div>
-            <span className={`text-xs px-2 py-1 rounded-full border ${STATUS_BADGE[app.status]}`}>{app.status}</span>
+            <span className={`text-xs px-2 py-1 rounded-full border ${STATUS_BADGE[app.status]}`}>{adminText(app.status)}</span>
           </div>
 
           <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
@@ -165,12 +172,10 @@ function DetailPanel({ id, onClose, onAction }) {
             <div className="border-t border-zinc-200 px-6 py-4 flex gap-2 justify-end shrink-0">
               <button onClick={() => setRejectTarget(app)} disabled={busy}
                 className="px-4 py-2 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 inline-flex items-center gap-2 disabled:opacity-50">
-                <UserX size={14} /> Reject
-              </button>
+                <UserX size={14} />{actionLabel(adminText(" Reject "))}</button>
               <button onClick={approve} disabled={busy}
                 className="px-5 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 inline-flex items-center gap-2 disabled:opacity-50">
-                <UserCheck size={14} /> Approve
-              </button>
+                <UserCheck size={14} />{actionLabel(adminText(" Approve "))}</button>
             </div>
           )}
         </div>
@@ -188,6 +193,8 @@ function DetailPanel({ id, onClose, onAction }) {
 }
 
 export default function Applications() {
+  useAdminText();
+
   const { t } = useLocale();
   const [tab, setTab] = useState('pending');
   const [rows, setRows] = useState([]);
@@ -201,7 +208,7 @@ export default function Applications() {
       getApplications({ status: tab }),
       getApplicationStats().catch(() => ({ pending: 0, approved: 0, rejected: 0 })),
     ]).then(([r, s]) => { setRows(r); setStats(s); })
-      .catch(() => toast.error('Failed'))
+      .catch(() => toast.error(adminText('Failed')))
       .finally(() => setLoading(false));
   };
   useEffect(load, [tab]);
@@ -210,8 +217,8 @@ export default function Applications() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.teacher_applications')}</h2>
-          <p className="text-sm text-zinc-500 mt-1">{t('admin.auto.review_and_approve_teachers_who_want_to_sell_on_the_marketpl')}</p>
+          <PageTitle as="h2" className="text-2xl font-extrabold tracking-tight">{headingLabel(t('admin.auto.teacher_applications'))}</PageTitle>
+          
         </div>
       </div>
 
@@ -226,17 +233,17 @@ export default function Applications() {
             className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px transition inline-flex items-center gap-1.5 ${
               tab === t.id ? 'border-blue-600 text-blue-700' : 'border-transparent text-zinc-500 hover:text-zinc-800'
             }`}>
-            {t.icon && <t.icon size={14} />}
-            {t.label}
+            {actionLabel(t.icon && <t.icon size={14} />)}
+            {actionLabel(adminText(t.label))}
           </button>
         ))}
       </div>
 
-      {loading ? <div className="p-8 text-zinc-400">Loading…</div> :
+      {loading ? <div className="p-8 text-zinc-400">{adminText("Loading…")}</div> :
        rows.length === 0 ? (
         <div className="bg-white rounded-xl border border-zinc-200 p-12 text-center">
           <Mail size={40} className="mx-auto text-zinc-300 mb-4" />
-          <div className="text-zinc-500 font-medium">No {tab !== 'all' ? tab : ''} applications</div>
+          <div className="text-zinc-500 font-medium">{adminText("No ")}{tab !== 'all' ? tab : ''}{adminText(" applications")}</div>
           <div className="text-sm text-zinc-400 mt-1">{t('admin.auto.new_teacher_applications_will_appear_here_for_review')}</div>
         </div>
       ) : (
@@ -264,12 +271,12 @@ export default function Applications() {
                   <td className="px-4 py-3 text-zinc-600">{a.grade_levels || '—'}</td>
                   <td className="px-4 py-3 text-xs text-zinc-600">{PAYOUT_LABEL[a.payout_method] || '—'}</td>
                   <td className="px-4 py-3">
-                    <span className={`inline-block text-[10px] px-2 py-0.5 rounded-full border ${STATUS_BADGE[a.status]}`}>{a.status}</span>
+                    <span className={`inline-block text-[10px] px-2 py-0.5 rounded-full border ${STATUS_BADGE[a.status]}`}>{adminText(a.status)}</span>
                   </td>
                   <td className="px-4 py-3 text-xs text-zinc-500">{new Date(a.submitted_at).toLocaleDateString()}</td>
                   <td className="px-4 py-3 text-end">
                     <button onClick={() => setDetailId(a.id)} className="text-xs px-3 py-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 inline-flex items-center gap-1">
-                      <FileText size={11} />{t('admin.auto.review')}</button>
+                      <FileText size={11} />{actionLabel(t('admin.auto.review'))}</button>
                   </td>
                 </tr>
               ))}

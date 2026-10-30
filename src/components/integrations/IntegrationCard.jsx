@@ -1,18 +1,21 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { Check, X, AlertTriangle } from 'lucide-react';
 import { useLocale } from '../../contexts/LocaleContext';
 
 export function IntegrationHeader({ title, description, enabled, onToggle, saving, onSave }) {
+  useAdminText();
+
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{title}</h1>
-        <p className="mt-1 text-sm text-zinc-500">{description}</p>
+        <p className="mt-1 text-sm text-zinc-500">{adminText(description)}</p>
       </div>
       <div className="flex items-center gap-3">
         {onToggle && (
           <label className="flex cursor-pointer items-center gap-2 text-sm">
             <span className={`text-xs font-medium ${enabled ? 'text-emerald-700' : 'text-zinc-500'}`}>
-              {enabled ? 'Enabled' : 'Disabled'}
+              {enabled ? adminText('Enabled') : adminText('Disabled')}
             </span>
             <input
               type="checkbox"
@@ -28,7 +31,7 @@ export function IntegrationHeader({ title, description, enabled, onToggle, savin
             disabled={saving}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
           >
-            {saving ? 'Saving…' : 'Save changes'}
+            {saving ? adminText('Saving…') : adminText('Save changes')}
           </button>
         )}
       </div>
@@ -37,6 +40,8 @@ export function IntegrationHeader({ title, description, enabled, onToggle, savin
 }
 
 export function SettingsSection({ title, children }) {
+  useAdminText();
+
   return (
     <div className="mb-6 rounded-xl border border-zinc-200 bg-white p-5">
       {title && <h2 className="mb-4 text-sm font-semibold text-zinc-900">{title}</h2>}
@@ -46,11 +51,13 @@ export function SettingsSection({ title, children }) {
 }
 
 export function Field({ label, hint, children }) {
+  useAdminText();
+
   return (
     <div>
       <label className="mb-1.5 flex items-center justify-between text-xs font-medium text-zinc-700">
-        <span>{label}</span>
-        {hint && <span className="text-[10px] font-normal text-zinc-400">{hint}</span>}
+        <span>{adminText(label)}</span>
+        {hint && <span className="text-[10px] font-normal text-zinc-400">{adminText(hint)}</span>}
       </label>
       {children}
     </div>
@@ -58,6 +65,8 @@ export function Field({ label, hint, children }) {
 }
 
 export function Input(props) {
+  useAdminText();
+
   return (
     <input
       {...props}
@@ -67,6 +76,8 @@ export function Input(props) {
 }
 
 export function StatusPill({ enabled, configured }) {
+  useAdminText();
+
   const { t } = useLocale();
   if (!configured) {
     return (
@@ -82,8 +93,6 @@ export function StatusPill({ enabled, configured }) {
   }
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-200">
-      <Check className="h-3 w-3" />
-      Active
-    </span>
+      <Check className="h-3 w-3" />{adminText(" Active ")}</span>
   );
 }

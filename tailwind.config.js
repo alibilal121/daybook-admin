@@ -24,7 +24,7 @@ export default {
         accent:  '#F97316',
       },
       fontFamily: {
-        sans: ['Rubik', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['var(--admin-font-ui)', 'system-ui', 'sans-serif'],
       },
     },
   },

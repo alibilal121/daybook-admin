@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../../i18n/adminText";
 import ExerciseCard from './ExerciseCard';
 
 /**
@@ -12,13 +13,15 @@ export default function LessonCanvas({
   onMove,
   onTypeChange,
 }) {
+  useAdminText();
+
   return (
     <div className="flex-1 overflow-y-auto bg-zinc-50/50 p-4">
       <div className="max-w-3xl mx-auto space-y-3">
         {exercises.length === 0 ? (
           <div className="text-center py-16 border-2 border-dashed border-zinc-200 rounded-xl bg-white">
-            <p className="text-sm text-zinc-500">No exercises yet.</p>
-            <p className="text-xs text-zinc-400 mt-1">Click a type on the left to add the first one.</p>
+            <p className="text-sm text-zinc-500">{adminText("No exercises yet.")}</p>
+            <p className="text-xs text-zinc-400 mt-1">{adminText("Click a type on the left to add the first one.")}</p>
           </div>
         ) : (
           exercises.map((ex, i) => (

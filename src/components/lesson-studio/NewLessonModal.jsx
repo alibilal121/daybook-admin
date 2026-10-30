@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useState, useEffect, useRef } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useNavigate } from 'react-router-dom';
@@ -26,6 +27,8 @@ const SUBJECTS_BY_GRADE_CODE = {
 };
 
 export default function NewLessonModal({ onClose, defaultUnitId = '' }) {
+  useAdminText();
+
   const { t } = useLocale();
   const nav = useNavigate();
   const [units, setUnits] = useState([]);
@@ -45,7 +48,6 @@ export default function NewLessonModal({ onClose, defaultUnitId = '' }) {
     estimated_minutes: 10,
     rank_order: 0,
   });
-  const [activeTitleLang, setActiveTitleLang] = useState('ar');
 
   const [cascade, setCascade] = useState({
     stage_id: '', grade_id: '', subject_id: '', term_id: '',
@@ -162,7 +164,6 @@ export default function NewLessonModal({ onClose, defaultUnitId = '' }) {
       setForm(f => ({
         ...f,
         code: f.code || `l${n}`,
-        title_en: f.title_en || `Lesson ${n}`,
         title_ar: f.title_ar || `الدرس ${n}`,
       }));
     }).catch(() => {});
@@ -175,7 +176,7 @@ export default function NewLessonModal({ onClose, defaultUnitId = '' }) {
       const selectedUnitObj = units.find(u => u.id === form.unit_id);
       const resolvedTermId = selectedUnitObj?.term_id || cascade.term_id || null;
       if (!resolvedTermId) {
-        toast.error('Pick a Term (or a Unit) — subject is required');
+        toast.error(adminText('Pick a Term (or a Unit) — subject is required'));
         setLoading(false);
         return;
       }
@@ -184,30 +185,30 @@ export default function NewLessonModal({ onClose, defaultUnitId = '' }) {
         unit_id: form.unit_id || null,
         term_id: resolvedTermId,
         code: form.code || idToUse.replace('lesson-', ''),
-        title_en: form.title_en || null,
+        title_en: null,
         title_ar: form.title_ar || null,
-        title_ku: form.title_ku || null,
+        title_ku: null,
         estimated_minutes: form.estimated_minutes,
         rank_order: form.rank_order,
         status: 'draft',
       };
       const created = await crud('lessons').create(body);
       console.log('[NewLessonModal] create returned:', created);
-      toast.success('Lesson created — opening studio');
+      toast.success(adminText('Lesson created — opening studio'));
       nav(`/curriculum/lessons/${created?.id || idToUse}/content`);
       onClose();
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Create failed');
+      toast.error(adminText(e.response?.data?.error || 'Create failed'));
       setLoading(false);
     }
   };
 
   const save = async () => {
-    if (!form.title_en && !form.title_ar && !form.title_ku) return toast.error('Enter at least one title');
-    if (!manualId) return toast.error('Click "Auto" or type an ID');
+    if (!form.title_ar) return toast.error(adminText('Enter at least one title'));
+    if (!manualId) return toast.error(adminText('Click "Auto" or type an ID'));
     const selectedUnitObj = units.find(u => u.id === form.unit_id);
     const resolvedTermId = selectedUnitObj?.term_id || cascade.term_id || null;
-    if (!resolvedTermId) return toast.error('Pick a Term — subject is required');
+    if (!resolvedTermId) return toast.error(adminText('Pick a Term — subject is required'));
 
     console.log('[NewLessonModal] save clicked, manualId =', manualId);
     setLoading(true);
@@ -231,7 +232,7 @@ export default function NewLessonModal({ onClose, defaultUnitId = '' }) {
       }
       await doCreate(manualId);
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Create failed');
+      toast.error(adminText(e.response?.data?.error || 'Create failed'));
       setLoading(false);
     }
   };
@@ -264,9 +265,9 @@ export default function NewLessonModal({ onClose, defaultUnitId = '' }) {
   const label = (n) => n.name || n.name_en || n.title || n.title_en || n.code || n.id;
 
   const idStatusBadge = () => {
-    if (idStatus === 'checking') return <span className="text-xs text-zinc-400">checking…</span>;
-    if (idStatus === 'available') return <span className="text-xs text-emerald-600">✓ available</span>;
-    if (idStatus === 'taken') return <span className="text-xs text-red-600">✗ already used</span>;
+    if (idStatus === 'checking') return <span className="text-xs text-zinc-400">{adminText("checking…")}</span>;
+    if (idStatus === 'available') return <span className="text-xs text-emerald-600">{adminText("✓ available")}</span>;
+    if (idStatus === 'taken') return <span className="text-xs text-red-600">{adminText("✗ already used")}</span>;
     return null;
   };
 
@@ -289,8 +290,8 @@ export default function NewLessonModal({ onClose, defaultUnitId = '' }) {
                     onChange={(e) => setCascadeAndReset('stage_id', e.target.value)}
                     className="w-full h-10 px-3 rounded-lg border border-zinc-200 bg-white text-sm"
                   >
-                    <option value="">— all —</option>
-                    {stages.map(st => <option key={st.id} value={st.id}>{label(st)}</option>)}
+                    <option value="">{adminText("— all —")}</option>
+                    {stages.map(st => <option key={st.id} value={st.id}>{adminText(label(st))}</option>)}
                   </select>
                 </div>
                 <div>
@@ -300,8 +301,8 @@ export default function NewLessonModal({ onClose, defaultUnitId = '' }) {
                     onChange={(e) => setCascadeAndReset('grade_id', e.target.value)}
                     className="w-full h-10 px-3 rounded-lg border border-zinc-200 bg-white text-sm"
                   >
-                    <option value="">— all —</option>
-                    {gradeOptions.map(g => <option key={g.id} value={g.id}>{label(g)}</option>)}
+                    <option value="">{adminText("— all —")}</option>
+                    {gradeOptions.map(g => <option key={g.id} value={g.id}>{adminText(label(g))}</option>)}
                   </select>
                 </div>
               </div>
@@ -314,8 +315,8 @@ export default function NewLessonModal({ onClose, defaultUnitId = '' }) {
                     onChange={(e) => setCascadeAndReset('subject_id', e.target.value)}
                     className="w-full h-10 px-3 rounded-lg border border-zinc-200 bg-white text-sm"
                   >
-                    <option value="">— all —</option>
-                    {subjectOptions.map(sub => <option key={sub.id} value={sub.id}>{label(sub)}</option>)}
+                    <option value="">{adminText("— all —")}</option>
+                    {subjectOptions.map(sub => <option key={sub.id} value={sub.id}>{adminText(label(sub))}</option>)}
                   </select>
                 </div>
                 <div>
@@ -325,8 +326,8 @@ export default function NewLessonModal({ onClose, defaultUnitId = '' }) {
                     onChange={(e) => setCascadeAndReset('term_id', e.target.value)}
                     className="w-full h-10 px-3 rounded-lg border border-zinc-200 bg-white text-sm"
                   >
-                    <option value="">— all —</option>
-                    {termOptionsBase.map(t => <option key={t.id} value={t.id}>{label(t)}</option>)}
+                    <option value="">{adminText("— all —")}</option>
+                    {termOptionsBase.map(t => <option key={t.id} value={t.id}>{adminText(label(t))}</option>)}
                   </select>
                 </div>
               </div>
@@ -339,7 +340,7 @@ export default function NewLessonModal({ onClose, defaultUnitId = '' }) {
                   className="w-full h-10 px-3 rounded-lg border border-zinc-200 bg-white text-sm"
                 >
                   <option value="">— بدون وحدة / No unit —</option>
-                  {unitOptions.map(u => <option key={u.id} value={u.id}>{label(u)}</option>)}
+                  {unitOptions.map(u => <option key={u.id} value={u.id}>{adminText(label(u))}</option>)}
                 </select>
               </div>
 
@@ -363,7 +364,7 @@ export default function NewLessonModal({ onClose, defaultUnitId = '' }) {
                   type="text"
                   value={manualId}
                   onChange={(e) => setManualId(e.target.value)}
-                  placeholder="lesson-g1-arabic-2-1-1"
+                  placeholder={adminText("lesson-g1-arabic-2-1-1")}
                   className="flex-1 h-10 px-3 rounded-lg border border-zinc-200 text-sm font-mono"
                 />
                 <button
@@ -377,37 +378,11 @@ export default function NewLessonModal({ onClose, defaultUnitId = '' }) {
             </div>
 
             <div>
-              <label className="text-xs font-medium text-zinc-700 block mb-1">{t('admin.auto.title_pick_language')}</label>
-              <div className="flex gap-1.5 mb-2">
-                {['ar', 'en', 'ku'].map(L => (
-                  <button
-                    key={L}
-                    type="button"
-                    onClick={() => setActiveTitleLang(L)}
-                    className={
-                      'flex-1 h-9 rounded-lg border text-sm font-medium transition-colors ' +
-                      (activeTitleLang === L
-                        ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
-                        : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50')
-                    }
-                  >
-                    {L === 'ar' ? 'ع Arabic' : L === 'en' ? 'EN English' : 'KU کوردی'}
-                  </button>
-                ))}
-              </div>
-              <input
-                type="text"
-                value={form['title_' + activeTitleLang] || ''}
-                onChange={(e) => setForm({ ...form, ['title_' + activeTitleLang]: e.target.value })}
-                placeholder={
-                  activeTitleLang === 'ar' ? 'سورة الفاتحة' :
-                  activeTitleLang === 'en' ? 'Surah Al-Fatihah' :
-                  'سورەتی فاتیحە'
-                }
-                dir={activeTitleLang === 'ar' || activeTitleLang === 'ku' ? 'rtl' : 'ltr'}
-                className="w-full h-10 px-3 rounded-lg border border-zinc-200 text-sm"
-              />
-              <p className="mt-1 text-xs text-zinc-500">{t('admin.auto.fill_at_least_one_language_others_can_be_added_later_in_the_')}</p>
+              <label className="text-xs font-medium text-zinc-700 block mb-1">عنوان الدرس</label>
+              <input type="text" value={form.title_ar || ''}
+                onChange={(e) => setForm({ ...form, title_ar: e.target.value })}
+                placeholder="عنوان الدرس" dir="rtl"
+                className="w-full h-10 px-3 rounded-lg border border-zinc-200 text-sm" />
             </div>
 
             <div className="grid grid-cols-3 gap-3">
@@ -443,9 +418,7 @@ export default function NewLessonModal({ onClose, defaultUnitId = '' }) {
           </div>
 
           <div className="p-4 border-t border-zinc-200 flex items-center justify-end gap-2 bg-zinc-50 rounded-b-2xl">
-            <button onClick={onClose} className="px-4 py-2 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-sm">
-              Cancel
-            </button>
+            <button onClick={onClose} className="px-4 py-2 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-sm">{adminText(" Cancel ")}</button>
             {(() => {
               const selectedUnitObj = units.find(u => u.id === form.unit_id);
               const resolvedTermId = selectedUnitObj?.term_id || cascade.term_id || null;
@@ -454,10 +427,10 @@ export default function NewLessonModal({ onClose, defaultUnitId = '' }) {
                 <button
                   onClick={save}
                   disabled={!canCreate}
-                  title={!resolvedTermId ? 'Pick a Term first' : ''}
+                  title={adminText(!resolvedTermId ? 'Pick a Term first' : '')}
                   className="px-5 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed"
                 >
-                  {loading ? 'Creating…' : 'Create & edit content'}
+                  {loading ? adminText('Creating…') : adminText('Create & edit content')}
                 </button>
               );
             })()}
@@ -472,18 +445,15 @@ export default function NewLessonModal({ onClose, defaultUnitId = '' }) {
               <h3 className="font-semibold text-lg">{t('admin.auto.lesson_id_already_exists')}</h3>
             </div>
             <div className="p-5 space-y-4 text-sm">
-              <p>
-                The ID{' '}
+              <p>{adminText(" The ID")}{' '}
                 <span className="font-mono text-xs bg-zinc-100 px-1.5 py-0.5 rounded">
                   {collision.lessonId}
-                </span>{' '}
-                is already taken.
-              </p>
+                </span>{' '}{adminText(" is already taken. ")}</p>
               {collision.existingLesson && (
                 <div className="rounded-lg border border-zinc-200 p-3 text-xs space-y-1 bg-zinc-50">
                   <div className="text-zinc-500">{t('admin.auto.existing_lesson')}</div>
                   <div className="font-medium text-sm">
-                    {collision.existingLesson.title_en || collision.existingLesson.title_ar || '(no title)'}
+                    {collision.existingLesson.title_en || collision.existingLesson.title_ar || adminText('(no title)')}
                   </div>
                   <div className="text-zinc-500">{t('admin.auto.unit')}<span className="font-mono">{collision.existingLesson.unit_id}</span>
                   </div>
@@ -508,9 +478,7 @@ export default function NewLessonModal({ onClose, defaultUnitId = '' }) {
               <button
                 onClick={handleCancelCollision}
                 className="w-full px-4 py-2 rounded-lg text-zinc-500 text-xs hover:text-zinc-800"
-              >
-                Cancel
-              </button>
+              >{adminText(" Cancel ")}</button>
             </div>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../../i18n/adminText";
 import { useState } from 'react';
 import { toast } from 'react-toastify';
 import { X, Upload, FileText, Check, Loader2, AlertTriangle } from 'lucide-react';
@@ -5,6 +6,8 @@ import api from '../../../api/client';
 import { useLocale } from '../../../contexts/LocaleContext';
 
 export default function ImportModal({ onClose, onImported }) {
+  useAdminText();
+
   const { t } = useLocale();
   const [json, setJson] = useState('');
   const [parsed, setParsed] = useState(null);
@@ -21,7 +24,7 @@ export default function ImportModal({ onClose, onImported }) {
   };
 
   const validate = (text) => {
-    setError(null); setParsed(null); setResult(null);
+    setError(adminText(null)); setParsed(null); setResult(null);
     try {
       const obj = JSON.parse(text);
       if (!obj.course) throw new Error('Missing "course" key at top level');
@@ -36,21 +39,21 @@ export default function ImportModal({ onClose, onImported }) {
           a + (u.lessons || []).reduce((b, l) => b + (l.exercises || []).length, 0), 0),
       });
     } catch (err) {
-      setError(err.message);
+      setError(adminText(err.message));
     }
   };
 
   const handleImport = async () => {
-    if (!parsed) return toast.error(t('admin.studio.parseError'));
+    if (!parsed) return toast.error(adminText(t('admin.studio.parseError')));
     setImporting(true);
     try {
       const obj = JSON.parse(json);
       const res = await api.post('/admin/learning/courses/import', obj);
-      toast.success(t('admin.studio.importComplete'));
+      toast.success(adminText(t('admin.studio.importComplete')));
       setResult(res.data);
       onImported?.(res.data?.course_id);
     } catch (err) {
-      toast.error(err.response?.data?.error || t('admin.studio.createFailed'));
+      toast.error(adminText(err.response?.data?.error || t('admin.studio.createFailed')));
     } finally {
       setImporting(false);
     }
@@ -89,7 +92,7 @@ export default function ImportModal({ onClose, onImported }) {
                 value={json}
                 onChange={(e) => { setJson(e.target.value); validate(e.target.value); }}
                 rows={14}
-                placeholder='{"course": {"name": "...", "units": [...]}}'
+                placeholder={adminText("{\"course\": {\"name\": \"...\", \"units\": [...]}}")}
                 className="w-full px-3 py-2 border border-zinc-200 rounded-lg text-xs font-mono resize-none"
               />
             </div>
@@ -111,11 +114,11 @@ export default function ImportModal({ onClose, onImported }) {
                   <Check size={14} className="text-emerald-600" /> {t('admin.studio.previewHeader')}
                 </div>
                 <div className="space-y-2 text-sm">
-                  <Row label={t('admin.studio.courseName')} value={parsed.name} />
-                  <Row label={t('admin.studio.language')} value={parsed.language} />
-                  <Row label={t('admin.studio.unitsHeader')} value={parsed.units} />
-                  <Row label={t('admin.studio.lessonsHeader')} value={parsed.lessons} />
-                  <Row label={t('admin.studio.exercisesCount', { n: '' })} value={parsed.exercises} />
+                  <Row label={adminText(t('admin.studio.courseName'))} value={parsed.name} />
+                  <Row label={adminText(t('admin.studio.language'))} value={parsed.language} />
+                  <Row label={adminText(t('admin.studio.unitsHeader'))} value={parsed.units} />
+                  <Row label={adminText(t('admin.studio.lessonsHeader'))} value={parsed.lessons} />
+                  <Row label={adminText(t('admin.studio.exercisesCount', { n: '' }))} value={parsed.exercises} />
                 </div>
                 <button onClick={handleImport} disabled={importing}
                   className="w-full mt-5 inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-lg font-semibold text-sm disabled:opacity-50">
@@ -156,9 +159,11 @@ export default function ImportModal({ onClose, onImported }) {
 }
 
 function Row({ label, value }) {
+  useAdminText();
+
   return (
     <div className="flex justify-between py-1.5 border-b border-zinc-100 last:border-0">
-      <span className="text-xs text-zinc-500">{label}</span>
+      <span className="text-xs text-zinc-500">{adminText(label)}</span>
       <span className="text-xs font-semibold text-zinc-800">{value}</span>
     </div>
   );

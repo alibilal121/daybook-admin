@@ -11,6 +11,7 @@ const esc = (s) => String(s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;
 
 /* ─── Shell ─────────────────────────────────────────────── */
 function buildShell(cfg) {
+  if (cfg.heroLayout === 'raw') return cfg.heroHtml || '';
   const objectives = (cfg.objectives||[]).map(o => `<li>${esc(o)}</li>`).join('');
   const meta = [cfg.duration, cfg.pageRef, cfg.activityCount].filter(Boolean)
     .map(m => `<span>${esc(m)}</span>`).join('');
@@ -322,6 +323,7 @@ export function compile({ shell = {}, patterns = [] } = {}) {
       parts.push(buildSectionHead(sectionN, p.title, p.tags));
       continue;
     }
+    if (p.type === 'raw') { parts.push(p.html||''); continue; }
     if (p.type === 'slot') {
       parts.push(`<div class="ph-slot"><p>${esc(p.text||'')}</p></div>`);
       continue;

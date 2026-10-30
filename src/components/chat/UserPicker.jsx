@@ -1,9 +1,12 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useState, useMemo } from 'react';
 import { Search, X, Check } from 'lucide-react';
 import api from '../../api/client';
 import { Avatar, Skeleton } from '../ui';
 
 export default function UserPicker({ selected = [], onChange, exclude = [] }) {
+  useAdminText();
+
   const [query, setQuery] = useState('');
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -68,7 +71,7 @@ export default function UserPicker({ selected = [], onChange, exclude = [] }) {
           type="text"
           value={query}
           onChange={e => setQuery(e.target.value)}
-          placeholder="Search by name, email, or ID…"
+          placeholder={adminText("Search by name, email, or ID…")}
           className="h-9 w-full rounded-lg border border-zinc-200 bg-white pl-9 pr-3 text-sm placeholder:text-zinc-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
         />
       </div>
@@ -85,7 +88,7 @@ export default function UserPicker({ selected = [], onChange, exclude = [] }) {
           </div>
         ) : visible.length === 0 ? (
           <div className="px-3 py-6 text-center text-xs text-zinc-400">
-            {query ? `No users match "${query}"` : 'No users available.'}
+            {query ? `${adminText("No users match \"")}${query}"` : adminText('No users available.')}
           </div>
         ) : (
           <ul className="divide-y divide-zinc-100">
@@ -101,7 +104,7 @@ export default function UserPicker({ selected = [], onChange, exclude = [] }) {
                     <Avatar name={u.username || u.email} size="sm" />
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-medium text-zinc-900">{u.username || '—'}</div>
-                      <div className="truncate text-xs text-zinc-500">{u.email || `ID ${u.id}`}</div>
+                      <div className="truncate text-xs text-zinc-500">{u.email || `${adminText("ID ")}${u.id}`}</div>
                     </div>
                     {isSelected && <Check className="h-4 w-4 shrink-0 text-emerald-600" />}
                   </button>

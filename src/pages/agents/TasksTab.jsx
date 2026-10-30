@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useId, useMemo, useRef, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { REPO_LIST, SIZES, SIZE_HELP, newIssueUrl, issueBody, ghUrl } from './hubData';
@@ -13,6 +16,8 @@ const cleanIssueLink = (raw) => {
 const startOfDay = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
 
 export default function TasksTab({ agents, tasks, addTask, patchTask, initialAgent, error, remoteMode }) {
+  useAdminText();
+
   const first = agents.find((a) => a.agent === initialAgent) || agents.find((a) => a.pilot) || agents[0];
   const [agentId, setAgentId] = useState(first.agent);
   const [repo, setRepo] = useState('');
@@ -65,57 +70,53 @@ export default function TasksTab({ agents, tasks, addTask, patchTask, initialAge
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,26rem)_1fr]">
       <div className="rounded-2xl border border-line bg-white p-4 space-y-3 h-fit">
-        <h2 className="font-semibold">New task</h2>
-        <div className="block text-sm"><label htmlFor={ids.agent}>Agent</label>
+        <PageTitle as="h2" className="font-semibold">{headingLabel(adminText("New task"))}</PageTitle>
+        <div className="block text-sm"><label htmlFor={ids.agent}>{adminText("Agent")}</label>
           <select id={ids.agent} value={agentId} onChange={(e) => { setAgentId(e.target.value); setRepo(''); }} className="mt-1 w-full rounded-lg border border-line px-2 py-1.5">
-            {agents.map((a) => <option key={a.agent} value={a.agent}>{a.emoji} {a.name.replace(/^F\d+\s+/, '')} ({a.agent})</option>)}
+            {agents.map((a) => <option key={a.agent} value={a.agent}>{adminText(a.emoji)} {adminText(a.name.replace(/^F\d+\s+/, ''))} ({adminText(a.agent)})</option>)}
           </select>
         </div>
-        <div className="block text-sm"><label htmlFor={ids.repo}>Repository</label>
+        <div className="block text-sm"><label htmlFor={ids.repo}>{adminText("Repository")}</label>
           <select id={ids.repo} value={useRepo} onChange={(e) => setRepo(e.target.value)} className="mt-1 w-full rounded-lg border border-line px-2 py-1.5">
-            {REPO_LIST.map((r) => <option key={r} value={r}>{r}{repos.includes(r) ? '' : ' (not in its repos)'}</option>)}
+            {REPO_LIST.map((r) => <option key={r} value={r}>{adminText(r)}{adminText(repos.includes(r) ? '' : ' (not in its repos)')}</option>)}
           </select>
         </div>
-        <div className="block text-sm"><label htmlFor={ids.title}>Title</label>
-          <input id={ids.title} value={title} onChange={(e) => setTitle(e.target.value)} className="mt-1 w-full rounded-lg border border-line px-2 py-1.5" placeholder="What should it do?" />
+        <div className="block text-sm"><label htmlFor={ids.title}>{adminText("Title")}</label>
+          <input id={ids.title} value={title} onChange={(e) => setTitle(e.target.value)} className="mt-1 w-full rounded-lg border border-line px-2 py-1.5" placeholder={adminText("What should it do?")} />
         </div>
-        <div className="block text-sm"><label htmlFor={ids.body}>Details</label>
-          <textarea dir="auto" id={ids.body} value={body} onChange={(e) => setBody(e.target.value)} rows={4} className="mt-1 w-full rounded-lg border border-line px-2 py-1.5" placeholder="Files, expected result, how to check" />
+        <div className="block text-sm"><label htmlFor={ids.body}>{adminText("Details")}</label>
+          <textarea dir="auto" id={ids.body} value={body} onChange={(e) => setBody(e.target.value)} rows={4} className="mt-1 w-full rounded-lg border border-line px-2 py-1.5" placeholder={adminText("Files, expected result, how to check")} />
         </div>
         <div>
-          <div className="text-sm mb-1" id={ids.size}>Size (points)</div>
+          <div className="text-sm mb-1" id={ids.size}>{adminText("Size (points)")}</div>
           <div className="flex flex-wrap gap-1.5" role="group" aria-labelledby={ids.size}>
             {SIZES.map((s) => (
               <button key={s} type="button" aria-pressed={size === s} onClick={() => setSize(s)} className={`rounded-lg border px-3 py-1.5 text-sm ${size === s ? 'border-teal-700 bg-teal-50 font-semibold' : 'border-line bg-white'}`}>
-                {s} <span className="text-xs text-slate">{SIZE_HELP[s]}</span>
+                {actionLabel(s)} <span className="text-xs text-slate">{SIZE_HELP[s]}</span>
               </button>
             ))}
           </div>
         </div>
-        <div className={`rounded-lg border px-3 py-2 text-sm ${overPoints || overCount ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-line bg-stone-50'}`}>
-          Today for this agent: {today.length} task(s) planned, {pointsPlanned}/{agent.points} points with this one, {countPlanned}/5 tasks.
-          {(overPoints || overCount) && <div className="font-medium mt-0.5">Over budget: better leave it for tomorrow.</div>}
+        <div className={`rounded-lg border px-3 py-2 text-sm ${overPoints || overCount ? 'border-amber-300 bg-amber-50 text-amber-900' : 'border-line bg-stone-50'}`}>{adminText(" Today for this agent: ")}{today.length}{adminText(" task(s) planned, ")}{pointsPlanned}/{agent.points}{adminText(" points with this one, ")}{countPlanned}{adminText("/5 tasks. ")}{(overPoints || overCount) && <div className="font-medium mt-0.5">{adminText("Over budget: better leave it for tomorrow.")}</div>}
         </div>
         {error && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
         <button type="button" disabled={!valid || busy} onClick={create} className="w-full rounded-lg bg-teal-700 px-4 py-2 text-white font-medium disabled:opacity-40">
-          {busy ? 'Saving…' : 'Save and open the GitHub issue'}
+          {actionLabel(busy ? adminText('Saving…') : adminText('Save and open the GitHub issue'))}
         </button>
-        <p className="text-xs text-slate">
-          This saves the task here and opens a pre-filled GitHub issue (labels <code dir="ltr">agent:{agentId}</code> and <code dir="ltr">size:{size}</code>). Press "Submit new issue" there. The agent picks it up on its next run.
-          {useRepo !== 'daybook-web' && useRepo !== 'daybook-admin' && ' Labels may not exist yet in this repo.'}
-          {!remoteMode && ' Saved in this browser only until the Office API is deployed.'}
+        <p className="text-xs text-slate">{adminText(" This saves the task here and opens a pre-filled GitHub issue (labels ")}<code dir="ltr">agent:{agentId}</code>{adminText(" and ")}<code dir="ltr">size:{size}</code>{adminText("). Press \"Submit new issue\" there. The agent picks it up on its next run. ")}{useRepo !== 'daybook-web' && useRepo !== 'daybook-admin' && adminText(' Labels may not exist yet in this repo.')}
+          {!remoteMode && adminText(' Saved in this browser only until the Office API is deployed.')}
         </p>
       </div>
 
       <div className="space-y-3">
         <div className="flex items-center gap-2">
-          <h2 className="font-semibold">Task board</h2>
-          <select value={filter} onChange={(e) => setFilter(e.target.value)} className="ms-auto rounded-lg border border-line bg-white px-2 py-1.5 text-sm" aria-label="Filter by agent">
-            <option value="">All agents</option>
-            {agents.map((a) => <option key={a.agent} value={a.agent}>{a.name.replace(/^F\d+\s+/, '')}</option>)}
+          <h2  className="font-semibold">{headingLabel(adminText("Task board"))}</h2>
+          <select value={filter} onChange={(e) => setFilter(e.target.value)} className="ms-auto rounded-lg border border-line bg-white px-2 py-1.5 text-sm" aria-label={adminText("Filter by agent")}>
+            <option value="">{adminText("All agents")}</option>
+            {agents.map((a) => <option key={a.agent} value={a.agent}>{adminText(a.name.replace(/^F\d+\s+/, ''))}</option>)}
           </select>
         </div>
-        {shown.length === 0 ? <Empty>No tasks yet. Create one on the left.</Empty> : (
+        {shown.length === 0 ? <Empty>{adminText("No tasks yet. Create one on the left.")}</Empty> : (
           <ul className="space-y-2">
             {shown.map((t) => {
               const a = agents.find((x) => x.agent === t.agent);
@@ -125,35 +126,35 @@ export default function TasksTab({ agents, tasks, addTask, patchTask, initialAge
                     <span>{a ? a.emoji : '🤖'}</span>
                     <span className="font-medium">{t.title}</span>
                     <Chip tone={STATUS_TONE[t.status]}>{t.status.replace('_', ' ')}</Chip>
-                    <Chip>size {t.size}</Chip>
+                    <Chip>{adminText("size ")}{t.size}</Chip>
                     <span className="text-xs text-slate">{t.repo} · {t.agent} · {new Date(t.created_at).toLocaleDateString()}</span>
                   </div>
                   {t.body && <p className="mt-1 text-sm text-slate whitespace-pre-wrap">{t.body}</p>}
                   <div className="mt-2 flex flex-wrap items-center gap-2">
-                    {t.issue_url && <a href={t.issue_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-sky-700 hover:underline">Issue <ExternalLink size={12} /></a>}
+                    {t.issue_url && <a href={t.issue_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-sky-700 hover:underline">{adminText("Issue ")}<ExternalLink size={12} /></a>}
                     {t.status === 'draft' && (() => {
                       const raw = links[t.id] || '';
                       const clean = cleanIssueLink(raw);
                       const bad = raw.trim() !== '' && !clean;
-                      const hintId = `${uid}-hint-${t.id}`;
+                      const hintId = `${uid}${adminText("-hint-")}${t.id}`;
                       return (
                         <>
                           <input
                             value={raw}
                             onChange={(e) => setLinks((l) => ({ ...l, [t.id]: e.target.value }))}
-                            placeholder={`Paste the issue link (${ghUrl(t.repo, '/issues/…')})`}
+                            placeholder={adminText(`Paste the issue link (${ghUrl(t.repo, '/issues/…')})`)}
                             className={`min-w-64 flex-1 rounded border px-2 py-1 text-sm ${bad ? 'border-red-400' : 'border-line'}`}
-                            aria-label={`Issue link for ${t.title}`}
+                            aria-label={adminText(`Issue link for ${t.title}`)}
                             aria-invalid={bad}
                             aria-describedby={bad ? hintId : undefined}
                           />
-                          <button type="button" disabled={!clean} onClick={() => patchTask(t.id, { status: 'issue_created', issue_url: clean })} className="rounded-lg border border-line px-2 py-1 text-sm disabled:opacity-40">Link it</button>
-                          {bad && <p id={hintId} className="basis-full text-xs text-red-700">Use a link like https://github.com/alibilal121/&lt;repo&gt;/issues/12 (or /pull/12).</p>}
+                          <button type="button" disabled={!clean} onClick={() => patchTask(t.id, { status: 'issue_created', issue_url: clean })} className="rounded-lg border border-line px-2 py-1 text-sm disabled:opacity-40">{actionLabel(adminText("Link it"))}</button>
+                          {bad && <p id={hintId} className="basis-full text-xs text-red-700">{adminText("Use a link like https://github.com/alibilal121/<repo>/issues/12 (or /pull/12).")}</p>}
                         </>
                       );
                     })()}
-                    {t.status === 'issue_created' && <button type="button" onClick={() => patchTask(t.id, { status: 'done' })} className="rounded-lg border border-line px-2 py-1 text-sm">Mark done</button>}
-                    {(t.status === 'draft' || t.status === 'issue_created') && <button type="button" onClick={() => patchTask(t.id, { status: 'cancelled' })} className="rounded-lg border border-line px-2 py-1 text-sm text-red-700">Cancel</button>}
+                    {t.status === 'issue_created' && <button type="button" onClick={() => patchTask(t.id, { status: 'done' })} className="rounded-lg border border-line px-2 py-1 text-sm">{actionLabel(adminText("Mark done"))}</button>}
+                    {(t.status === 'draft' || t.status === 'issue_created') && <button type="button" onClick={() => patchTask(t.id, { status: 'cancelled' })} className="rounded-lg border border-line px-2 py-1 text-sm text-red-700">{actionLabel(adminText("Cancel"))}</button>}
                   </div>
                 </li>
               );

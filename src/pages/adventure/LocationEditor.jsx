@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useRef, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useParams, useNavigate, Link } from 'react-router-dom';
@@ -5,6 +8,8 @@ import { toast } from 'react-toastify';
 import { adventureApi } from '../../api/adventure';
 
 export default function LocationEditor() {
+  useAdminText();
+
   const { t } = useLocale();
   const { id } = useParams();
   const nav = useNavigate();
@@ -52,31 +57,31 @@ export default function LocationEditor() {
       const d = await adventureApi.getLocation(id);
       setForm(d);
       setHotspots(d.hotspots || []);
-    } catch { toast.error('Load failed'); }
+    } catch { toast.error(adminText('Load failed')); }
     finally { setLoading(false); }
   };
 
   useEffect(() => { load(); }, [id]);
 
   const save = async () => {
-    if (!form.code) return toast.error('Code required');
-    if (!form.background_url) return toast.error('Background URL required');
+    if (!form.code) return toast.error(adminText('Code required'));
+    if (!form.background_url) return toast.error(adminText('Background URL required'));
     setSaving(true);
     try {
       if (isNew) {
         const r = await adventureApi.createLocation(form);
-        toast.success('Created');
+        toast.success(adminText('Created'));
         nav(`/adventure/locations/${r.id}`);
       } else {
         await adventureApi.updateLocation(id, form);
-        toast.success('Saved');
+        toast.success(adminText('Saved'));
       }
-    } catch (e) { toast.error(e.response?.data?.error || 'Save failed'); }
+    } catch (e) { toast.error(adminText(e.response?.data?.error || 'Save failed')); }
     finally { setSaving(false); }
   };
 
   const addHotspot = async (xRatio, yRatio) => {
-    const title = prompt('Hotspot title (English):');
+    const title = prompt(adminText('Hotspot title (English):'));
     if (!title) return;
     try {
       const h = await adventureApi.addHotspot(id, {
@@ -86,37 +91,33 @@ export default function LocationEditor() {
         action_type: 'fact',
       });
       setHotspots([...hotspots, h]);
-      toast.success('Hotspot added');
-    } catch (e) { toast.error('Failed to add hotspot'); }
+      toast.success(adminText('Hotspot added'));
+    } catch (e) { toast.error(adminText('Failed to add hotspot')); }
   };
 
   const removeHotspot = async (hid) => {
-    if (!confirm('Remove hotspot?')) return;
+    if (!confirm(adminText('Remove hotspot?'))) return;
     try {
       await adventureApi.removeHotspot(hid);
       setHotspots(hotspots.filter(h => h.id !== hid));
-      toast.success('Removed');
-    } catch { toast.error('Failed'); }
+      toast.success(adminText('Removed'));
+    } catch { toast.error(adminText('Failed')); }
   };
 
-  if (loading) return <div className="p-8 text-slate">Loading…</div>;
+  if (loading) return <div className="p-8 text-slate">{adminText("Loading…")}</div>;
 
   return (
     <div className="p-8 max-w-5xl">
-      <div className="text-sm text-slate mb-4">
-        <Link to="/adventure/locations" className="hover:text-emerald-600">{t('admin.auto.locations')}</Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink font-mono">{isNew ? 'new' : form.code || id}</span>
-      </div>
+      
 
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-extrabold text-ink">{isNew ? 'New Location' : 'Edit Location'}</h1>
+        <PageTitle contextual as="h1" className="text-2xl font-extrabold text-ink">{headingLabel(isNew ? adminText('New Location') : adminText('Edit Location'))}</PageTitle>
         <button
           onClick={save}
           disabled={saving}
           className="h-10 px-5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 disabled:opacity-50"
         >
-          {saving ? 'Saving…' : 'Save'}
+          {actionLabel(saving ? adminText('Saving…') : adminText('Save'))}
         </button>
       </div>
 
@@ -124,21 +125,21 @@ export default function LocationEditor() {
         {/* Left: form */}
         <div className="space-y-6">
           <div className="bg-white rounded-2xl border border-line p-6">
-            <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{t('admin.auto.identity')}</h2>
+            <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{headingLabel(t('admin.auto.identity'))}</h2>
 
             {isNew && (
               <div className="mb-4">
                 <label className="block text-sm font-bold mb-1">{t('admin.auto.id_optional_auto_if_empty')}</label>
                 <input type="text" value={form.id} onChange={e => setForm({ ...form, id: e.target.value })}
-                  placeholder="e.g. loc-baghdad"
+                  placeholder={adminText("e.g. loc-baghdad")}
                   className="w-full h-10 px-3 rounded-xl border border-line font-mono text-sm" />
               </div>
             )}
 
             <div className="mb-4">
-              <label className="block text-sm font-bold mb-1">Code <span className="text-rose-600">*</span></label>
+              <label className="block text-sm font-bold mb-1">{adminText("Code ")}<span className="text-rose-600">*</span></label>
               <input type="text" value={form.code} onChange={e => setForm({ ...form, code: e.target.value })}
-                placeholder="e.g. baghdad"
+                placeholder={adminText("e.g. baghdad")}
                 className="w-full h-10 px-3 rounded-xl border border-line font-mono text-sm" />
             </div>
 
@@ -183,12 +184,12 @@ export default function LocationEditor() {
           </div>
 
           <div className="bg-white rounded-2xl border border-line p-6">
-            <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{t('admin.auto.assets')}</h2>
+            <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{headingLabel(t('admin.auto.assets'))}</h2>
 
             <div className="mb-4">
-              <label className="block text-sm font-bold mb-1">Background image URL <span className="text-rose-600">*</span></label>
+              <label className="block text-sm font-bold mb-1">{adminText("Background image URL ")}<span className="text-rose-600">*</span></label>
               <input type="text" value={form.background_url} onChange={e => setForm({ ...form, background_url: e.target.value })}
-                placeholder="/adventure/game-assets/locations/baghdad/bg.png"
+                placeholder={adminText("/adventure/game-assets/locations/baghdad/bg.png")}
                 className="w-full h-10 px-3 rounded-xl border border-line font-mono text-xs" />
             </div>
 
@@ -200,7 +201,7 @@ export default function LocationEditor() {
           </div>
 
           <div className="bg-white rounded-2xl border border-line p-6">
-            <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{t('admin.auto.fact_shown_when_students_enter')}</h2>
+            <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{headingLabel(t('admin.auto.fact_shown_when_students_enter'))}</h2>
 
             <div className="mb-4">
               <label className="block text-sm font-bold mb-1">{t('admin.auto.fact_english')}</label>
@@ -215,9 +216,7 @@ export default function LocationEditor() {
           </div>
 
           <div className="bg-white rounded-2xl border border-line p-6">
-            <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">
-              📚 Curriculum link (what book is this?)
-            </h2>
+            <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{headingLabel(adminText(" 📚 Curriculum link (what book is this?) "))}</h2>
 
             <div className="grid grid-cols-3 gap-3 mb-4">
               <div>
@@ -227,9 +226,9 @@ export default function LocationEditor() {
                   onChange={e => setForm({ ...form, grade_id: e.target.value, term_id: '' })}
                   className="w-full h-10 px-3 rounded-xl border border-line text-sm"
                 >
-                  <option value="">— none (not a book) —</option>
+                  <option value="">{adminText("— none (not a book) —")}</option>
                   {grades.map(g => (
-                    <option key={g.id} value={g.id}>{g.name_en || g.code}</option>
+                    <option key={g.id} value={g.id}>{adminText(g.name_en || g.code)}</option>
                   ))}
                 </select>
               </div>
@@ -248,9 +247,9 @@ export default function LocationEditor() {
                   }}
                   className="w-full h-10 px-3 rounded-xl border border-line text-sm"
                 >
-                  <option value="">— none —</option>
+                  <option value="">{adminText("— none —")}</option>
                   {subjects.map(s => (
-                    <option key={s.id} value={s.id}>{s.name_en || s.code}</option>
+                    <option key={s.id} value={s.id}>{adminText(s.name_en || s.code)}</option>
                   ))}
                 </select>
               </div>
@@ -261,13 +260,13 @@ export default function LocationEditor() {
                   onChange={e => setForm({ ...form, term_id: e.target.value })}
                   className="w-full h-10 px-3 rounded-xl border border-line text-sm"
                 >
-                  <option value="">— none —</option>
+                  <option value="">{adminText("— none —")}</option>
                   {terms
                     .filter(t => (!form.grade_id   || t.grade_id   === form.grade_id))
                     .filter(t => (!form.subject_id || t.subject_id === form.subject_id))
                     .map(t => (
                       <option key={t.id} value={t.id}>
-                        {t.code} · {t.name_en || t.name_ar}
+                        {adminText(t.code)} · {adminText(t.name_en || t.name_ar)}
                       </option>
                     ))}
                 </select>
@@ -291,7 +290,7 @@ export default function LocationEditor() {
                   type="text"
                   value={form.cover_url || ''}
                   onChange={e => setForm({ ...form, cover_url: e.target.value })}
-                  placeholder="/adventure/covers/math-t1.png"
+                  placeholder={adminText("/adventure/covers/math-t1.png")}
                   className="w-full h-10 px-3 rounded-xl border border-line font-mono text-xs"
                 />
               </div>
@@ -306,19 +305,16 @@ export default function LocationEditor() {
               </div>
             </div>
 
-            <p className="text-xs text-slate mt-3">
-              Assigning a grade makes this a "book" that only that grade's students see in the game map.
-              Leave blank to make it a generic landmark (rare).
-            </p>
+            <p className="text-xs text-slate mt-3">{adminText(" Assigning a grade makes this a \"book\" that only that grade's students see in the game map. Leave blank to make it a generic landmark (rare). ")}</p>
           </div>
 
           <div className="bg-white rounded-2xl border border-line p-6">
             <label className="block text-sm font-bold mb-1">{t('admin.auto.status')}</label>
             <select value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}
               className="w-full h-10 px-3 rounded-xl border border-line">
-              <option value="draft">{t('admin.auto.draft')}</option>
-              <option value="published">{t('admin.auto.published')}</option>
-              <option value="archived">{t('admin.auto.archived')}</option>
+              <option value="draft">{adminText(t('admin.auto.draft'))}</option>
+              <option value="published">{adminText(t('admin.auto.published'))}</option>
+              <option value="archived">{adminText(t('admin.auto.archived'))}</option>
             </select>
           </div>
         </div>
@@ -326,8 +322,7 @@ export default function LocationEditor() {
         {/* Right: hotspot map */}
         <div className="space-y-4">
           <div className="bg-white rounded-2xl border border-line p-4">
-            <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-3">
-              Hotspot Editor ({hotspots.length})
+            <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-3">{headingLabel(adminText(" Hotspot Editor ("))}{headingLabel(hotspots.length)})
             </h2>
             {!form.background_url ? (
               <div className="p-8 text-center text-slate text-sm">{t('admin.auto.set_a_background_url_first_then_click_on_the_image_to_add_ho')}</div>
@@ -337,7 +332,7 @@ export default function LocationEditor() {
                 className="relative rounded-xl overflow-hidden border border-line cursor-crosshair"
                 style={{ aspectRatio: '16 / 9', background: '#f3f4f6' }}
                 onClick={(e) => {
-                  if (isNew) return toast.info('Save the location first');
+                  if (isNew) return toast.info(adminText('Save the location first'));
                   const rect = e.currentTarget.getBoundingClientRect();
                   const x = (e.clientX - rect.left) / rect.width;
                   const y = (e.clientY - rect.top) / rect.height;
@@ -390,9 +385,7 @@ export default function LocationEditor() {
                       ({h.x_ratio.toFixed(3)}, {h.y_ratio.toFixed(3)})
                     </span>
                     <span className="flex-1 ml-3">{h.title_en}</span>
-                    <button onClick={() => removeHotspot(h.id)} className="text-rose-600 hover:underline text-xs">
-                      Delete
-                    </button>
+                    <button onClick={() => removeHotspot(h.id)} className="text-rose-600 hover:underline text-xs">{actionLabel(adminText(" Delete "))}</button>
                   </li>
                 ))}
               </ul>
