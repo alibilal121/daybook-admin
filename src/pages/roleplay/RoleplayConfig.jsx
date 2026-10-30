@@ -1,10 +1,17 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
+import RoleplayScenarioEditor from './RoleplayScenarioEditor';
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { toast } from 'react-toastify';
 import api from '../../api/client';
+import { Link } from 'react-router-dom';
 import { VenetianMask, CheckCircle2, Users, Calendar, Save } from 'lucide-react';
 
 export default function RoleplayConfig() {
+  useAdminText();
+
   const { t } = useLocale();
   const [rules, setRules] = useState(null);
   const [tiers, setTiers] = useState([]);
@@ -33,7 +40,7 @@ export default function RoleplayConfig() {
       setTiers(tRes.data);
       setStats(sRes.data);
     } catch {
-      toast.error('Failed to load');
+      toast.error(adminText('Failed to load'));
     } finally {
       setLoading(false);
     }
@@ -45,19 +52,19 @@ export default function RoleplayConfig() {
     setSaving(true);
     try {
       await api.put('/admin/roleplay/access-rules', rules);
-      toast.success('Access rules saved');
+      toast.success(adminText('Access rules saved'));
     } catch {
-      toast.error('Failed to save');
+      toast.error(adminText('Failed to save'));
     } finally {
       setSaving(false);
     }
   };
 
   const createTier = async () => {
-    if (!newTier.tier_name.trim()) return toast.error('Name required');
+    if (!newTier.tier_name.trim()) return toast.error(adminText('Name required'));
     try {
       await api.post('/admin/roleplay/xp-tiers', newTier);
-      toast.success('Tier created');
+      toast.success(adminText('Tier created'));
       setShowTierModal(false);
       setNewTier({
         tier_name: '', min_messages: 3, xp_reward: 30,
@@ -65,18 +72,18 @@ export default function RoleplayConfig() {
       });
       load();
     } catch {
-      toast.error('Failed');
+      toast.error(adminText('Failed'));
     }
   };
 
   const deleteTier = async (id) => {
-    if (!confirm('Delete this tier?')) return;
+    if (!confirm(adminText('Delete this tier?'))) return;
     try {
       await api.delete(`/admin/roleplay/xp-tiers/${id}`);
-      toast.success('Deleted');
+      toast.success(adminText('Deleted'));
       load();
     } catch {
-      toast.error('Failed');
+      toast.error(adminText('Failed'));
     }
   };
 
@@ -97,37 +104,39 @@ export default function RoleplayConfig() {
         order_number: tier.order_number,
         is_active: tier.is_active === 1 || tier.is_active === true,
       });
-      toast.success('Saved');
+      toast.success(adminText('Saved'));
     } catch {
-      toast.error('Failed');
+      toast.error(adminText('Failed'));
     }
   };
 
   if (loading || !rules) {
-    return <div className="text-center py-12 text-zinc-400">Loading…</div>;
+    return <div className="text-center py-12 text-zinc-400">{adminText("Loading…")}</div>;
   }
 
   return (
     <div>
-      <h1 className="text-2xl font-extrabold tracking-tight text-ink mb-1">
-        AI Roleplay Config
-      </h1>
-      <p className="text-sm text-slate mb-6">{t('admin.auto.control_who_can_access_ai_roleplay_and_what_rewards_they_ear')}</p>
+      <PageTitle as="h1" className="text-2xl font-extrabold tracking-tight text-ink mb-1">{headingLabel(adminText(" AI Roleplay Config "))}</PageTitle>
+      
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-white px-4 py-3">
+        <p className="text-sm text-slate">{adminText("Student conversations use your configured AI provider. API keys stay on the server.")}</p>
+        <Link to="/settings/ai" className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-800">{adminText("AI provider settings")}</Link>
+      </div>
 
       {/* Stats */}
       {stats && (
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
-          <Stat label={t('admin.auto.total_sessions')} value={stats.totalSessions} icon={VenetianMask} />
-          <Stat label={t('admin.auto.completed')} value={stats.completedSessions} icon={CheckCircle2} />
-          <Stat label={t('admin.auto.unique_users')} value={stats.uniqueUsers} icon={Users} />
-          <Stat label={t('admin.auto.xp_awarded')} value={stats.totalXpAwarded} icon="⭐" />
-          <Stat label={t('admin.auto.sessions_today')} value={stats.sessionsToday} icon={Calendar} />
+          <Stat label={adminText(t('admin.auto.total_sessions'))} value={stats.totalSessions} icon={VenetianMask} />
+          <Stat label={adminText(t('admin.auto.completed'))} value={stats.completedSessions} icon={CheckCircle2} />
+          <Stat label={adminText(t('admin.auto.unique_users'))} value={stats.uniqueUsers} icon={Users} />
+          <Stat label={adminText(t('admin.auto.xp_awarded'))} value={stats.totalXpAwarded} icon="⭐" />
+          <Stat label={adminText(t('admin.auto.sessions_today'))} value={stats.sessionsToday} icon={Calendar} />
         </div>
       )}
 
       {/* Access Rules */}
       <div className="bg-white rounded-2xl border border-line p-6 mb-6">
-        <h2 className="text-lg font-semibold mb-4">{t('admin.auto.access_rules')}</h2>
+        <h2 className="text-lg font-semibold mb-4">{headingLabel(t('admin.auto.access_rules'))}</h2>
 
         <div className="space-y-4">
           <label className="flex items-center gap-3">
@@ -159,7 +168,7 @@ export default function RoleplayConfig() {
                 onChange={(e) => setRules({ ...rules, min_total_xp: +e.target.value })}
                 className="w-full px-3 py-2 border rounded-lg text-sm"
               />
-              <p className="text-xs text-zinc-400 mt-1">0 = no XP requirement</p>
+              <p className="text-xs text-zinc-400 mt-1">{adminText("0 = no XP requirement")}</p>
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">{t('admin.auto.min_streak_to_unlock')}</label>
@@ -169,7 +178,7 @@ export default function RoleplayConfig() {
                 onChange={(e) => setRules({ ...rules, min_streak: +e.target.value })}
                 className="w-full px-3 py-2 border rounded-lg text-sm"
               />
-              <p className="text-xs text-zinc-400 mt-1">0 = no streak requirement</p>
+              <p className="text-xs text-zinc-400 mt-1">{adminText("0 = no streak requirement")}</p>
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">{t('admin.auto.daily_session_limit')}</label>
@@ -179,7 +188,7 @@ export default function RoleplayConfig() {
                 onChange={(e) => setRules({ ...rules, daily_session_limit: +e.target.value })}
                 className="w-full px-3 py-2 border rounded-lg text-sm"
               />
-              <p className="text-xs text-zinc-400 mt-1">0 = unlimited</p>
+              <p className="text-xs text-zinc-400 mt-1">{adminText("0 = unlimited")}</p>
             </div>
           </div>
 
@@ -210,21 +219,21 @@ export default function RoleplayConfig() {
             disabled={saving}
             className="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg font-semibold disabled:opacity-50"
           >
-            {saving ? 'Saving…' : <><Save size={14} className="inline -mt-0.5 mr-1" /> Save Rules</>}
+            {actionLabel(saving ? adminText('Saving…') : <><Save size={14} className="inline -mt-0.5 mr-1" />{adminText(" Save Rules")}</>)}
           </button>
         </div>
       </div>
 
+      <RoleplayScenarioEditor />
+
       {/* XP Tiers */}
       <div className="bg-white rounded-2xl border border-line p-6">
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-lg font-semibold">{t('admin.auto.xp_reward_tiers')}</h2>
+          <h2 className="text-lg font-semibold">{headingLabel(t('admin.auto.xp_reward_tiers'))}</h2>
           <button
             onClick={() => setShowTierModal(true)}
             className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-semibold"
-          >
-            + New Tier
-          </button>
+          >{actionLabel(adminText(" + New Tier "))}</button>
         </div>
 
         <p className="text-sm text-slate mb-4">{t('admin.auto.users_earn_xp_based_on_how_many_messages_they_exchange_the_h')}</p>
@@ -235,7 +244,7 @@ export default function RoleplayConfig() {
               <th className="px-3 py-2 w-16">{t('admin.auto.icon')}</th>
               <th className="px-3 py-2">{t('admin.auto.tier_name')}</th>
               <th className="px-3 py-2 w-28 text-center">{t('admin.auto.min_msgs')}</th>
-              <th className="px-3 py-2 w-28 text-center">XP</th>
+              <th className="px-3 py-2 w-28 text-center">{adminText("XP")}</th>
               <th className="px-3 py-2 w-20 text-center">{t('admin.auto.active')}</th>
               <th className="px-3 py-2 w-24"></th>
             </tr>
@@ -287,9 +296,7 @@ export default function RoleplayConfig() {
                   <button
                     onClick={() => saveTier(t)}
                     className="text-xs bg-indigo-600 text-white px-2 py-1 rounded hover:bg-indigo-700 mr-1"
-                  >
-                    Save
-                  </button>
+                  >{actionLabel(adminText(" Save "))}</button>
                   <button
                     onClick={() => deleteTier(t.id)}
                     className="text-xs bg-rose-50 text-rose-600 px-2 py-1 rounded hover:bg-rose-100"
@@ -310,7 +317,7 @@ export default function RoleplayConfig() {
             <h3 className="text-lg font-semibold mb-4">{t('admin.auto.new_tier')}</h3>
             <div className="space-y-3">
               <input
-                placeholder={t('admin.auto.tier_name_e_g_marathon_chat')}
+                placeholder={adminText(t('admin.auto.tier_name_e_g_marathon_chat'))}
                 value={newTier.tier_name}
                 onChange={(e) => setNewTier({ ...newTier, tier_name: e.target.value })}
                 className="w-full px-3 py-2 border rounded-lg text-sm"
@@ -318,21 +325,21 @@ export default function RoleplayConfig() {
               <div className="grid grid-cols-2 gap-3">
                 <input
                   type="number"
-                  placeholder={t('admin.auto.min_messages')}
+                  placeholder={adminText(t('admin.auto.min_messages'))}
                   value={newTier.min_messages}
                   onChange={(e) => setNewTier({ ...newTier, min_messages: +e.target.value })}
                   className="w-full px-3 py-2 border rounded-lg text-sm"
                 />
                 <input
                   type="number"
-                  placeholder={t('admin.auto.xp_reward')}
+                  placeholder={adminText(t('admin.auto.xp_reward'))}
                   value={newTier.xp_reward}
                   onChange={(e) => setNewTier({ ...newTier, xp_reward: +e.target.value })}
                   className="w-full px-3 py-2 border rounded-lg text-sm"
                 />
               </div>
               <input
-                placeholder={t('admin.auto.icon_emoji')}
+                placeholder={adminText(t('admin.auto.icon_emoji'))}
                 value={newTier.icon}
                 onChange={(e) => setNewTier({ ...newTier, icon: e.target.value })}
                 maxLength={4}
@@ -343,15 +350,11 @@ export default function RoleplayConfig() {
               <button
                 onClick={() => setShowTierModal(false)}
                 className="px-4 py-2 rounded-lg bg-zinc-100 hover:bg-slate-200 text-sm"
-              >
-                Cancel
-              </button>
+              >{actionLabel(adminText(" Cancel "))}</button>
               <button
                 onClick={createTier}
                 className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 text-sm"
-              >
-                Create
-              </button>
+              >{actionLabel(adminText(" Create "))}</button>
             </div>
           </div>
         </div>
@@ -361,11 +364,13 @@ export default function RoleplayConfig() {
 }
 
 function Stat({ label, value, icon: Icon}) {
+  useAdminText();
+
   return (
     <div className="bg-white rounded-2xl border border-line p-4">
       <div className="text-2xl mb-1"><Icon size={18} strokeWidth={2} /></div>
       <div className="text-xl font-bold text-ink">{value}</div>
-      <div className="text-xs text-slate">{label}</div>
+      <div className="text-xs text-slate">{adminText(label)}</div>
     </div>
   );
 }

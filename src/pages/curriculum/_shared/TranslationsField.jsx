@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import api from '../../../api/client';
@@ -28,6 +29,8 @@ export function useLanguages() {
  * onChange(next) => void
  */
 export default function TranslationsField({ label, fieldKey, value = {}, onChange, multiline = false }) {
+  useAdminText();
+
   const { t } = useLocale();
   const langs = useLanguages();
   const v = value || {};
@@ -38,10 +41,10 @@ export default function TranslationsField({ label, fieldKey, value = {}, onChang
 
   return (
     <div className="mb-4">
-      <label className="block text-sm font-bold mb-2 text-ink">{label}</label>
+      <label className="block text-sm font-bold mb-2 text-ink">{adminText(label)}</label>
       <div className="space-y-2">
         {langs.length === 0 && (
-          <div className="text-xs text-slate">Loading languages…</div>
+          <div className="text-xs text-slate">{adminText("Loading languages…")}</div>
         )}
         {langs.map(l => (
           <div key={l.code} className="flex items-center gap-2">
@@ -69,8 +72,7 @@ export default function TranslationsField({ label, fieldKey, value = {}, onChang
           </div>
         ))}
       </div>
-      <div className="text-[10px] text-zinc-400 mt-1">{t('admin.auto.key')}<code>school.{fieldKey}</code> — edits here save to the translation system
-      </div>
+      <div className="text-[10px] text-zinc-400 mt-1">{t('admin.auto.key')}<code>school.{fieldKey}</code>{adminText(" — edits here save to the translation system ")}</div>
     </div>
   );
 }

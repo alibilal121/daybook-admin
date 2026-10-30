@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -6,6 +9,8 @@ import { getAdminFeatured, getBooks, featureBook, reorderFeatured } from '../../
 import { toast } from 'react-toastify';
 
 export default function FeaturedBooks() {
+  useAdminText();
+
   const { t } = useLocale();
   const [featured, setFeatured] = useState([]);
   const [allBooks, setAllBooks] = useState([]);
@@ -33,26 +38,26 @@ export default function FeaturedBooks() {
     setFeatured(next);
     try {
       await reorderFeatured(next.map(b => b.id));
-    } catch { toast.error('Reorder failed'); load(); }
+    } catch { toast.error(adminText('Reorder failed')); load(); }
   };
 
   const add = async (book) => {
     try {
       await featureBook(book.id, { is_featured: true, featured_rank: featured.length + 1 });
-      toast.success('Added to featured');
+      toast.success(adminText('Added to featured'));
       setShowPicker(false);
       setSearch('');
       load();
-    } catch { toast.error('Failed'); }
+    } catch { toast.error(adminText('Failed')); }
   };
 
   const remove = async (book) => {
-    if (!confirm(`Remove "${book.title_ar}" from featured?`)) return;
+    if (!confirm(adminText(`Remove "${book.title_ar}" from featured?`))) return;
     try {
       await featureBook(book.id, { is_featured: false });
-      toast.success('Removed');
+      toast.success(adminText('Removed'));
       load();
-    } catch { toast.error('Failed'); }
+    } catch { toast.error(adminText('Failed')); }
   };
 
   const featuredIds = new Set(featured.map(b => b.id));
@@ -61,26 +66,26 @@ export default function FeaturedBooks() {
     .filter(b => !search || (b.title_ar || b.title_en || '').toLowerCase().includes(search.toLowerCase()))
     .slice(0, 30);
 
-  if (loading) return <div className="p-8 text-zinc-400">Loading…</div>;
+  if (loading) return <div className="p-8 text-zinc-400">{adminText("Loading…")}</div>;
 
   return (
     <div>
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.featured_books')}</h2>
-          <p className="text-sm text-zinc-500 mt-1">{t('admin.auto.hand_pick_books_shown_at_the_top_of_the_storefront_drag_to_r')}</p>
+          <PageTitle as="h2" className="text-2xl font-extrabold tracking-tight">{headingLabel(t('admin.auto.featured_books'))}</PageTitle>
+          
         </div>
         <button onClick={() => setShowPicker(true)} className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 inline-flex items-center gap-2">
-          <Plus size={16} />{t('admin.auto.add_book')}</button>
+          <Plus size={16} />{actionLabel(t('admin.auto.add_book'))}</button>
       </div>
 
       {featured.length === 0 ? (
         <div className="bg-white rounded-xl border border-zinc-200 p-12 text-center">
           <Star size={40} className="mx-auto text-zinc-300 mb-4" />
           <div className="text-zinc-500 font-medium mb-1">{t('admin.auto.no_featured_books_yet')}</div>
-          <div className="text-sm text-zinc-400 mb-5">Pick 3–6 books to highlight on the storefront home page.</div>
+          <div className="text-sm text-zinc-400 mb-5">{adminText("Pick 3–6 books to highlight on the storefront home page.")}</div>
           <button onClick={() => setShowPicker(true)} className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 inline-flex items-center gap-2">
-            <Plus size={16} />{t('admin.auto.pick_your_first_book')}</button>
+            <Plus size={16} />{actionLabel(t('admin.auto.pick_your_first_book'))}</button>
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden">
@@ -107,18 +112,17 @@ export default function FeaturedBooks() {
                   <td className="px-4 py-3 text-zinc-500">{b.creator_name}</td>
                   <td className="px-4 py-3 text-end">
                     <div className="inline-flex gap-1">
-                      <button onClick={() => move(i, -1)} disabled={i === 0} className="p-1.5 rounded border hover:bg-zinc-100 disabled:opacity-30" aria-label={t('admin.auto.move_up')}>
+                      <button onClick={() => move(i, -1)} disabled={i === 0} className="p-1.5 rounded border hover:bg-zinc-100 disabled:opacity-30" aria-label={adminText(t('admin.auto.move_up'))}>
                         <ArrowUp size={14} />
                       </button>
-                      <button onClick={() => move(i, 1)} disabled={i === featured.length - 1} className="p-1.5 rounded border hover:bg-zinc-100 disabled:opacity-30" aria-label={t('admin.auto.move_down')}>
+                      <button onClick={() => move(i, 1)} disabled={i === featured.length - 1} className="p-1.5 rounded border hover:bg-zinc-100 disabled:opacity-30" aria-label={adminText(t('admin.auto.move_down'))}>
                         <ArrowDown size={14} />
                       </button>
                     </div>
                   </td>
                   <td className="px-4 py-3 text-end">
                     <button onClick={() => remove(b)} className="text-rose-600 hover:text-rose-700 inline-flex items-center gap-1 text-xs">
-                      <Trash2 size={12} /> Remove
-                    </button>
+                      <Trash2 size={12} />{actionLabel(adminText(" Remove "))}</button>
                   </td>
                 </tr>
               ))}
@@ -133,7 +137,7 @@ export default function FeaturedBooks() {
             <h3 className="font-semibold text-lg mb-4">{t('admin.auto.add_a_book_to_featured')}</h3>
             <div className="relative mb-4">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
-              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search published books…" autoFocus
+              <input value={search} onChange={e => setSearch(e.target.value)} placeholder={adminText("Search published books…")} autoFocus
                 className="w-full pl-9 pr-3 py-2 border rounded-lg text-sm" />
             </div>
             <div className="flex-1 overflow-y-auto space-y-2">
@@ -154,7 +158,7 @@ export default function FeaturedBooks() {
               ))}
             </div>
             <div className="flex justify-end mt-4">
-              <button onClick={() => setShowPicker(false)} className="px-4 py-2 rounded-lg border text-sm">{t('admin.auto.close')}</button>
+              <button onClick={() => setShowPicker(false)} className="px-4 py-2 rounded-lg border text-sm">{actionLabel(t('admin.auto.close'))}</button>
             </div>
           </div>
         </div>

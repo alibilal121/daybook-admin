@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { X, Paperclip } from 'lucide-react';
@@ -19,6 +20,8 @@ export function conversationName(conv) {
  * profile) and the whole thread, oldest first. Deleting / banning stays on "Search messages".
  */
 export default function ConversationViewer({ convId, onClose }) {
+  useAdminText();
+
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const endRef = useRef(null);
@@ -30,7 +33,7 @@ export default function ConversationViewer({ convId, onClose }) {
     setData(null);
     api.get(`/admin/chat/conversations/${convId}`)
       .then(r => { if (alive) setData(r.data); })
-      .catch(e => toast.error(e.response?.status === 404 ? 'Conversation not found' : 'Failed to load the conversation'))
+      .catch(e => toast.error(adminText(e.response?.status === 404 ? 'Conversation not found' : 'Failed to load the conversation')))
       .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
   }, [convId]);
@@ -60,17 +63,16 @@ export default function ConversationViewer({ convId, onClose }) {
           <div className="min-w-0">
             <h2 className="truncate text-sm font-semibold text-zinc-900">{title}</h2>
             <p className="text-xs text-zinc-500">
-              #{convId} · {conv?.type === 'group' ? 'Group' : 'Direct'} · {messages.length} message{messages.length === 1 ? '' : 's'} shown
-            </p>
+              #{convId} · {conv?.type === 'group' ? adminText('Group') : adminText('Direct')} · {messages.length}{adminText(" message")}{messages.length === 1 ? '' : 's'}{adminText(" shown ")}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close" className="cursor-pointer rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700">
+          <button type="button" onClick={onClose} aria-label={adminText("Close")} className="cursor-pointer rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700">
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {members.length > 0 && (
           <div className="border-b border-zinc-100 px-5 py-3">
-            <div className="mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500">Who is in this chat</div>
+            <div className="mb-2 text-xs font-medium uppercase tracking-wide text-zinc-500">{adminText("Who is in this chat")}</div>
             <ul className="flex flex-wrap gap-2">
               {members.map(m => (
                 <li key={m.id}>
@@ -78,12 +80,12 @@ export default function ConversationViewer({ convId, onClose }) {
                     to={`/users/${m.id}`}
                     onClick={onClose}
                     className={`flex items-center gap-2 rounded-full border border-zinc-200 py-1 pl-1 pr-3 text-xs hover:bg-zinc-50 ${m.left_at ? 'opacity-60' : ''}`}
-                    title={m.email || ''}
+                    title={adminText(m.email || '')}
                   >
                     <Avatar name={m.username || '?'} size="sm" />
                     <span className="font-medium text-zinc-800">{m.username}</span>
-                    {m.role === 'owner' && <Badge tone="amber">Owner</Badge>}
-                    {m.left_at && <span className="text-zinc-400">left</span>}
+                    {m.role === 'owner' && <Badge tone="amber">{adminText("Owner")}</Badge>}
+                    {m.left_at && <span className="text-zinc-400">{adminText("left")}</span>}
                   </Link>
                 </li>
               ))}
@@ -97,7 +99,7 @@ export default function ConversationViewer({ convId, onClose }) {
               <div key={i} className="space-y-1.5"><Skeleton className="h-3 w-24" /><Skeleton className="h-8 w-56" /></div>
             ))
           ) : messages.length === 0 ? (
-            <div className="py-10 text-center text-sm text-zinc-400">No messages in this conversation yet.</div>
+            <div className="py-10 text-center text-sm text-zinc-400">{adminText("No messages in this conversation yet.")}</div>
           ) : (
             messages.map(m => (
               <div key={m.id} className="flex items-start gap-2">
@@ -105,7 +107,7 @@ export default function ConversationViewer({ convId, onClose }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline gap-2">
                     <Link to={`/users/${m.sender_id}`} onClick={onClose} className="text-xs font-semibold text-zinc-900 hover:underline">
-                      {m.sender_username || `user ${m.sender_id}`}
+                      {m.sender_username || `${adminText("user ")}${m.sender_id}`}
                     </Link>
                     <span className="text-[11px] text-zinc-400">{fmtTime(m.created_at)}</span>
                   </div>
@@ -113,7 +115,7 @@ export default function ConversationViewer({ convId, onClose }) {
                     {m.body || (m.attachment_url ? '' : '—')}
                     {m.attachment_url && (
                       <a href={m.attachment_url} target="_blank" rel="noreferrer" className="mt-1 flex items-center gap-1 text-xs text-emerald-700 hover:underline">
-                        <Paperclip className="h-3 w-3" />{m.attachment_type || 'attachment'}
+                        <Paperclip className="h-3 w-3" />{m.attachment_type || adminText('attachment')}
                       </a>
                     )}
                   </div>

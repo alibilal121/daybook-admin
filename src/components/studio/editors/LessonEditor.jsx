@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../../i18n/adminText";
 import {
   forwardRef, useEffect, useImperativeHandle, useState, useCallback,
 } from 'react';
@@ -17,6 +18,8 @@ const LessonEditor = forwardRef(function LessonEditor(
   { lessonId, onMetaChange, onSaved },
   ref
 ) {
+  useAdminText();
+
   const { t } = useLocale();
   const [lesson, setLesson] = useState(null);
   const [exercises, setExercises] = useState([]);
@@ -43,7 +46,7 @@ const LessonEditor = forwardRef(function LessonEditor(
         setLesson(l);
         setExercises((exs || []).map(e => ({ ...e, options: parseOptions(e.options) })));
       })
-      .catch(() => toast.error(t('admin.studio.createFailed')))
+      .catch(() => toast.error(adminText(t('admin.studio.createFailed'))))
       .finally(() => setLoading(false));
   }, [lessonId]);
 
@@ -58,12 +61,12 @@ const LessonEditor = forwardRef(function LessonEditor(
       const res = await bulkSave(lessonId, exercises);
       setLastSaved(new Date());
       setDirty(false);
-      toast.success(`Saved — ${res.created} created, ${res.updated} updated`);
+      toast.success(adminText(`Saved — ${res.created} created, ${res.updated} updated`));
       const exs = await getExercises(lessonId);
       setExercises((exs || []).map(e => ({ ...e, options: parseOptions(e.options) })));
       onSaved?.();
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Save failed');
+      toast.error(adminText(err.response?.data?.error || 'Save failed'));
     } finally {
       setSaving(false);
     }
@@ -105,7 +108,7 @@ const LessonEditor = forwardRef(function LessonEditor(
   };
 
   const deleteExercise = (index) => {
-    if (!confirm(t('admin.studio.confirmDeleteExercise'))) return;
+    if (!confirm(adminText(t('admin.studio.confirmDeleteExercise')))) return;
     setExercises(prev => prev.filter((_, i) => i !== index));
     setDirty(true);
   };
@@ -148,14 +151,14 @@ const LessonEditor = forwardRef(function LessonEditor(
         <span className="text-sm font-semibold text-zinc-800 truncate">{lesson.title}</span>
         {lesson.type && (
           <span className="text-[10px] text-zinc-400 bg-zinc-100 px-1.5 py-0.5 rounded shrink-0">
-            {lesson.type}
+            {adminText(lesson.type)}
           </span>
         )}
         <div className="flex-1" />
         <button
           onClick={() => setShowPreview(v => !v)}
           className="p-1.5 rounded-lg hover:bg-zinc-100"
-          title={showPreview ? 'Hide preview' : 'Show preview'}
+          title={adminText(showPreview ? 'Hide preview' : 'Show preview')}
         >
           {showPreview
             ? <EyeOff size={14} className="text-zinc-500" />
@@ -183,8 +186,7 @@ const LessonEditor = forwardRef(function LessonEditor(
                 {t('admin.studio.preview')}
               </div>
               <span className="text-[11px] text-zinc-400">
-                {exercises.length} ex.
-              </span>
+                {exercises.length}{adminText(" ex. ")}</span>
             </div>
             <div className="p-3">
               {exercises.length === 0 ? (

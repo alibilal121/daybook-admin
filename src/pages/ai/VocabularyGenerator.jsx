@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -5,6 +8,8 @@ import api from '../../api/client';
 import { toast } from 'react-toastify';
 
 export default function VocabularyGenerator() {
+  useAdminText();
+
   const { t } = useLocale();
   const [topic, setTopic] = useState('greetings');
   const [language, setLanguage] = useState('Spanish');
@@ -26,46 +31,42 @@ export default function VocabularyGenerator() {
         topic, language, count, course_id: courseId || null,
       });
       setResult(res.data);
-      toast.success(`Generated ${res.data.words.length} words via ${res.data.provider}`);
+      toast.success(adminText(`Generated ${res.data.words.length} words via ${res.data.provider}`));
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Failed');
+      toast.error(adminText(err.response?.data?.error || 'Failed'));
     } finally { setLoading(false); }
   };
 
   const apply = async () => {
-    if (!courseId) return toast.error('Select a course first');
+    if (!courseId) return toast.error(adminText('Select a course first'));
     try {
       const res = await api.post('/admin/ai/apply/vocabulary', {
         course_id: courseId,
         words: result.words,
       });
-      toast.success(`Added ${res.data.inserted} words to course`);
-    } catch (err) { toast.error('Failed to apply'); }
+      toast.success(adminText(`Added ${res.data.inserted} words to course`));
+    } catch (err) { toast.error(adminText('Failed to apply')); }
   };
 
   return (
     <div>
-      <div className="text-sm text-slate mb-4">
-        <Link to="/ai" className="hover:text-blue-600">{t('admin.auto.ai_studio')}</Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">{t('admin.auto.vocabulary')}</span>
-      </div>
+      
 
-      <h2 className="text-2xl font-extrabold tracking-tight mb-2">{t('admin.auto.generate_vocabulary')}</h2>
-      <p className="text-sm text-slate mb-6">{t('admin.auto.describe_a_topic_the_ai_creates_a_word_list')}</p>
+      <PageTitle as="h2" className="text-2xl font-extrabold tracking-tight mb-2">{headingLabel(t('admin.auto.generate_vocabulary'))}</PageTitle>
+      
 
       <div className="bg-white rounded-2xl border border-line p-6 mb-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
           <div>
             <label className="block text-sm font-medium mb-1">{t('admin.auto.topic')}</label>
             <input value={topic} onChange={e => setTopic(e.target.value)}
-              placeholder="e.g. greetings, food, family"
+              placeholder={adminText("e.g. greetings, food, family")}
               className="w-full px-3 py-2 border rounded-lg" />
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">{t('admin.auto.language')}</label>
             <input value={language} onChange={e => setLanguage(e.target.value)}
-              placeholder="e.g. Spanish, Chinese"
+              placeholder={adminText("e.g. Spanish, Chinese")}
               className="w-full px-3 py-2 border rounded-lg" />
           </div>
           <div>
@@ -78,9 +79,9 @@ export default function VocabularyGenerator() {
             <label className="block text-sm font-medium mb-1">{t('admin.auto.save_to_course_optional')}</label>
             <select value={courseId} onChange={e => setCourseId(e.target.value)}
               className="w-full px-3 py-2 border rounded-lg">
-              <option value="">— Don't save yet —</option>
+              <option value="">{adminText("— Don't save yet —")}</option>
               {courses.map(c => (
-                <option key={c.id} value={c.id}>{c.icon} {c.name}</option>
+                <option key={c.id} value={c.id}>{adminText(c.icon)} {adminText(c.name)}</option>
               ))}
             </select>
           </div>
@@ -88,24 +89,19 @@ export default function VocabularyGenerator() {
 
         <button onClick={generate} disabled={loading}
           className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50">
-          {loading ? 'Generating…' : '✨ Generate Vocabulary'}
+          {actionLabel(loading ? adminText('Generating…') : adminText('✨ Generate Vocabulary'))}
         </button>
       </div>
 
       {result && (
         <div className="bg-white rounded-2xl border border-line p-6">
           <div className="flex justify-between items-center mb-4">
-            <h3 className="font-semibold">
-              Generated {result.words.length} words
-              <span className="ml-2 text-xs bg-zinc-100 text-slate px-2 py-1 rounded">
-                via {result.provider}
+            <h3 className="font-semibold">{adminText(" Generated ")}{result.words.length}{adminText(" words ")}<span className="ml-2 text-xs bg-zinc-100 text-slate px-2 py-1 rounded">{adminText(" via ")}{result.provider}
               </span>
             </h3>
             {courseId && (
               <button onClick={apply}
-                className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 text-sm">
-                💾 Apply to Course
-              </button>
+                className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 text-sm">{actionLabel(adminText(" 💾 Apply to Course "))}</button>
             )}
           </div>
 

@@ -1,3 +1,5 @@
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useState, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useLocale } from '../../contexts/LocaleContext';
@@ -23,6 +25,8 @@ const relativeTime = (iso) => {
 };
 
 function RowMenu({ conv, onManage, onRename, onDelete }) {
+  useAdminText();
+
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
@@ -48,14 +52,13 @@ function RowMenu({ conv, onManage, onRename, onDelete }) {
             <>
               <button type="button" onClick={() => { setOpen(false); onManage(conv); }}
                 className="flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-start text-xs text-zinc-700 hover:bg-zinc-50">
-                <Users strokeWidth={1.75} className="h-3.5 w-3.5" />{t('admin.auto.manage_members')}</button>
+                <Users strokeWidth={1.75} className="h-3.5 w-3.5" />{actionLabel(t('admin.auto.manage_members'))}</button>
               <button type="button" onClick={() => { setOpen(false); onRename(conv); }}
                 className="flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-start text-xs text-zinc-700 hover:bg-zinc-50">
-                <Pencil strokeWidth={1.75} className="h-3.5 w-3.5" />{t('admin.auto.rename')}</button>
+                <Pencil strokeWidth={1.75} className="h-3.5 w-3.5" />{actionLabel(t('admin.auto.rename'))}</button>
               <button type="button" onClick={() => { setOpen(false); onDelete(conv); }}
                 className="flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-start text-xs text-red-600 hover:bg-red-50">
-                <Trash2 strokeWidth={1.75} className="h-3.5 w-3.5" /> Delete group
-              </button>
+                <Trash2 strokeWidth={1.75} className="h-3.5 w-3.5" />{actionLabel(adminText(" Delete group "))}</button>
             </>
           )}
           {conv.type !== 'group' && (
@@ -68,6 +71,8 @@ function RowMenu({ conv, onManage, onRename, onDelete }) {
 }
 
 export default function ChatConversations() {
+  useAdminText();
+
   const { t } = useLocale();
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -91,7 +96,7 @@ export default function ChatConversations() {
     try {
       const res = await api.get('/admin/chat/conversations', { params: { search: debouncedSearch, type, limit: 200 } });
       setRows(Array.isArray(res.data) ? res.data : []);
-    } catch { toast.error('Failed to load conversations'); }
+    } catch { toast.error(adminText('Failed to load conversations')); }
     finally { setLoading(false); }
   };
 
@@ -102,31 +107,31 @@ export default function ChatConversations() {
     setBusy(true);
     try {
       await api.delete(`/chat/conversations/${deleteConv.id}`);
-      toast.success('Group deleted');
+      toast.success(adminText('Group deleted'));
       setDeleteConv(null);
       load();
-    } catch (e) { toast.error(e.response?.data?.error || 'Delete failed'); }
+    } catch (e) { toast.error(adminText(e.response?.data?.error || 'Delete failed')); }
     finally { setBusy(false); }
   };
 
   return (
     <div>
       <PageHeader
-        breadcrumbs={[{ label: 'Chat', href: '/chat' }, { label: 'Conversations' }]}
-        title={t('admin.auto.all_conversations')}
-        description={`${rows.length} conversation${rows.length === 1 ? '' : 's'} total`}
+        
+        title={adminText(t('admin.auto.all_conversations'))}
+        description={adminText(`${rows.length} conversation${rows.length === 1 ? '' : 's'} total`)}
         actions={<Button onClick={() => setCreateOpen(true)}><Plus strokeWidth={1.75} className="h-4 w-4" />{t('admin.auto.new_group')}</Button>}
       />
 
       <div className="mb-5 flex flex-wrap gap-3">
         <div className="relative min-w-[240px] flex-1">
           <Search strokeWidth={1.75} className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-          <Input placeholder="Search title or ID…" value={search} onChange={e => setSearch(e.target.value)} className="!pl-9" />
+          <Input placeholder={adminText("Search title or ID…")} value={search} onChange={e => setSearch(e.target.value)} className="!pl-9" />
         </div>
         <Select value={type} onChange={e => setType(e.target.value)}>
-          <option value="all">{t('admin.auto.all_types')}</option>
-          <option value="direct">{t('admin.auto.direct_1_1')}</option>
-          <option value="group">{t('admin.auto.groups')}</option>
+          <option value="all">{adminText(t('admin.auto.all_types'))}</option>
+          <option value="direct">{adminText(t('admin.auto.direct_1_1'))}</option>
+          <option value="group">{adminText(t('admin.auto.groups'))}</option>
         </Select>
       </div>
 
@@ -145,8 +150,8 @@ export default function ChatConversations() {
       ) : rows.length === 0 ? (
         <EmptyState
           icon={MessageSquare}
-          title={t('admin.auto.no_conversations_found')}
-          description={search ? `Nothing matches "${search}"` : 'Conversations will appear here once users start chatting.'}
+          title={adminText(t('admin.auto.no_conversations_found'))}
+          description={adminText(search ? `Nothing matches "${search}"` : 'Conversations will appear here once users start chatting.')}
           action={<Button onClick={() => setCreateOpen(true)}><Plus strokeWidth={1.75} className="h-4 w-4" />{t('admin.auto.create_the_first_group')}</Button>}
         />
       ) : (
@@ -182,7 +187,7 @@ export default function ChatConversations() {
                     </td>
                     <td className="px-5 py-3">
                       <Badge tone={r.type === 'group' ? 'purple' : 'blue'}>
-                        {r.type === 'group' ? 'Group' : 'Direct'}
+                        {adminText(r.type === 'group' ? 'Group' : 'Direct')}
                       </Badge>
                     </td>
                     <td className="px-5 py-3 text-center tabular-nums text-zinc-700">{r.participant_count ?? '—'}</td>
@@ -228,8 +233,8 @@ export default function ChatConversations() {
 
       <ConfirmDialog
         open={!!deleteConv}
-        title={`Delete "${deleteConv?.title}"?`}
-        description="This soft-deletes the group. Members will lose access immediately."
+        title={adminText(`Delete "${deleteConv?.title}"?`)}
+        description={adminText("This soft-deletes the group. Members will lose access immediately.")}
         confirmLabel={busy ? 'Deleting…' : 'Delete group'}
         onConfirm={handleDelete}
         onCancel={() => !busy && setDeleteConv(null)}

@@ -1,3 +1,4 @@
+import { adminText } from '../i18n/adminText';
 import api from './client';
 
 const base = '/admin/clips';
@@ -45,7 +46,7 @@ export const CLIP_LANGUAGES = [
   ['ur', 'Urdu'], ['hi', 'Hindi'], ['he', 'Hebrew'], ['nl', 'Dutch'], ['el', 'Greek'],
   ['id', 'Indonesian'], ['th', 'Thai'], ['vi', 'Vietnamese'], ['pl', 'Polish'], ['uk', 'Ukrainian'],
 ];
-export const langName = (code) => CLIP_LANGUAGES.find(([c]) => c === code)?.[1] || code;
+export const langName = (code) => adminText(CLIP_LANGUAGES.find(([c]) => c === code)?.[1] || code);
 export const RTL_LANGS = new Set(['ar', 'fa', 'ur', 'he', 'ku']);
 
 export const RIGHTS = [

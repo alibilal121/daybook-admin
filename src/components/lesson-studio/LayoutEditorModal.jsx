@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 // LayoutEditorModal.jsx — paste HTML + CSS to reshape one lesson.
 // Layout is stored per-lesson (inside content_json.layout) so nothing else
 // is affected. Blocks are placed with <div data-block="b1"></div>.
@@ -86,6 +87,8 @@ export default function LayoutEditorModal({
   onSave,
   onClear,
 }) {
+  useAdminText();
+
   const { t } = useLocale();
   const [html, setHtml] = useState(initial?.html || '');
   const [css, setCss] = useState(initial?.css || '');
@@ -122,15 +125,14 @@ export default function LayoutEditorModal({
         <div className="flex items-start justify-between border-b border-zinc-200 p-4">
           <div className="min-w-0">
             <h3 className="text-base font-semibold text-zinc-900">{t('admin.auto.custom_layout')}</h3>
-            <p className="mt-0.5 text-xs text-zinc-500">{t('admin.auto.reshape')}<strong>this lesson only</strong>. HTML + CSS, no JavaScript.
-              Place blocks with <code className="rounded bg-zinc-100 px-1">&lt;div data-block=&quot;b1&quot;&gt;&lt;/div&gt;</code>.
+            <p className="mt-0.5 text-xs text-zinc-500">{t('admin.auto.reshape')}<strong>{adminText("this lesson only")}</strong>{adminText(". HTML + CSS, no JavaScript. Place blocks with ")}<code className="rounded bg-zinc-100 px-1">&lt;div data-block=&quot;b1&quot;&gt;&lt;/div&gt;</code>.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100"
-            aria-label={t('admin.auto.close')}
+            aria-label={adminText(t('admin.auto.close'))}
           >
             <X className="h-5 w-5" />
           </button>
@@ -154,7 +156,7 @@ export default function LayoutEditorModal({
                   : 'text-zinc-500 hover:text-zinc-900')
               }
             >
-              {label}
+              {adminText(label)}
             </button>
           ))}
 
@@ -178,7 +180,7 @@ export default function LayoutEditorModal({
             <textarea
               value={html}
               onChange={(e) => setHtml(e.target.value)}
-              placeholder={'<div class="lc-hero">\n  <h1>{{blocks:heading}}</h1>\n  <div data-block="b1"></div>\n</div>'}
+              placeholder={adminText('<div class="lc-hero">\n  <h1>{{blocks:heading}}</h1>\n  <div data-block="b1"></div>\n</div>')}
               className="h-full min-h-[420px] w-full resize-y rounded-lg border border-zinc-200 p-3 font-mono text-xs focus:border-emerald-500 focus:outline-none"
               spellCheck={false}
             />
@@ -188,7 +190,7 @@ export default function LayoutEditorModal({
             <textarea
               value={css}
               onChange={(e) => setCss(e.target.value)}
-              placeholder={'.lesson-custom-scope {\n  /* your styles */\n}'}
+              placeholder={adminText('.lesson-custom-scope {\n  /* your styles */\n}')}
               className="h-full min-h-[420px] w-full resize-y rounded-lg border border-zinc-200 p-3 font-mono text-xs focus:border-emerald-500 focus:outline-none"
               spellCheck={false}
             />
@@ -199,31 +201,22 @@ export default function LayoutEditorModal({
               <section>
                 <h4 className="font-semibold text-zinc-900">{t('admin.auto.how_it_works')}</h4>
                 <ul className="ml-5 mt-1 list-disc space-y-1 text-xs">
-                  <li>Layout is saved <strong>only to this lesson</strong> — other lessons are untouched.</li>
-                  <li>Students see your HTML wrapped in <code>.lesson-custom-scope</code>.</li>
-                  <li>Each <code>&lt;div data-block=&quot;bX&quot;&gt;&lt;/div&gt;</code> becomes the real interactive block.</li>
-                  <li>Save + Publish like a normal edit.</li>
+                  <li>{adminText("Layout is saved ")}<strong>{adminText("only to this lesson")}</strong>{adminText(" — other lessons are untouched.")}</li>
+                  <li>{adminText("Students see your HTML wrapped in ")}<code>.lesson-custom-scope</code>.</li>
+                  <li>{adminText("Each ")}<code>&lt;div data-block=&quot;bX&quot;&gt;&lt;/div&gt;</code>{adminText(" becomes the real interactive block.")}</li>
+                  <li>{adminText("Save + Publish like a normal edit.")}</li>
                   <li>{t('admin.auto.if_a_layout_errors_students_see_a_red_card_and_the_default_b')}</li>
                 </ul>
               </section>
 
               <section>
                 <h4 className="font-semibold text-zinc-900">{t('admin.auto.allowed_html_tags')}</h4>
-                <p className="mt-1 font-mono text-xs leading-relaxed text-zinc-600">
-                  div, section, article, header, footer, main, aside, nav, span, p, h1–h6,
-                  ul, ol, li, dl, dt, dd, strong, em, b, i, u, s, small, code, pre, blockquote,
-                  hr, br, img, figure, figcaption, table, thead, tbody, tr, td, th, a,
-                  div[data-block]
-                </p>
+                <p className="mt-1 font-mono text-xs leading-relaxed text-zinc-600">{adminText(" div, section, article, header, footer, main, aside, nav, span, p, h1–h6, ul, ol, li, dl, dt, dd, strong, em, b, i, u, s, small, code, pre, blockquote, hr, br, img, figure, figcaption, table, thead, tbody, tr, td, th, a, div[data-block] ")}</p>
               </section>
 
               <section>
                 <h4 className="font-semibold text-zinc-900">{t('admin.auto.blocked_rejected_at_save')}</h4>
-                <p className="mt-1 font-mono text-xs leading-relaxed text-zinc-600">
-                  &lt;script&gt;, &lt;iframe&gt;, &lt;object&gt;, &lt;embed&gt;, &lt;meta&gt;, &lt;link&gt;, &lt;base&gt;,
-                  onclick / on* handlers, javascript: URLs, CSS @import, CSS expression(),
-                  position: fixed
-                </p>
+                <p className="mt-1 font-mono text-xs leading-relaxed text-zinc-600">{adminText(" <script>, <iframe>, <object>, <embed>, <meta>, <link>, <base>, onclick / on* handlers, javascript: URLs, CSS @import, CSS expression(), position: fixed ")}</p>
               </section>
 
               <section>
@@ -237,8 +230,7 @@ export default function LayoutEditorModal({
               </section>
 
               <section>
-                <h4 className="font-semibold text-zinc-900">
-                  Blocks in this lesson ({blockIds.length})
+                <h4 className="font-semibold text-zinc-900">{adminText(" Blocks in this lesson (")}{blockIds.length})
                 </h4>
                 {blockIds.length === 0 ? (
                   <p className="mt-1 text-xs text-zinc-500">{t('admin.auto.no_blocks_yet')}</p>
@@ -264,25 +256,23 @@ export default function LayoutEditorModal({
               <section>
                 <h4 className="font-semibold text-zinc-900">{t('admin.auto.css_rules')}</h4>
                 <ul className="ml-5 mt-1 list-disc space-y-1 text-xs">
-                  <li>Every rule <strong>must start with</strong> <code>.lesson-custom-scope</code> so it can't leak.</li>
+                  <li>{adminText("Every rule ")}<strong>{adminText("must start with")}</strong> <code>.lesson-custom-scope</code>{adminText(" so it can't leak.")}</li>
                   <li>{t('admin.auto.use_flex_grid_custom_fonts_system_fonts_only_borders_shadows')}</li>
-                  <li>No <code>@import</code>, no external fonts, no <code>position: fixed</code>.</li>
-                  <li>Sizes in rem / % / vw / vh — avoid fixed pixels for layout.</li>
+                  <li>{adminText("No ")}<code>@import</code>{adminText(", no external fonts, no ")}<code>position: fixed</code>.</li>
+                  <li>{adminText("Sizes in rem / % / vw / vh — avoid fixed pixels for layout.")}</li>
                 </ul>
               </section>
 
               <section>
                 <h4 className="font-semibold text-zinc-900">{t('admin.auto.mobile')}</h4>
-                <p className="mt-1 text-xs">{t('admin.auto.use_media_queries_like')}<code>@media (max-width: 640px) {'{'} … {'}'}</code>. Lesson
-                  content is inside a normal scrolling page.
-                </p>
+                <p className="mt-1 text-xs">{t('admin.auto.use_media_queries_like')}<code>@media (max-width: 640px) {'{'} … {'}'}</code>{adminText(". Lesson content is inside a normal scrolling page. ")}</p>
               </section>
 
               <section>
                 <h4 className="font-semibold text-zinc-900">{t('admin.auto.notes')}</h4>
                 <ul className="ml-5 mt-1 list-disc space-y-1 text-xs">
-                  <li>Blocks not referenced by the HTML are <strong>not shown</strong>. Current unplaced: <strong>{unplaced.length}</strong>.</li>
-                  <li>Click <strong>{t('admin.auto.clear_layout')}</strong> to revert to default blocks.</li>
+                  <li>{adminText("Blocks not referenced by the HTML are ")}<strong>{adminText("not shown")}</strong>{adminText(". Current unplaced: ")}<strong>{unplaced.length}</strong>.</li>
+                  <li>{adminText("Click ")}<strong>{t('admin.auto.clear_layout')}</strong>{adminText(" to revert to default blocks.")}</li>
                   <li>{t('admin.auto.layout_is_preserved_between_save_publish_unpublish')}</li>
                 </ul>
               </section>
@@ -295,10 +285,9 @@ export default function LayoutEditorModal({
           <div className="text-xs text-zinc-500">
             {unplaced.length > 0 && blockIds.length > 0 ? (
               <span className="text-amber-700">
-                {unplaced.length} block{unplaced.length === 1 ? '' : 's'} not placed in HTML
-              </span>
+                {unplaced.length}{adminText(" block")}{unplaced.length === 1 ? '' : 's'}{adminText(" not placed in HTML ")}</span>
             ) : (
-              'Saved with the lesson · uses the same draft/publish flow'
+              adminText('Saved with the lesson · uses the same draft/publish flow')
             )}
           </div>
           <div className="flex gap-2">
@@ -307,17 +296,13 @@ export default function LayoutEditorModal({
                 type="button"
                 onClick={onClear}
                 className="rounded-lg border border-rose-200 px-3 py-2 text-sm font-medium text-rose-700 hover:bg-rose-50"
-              >
-                Clear layout
-              </button>
+              >{adminText(" Clear layout ")}</button>
             )}
             <button
               type="button"
               onClick={onClose}
               className="rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
-            >
-              Cancel
-            </button>
+            >{adminText(" Cancel ")}</button>
             <button
               type="button"
               onClick={() => onSave({ html: html.trim(), css: css.trim() })}

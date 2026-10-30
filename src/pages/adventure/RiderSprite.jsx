@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 // RiderSprite.jsx — the student's broomrider, at any size.
 // Extended for admin preview: accepts bottom + accessory, passes them through.
 
@@ -27,6 +28,8 @@ export default function RiderSprite({
   title,
   staticFrame = false,   // admin preview — freeze animation
 }) {
+  useAdminText();
+
   const ref = useRef(null);
   const v = variant || storedRider(code);
 
@@ -77,7 +80,7 @@ export default function RiderSprite({
     <canvas
       ref={ref}
       role={title ? 'img' : undefined}
-      aria-label={title}
+      aria-label={adminText(title)}
       aria-hidden={title ? undefined : 'true'}
       style={{ width, height, display: 'block', pointerEvents: 'none' }}
     />

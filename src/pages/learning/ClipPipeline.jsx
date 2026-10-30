@@ -1,8 +1,12 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Archive, MonitorPlay, Pause, Play, RefreshCw, Save, Square } from 'lucide-react';
+import { Archive, MonitorPlay, Pause, Play, Save, Square } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { Badge, Button, Card, PageHeader } from '../../components/ui';
 import { pipelineApi } from '../../api/clipsApi';
+import HearItTabs from './HearItTabs';
 
 const BRANCHES = {
   youtube: { label: 'YouTube', icon: MonitorPlay, logLabel: 'YouTube' },
@@ -21,6 +25,8 @@ function ago(iso) {
 }
 
 export default function ClipPipeline() {
+  useAdminText();
+
   const [status, setStatus] = useState(null);
   const [activeLog, setActiveLog] = useState('youtube');
   const [logs, setLogs] = useState([]);
@@ -37,7 +43,7 @@ export default function ClipPipeline() {
 
   const loadStatus = useCallback(async () => {
     try { setStatus(await pipelineApi.status()); }
-    catch (e) { toast.error(e.response?.data?.error || 'Could not load pipeline status'); }
+    catch (e) { toast.error(adminText(e.response?.data?.error || 'Could not load pipeline status')); }
   }, []);
 
   const loadLogs = useCallback(async (branch) => {
@@ -45,7 +51,7 @@ export default function ClipPipeline() {
       const data = await pipelineApi.logs({ branch: branch || activeLog, lines: 200 });
       setLogs(data.lines || []);
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Could not load pipeline log');
+      toast.error(adminText(e.response?.data?.error || 'Could not load pipeline log'));
     }
   }, [activeLog]);
 
@@ -84,9 +90,9 @@ export default function ClipPipeline() {
     try {
       const config = await pipelineApi.setConfig({ [branch]: value });
       setStatus((prev) => prev ? { ...prev, config } : prev);
-      toast.success(BRANCHES[branch].label + (value ? ' enabled' : ' disabled'));
+      toast.success(adminText(BRANCHES[branch].label + (value ? ' enabled' : ' disabled')));
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Could not update config');
+      toast.error(adminText(e.response?.data?.error || 'Could not update config'));
     } finally { setBusy(false); }
   };
 
@@ -95,7 +101,7 @@ export default function ClipPipeline() {
       Object.entries(storageForm).map(([key, value]) => [key, Number(value)])
     );
     if (Object.values(values).some((value) => !Number.isInteger(value) || value <= 0)) {
-      toast.error('Storage settings must be positive whole numbers');
+      toast.error(adminText('Storage settings must be positive whole numbers'));
       return;
     }
     setStorageSaving(true);
@@ -103,9 +109,9 @@ export default function ClipPipeline() {
       await pipelineApi.setConfig(values);
       setStorageDirty(false);
       await loadStatus();
-      toast.success('Storage settings saved');
+      toast.success(adminText('Storage settings saved'));
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Could not save storage settings');
+      toast.error(adminText(e.response?.data?.error || 'Could not save storage settings'));
     } finally {
       setStorageSaving(false);
     }
@@ -115,10 +121,10 @@ export default function ClipPipeline() {
     setBusy(true);
     try {
       await pipelineApi.run({ branch, phase });
-      toast.success(BRANCHES[branch].label + ': ' + phase + ' started');
+      toast.success(adminText(BRANCHES[branch].label + ': ' + phase + ' started'));
       setTimeout(loadStatus, 1000);
     } catch (e) {
-      toast.error(e.response?.data?.error || ('Could not start ' + phase));
+      toast.error(adminText(e.response?.data?.error || ('Could not start ' + phase)));
       await loadStatus();
     } finally { setBusy(false); }
   };
@@ -127,10 +133,10 @@ export default function ClipPipeline() {
     setBusy(true);
     try {
       await pipelineApi.stop({ branch: entry.branch, phase: entry.phase });
-      toast.success(BRANCHES[entry.branch].label + ': ' + entry.phase + ' stopped');
+      toast.success(adminText(BRANCHES[entry.branch].label + ': ' + entry.phase + ' stopped'));
       await loadStatus();
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Could not stop process');
+      toast.error(adminText(e.response?.data?.error || 'Could not stop process'));
       await loadStatus();
     } finally { setBusy(false); }
   };
@@ -138,11 +144,11 @@ export default function ClipPipeline() {
   return (
     <div>
       <PageHeader
-        breadcrumbs={[{ label: 'Learning', href: '/learning' }, { label: 'Clip Pipeline' }]}
-        title="Clip Pipeline"
-        description="Control Hear it discovery, verification, and publishing phases without SSH."
-        actions={<Button variant="secondary" onClick={loadStatus} disabled={busy}><RefreshCw size={15} /> Refresh</Button>}
+        
+        title={adminText("Clip Pipeline")}
+        
       />
+      <HearItTabs />
       <StoragePanel
         status={status}
         form={storageForm}
@@ -164,8 +170,8 @@ export default function ClipPipeline() {
       <Card className="mt-4" padded={false}>
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 px-5 py-3">
           <div>
-            <h2 className="text-sm font-semibold text-zinc-900">Live log</h2>
-            <p className="mt-0.5 text-xs text-zinc-500">Refreshes every {activeRunning ? '3 seconds while running' : '30 seconds'}.</p>
+            <h2 className="text-sm font-semibold text-zinc-900">{headingLabel(adminText("Live log"))}</h2>
+            <p className="sr-only">{adminText("Refreshes every ")}{activeRunning ? adminText('3 seconds while running') : adminText('30 seconds')}.</p>
           </div>
           <div className="flex items-center gap-2">
             <div className="flex rounded-lg border border-zinc-200 p-0.5">
@@ -173,13 +179,13 @@ export default function ClipPipeline() {
                 <button key={branch} type="button" onClick={() => { setActiveLog(branch); setPaused(false); }}
                   className={'rounded-md px-3 py-1.5 text-xs font-medium transition-colors ' +
                     (activeLog === branch ? 'bg-zinc-100 text-zinc-900' : 'text-zinc-500 hover:text-zinc-800')}>
-                  {meta.logLabel}
+                  {actionLabel(meta.logLabel)}
                 </button>
               ))}
             </div>
             <Button size="sm" variant="secondary" onClick={() => setPaused((v) => !v)}>
               {paused ? <Play size={14} /> : <Pause size={14} />}
-              {paused ? 'Resume scrolling' : 'Pause scrolling'}
+              {paused ? adminText('Resume scrolling') : adminText('Pause scrolling')}
             </Button>
           </div>
         </div>
@@ -187,7 +193,7 @@ export default function ClipPipeline() {
           const el = e.currentTarget;
           wasAtBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
         }} className="h-[520px] overflow-auto bg-zinc-950 p-4 font-mono text-xs leading-5 text-zinc-200">
-          {logs.length ? logs.map((line, i) => <div key={i}>{line}</div>) : <span className="text-zinc-500">No log output yet.</span>}
+          {logs.length ? logs.map((line, i) => <div key={i}>{line}</div>) : <span className="text-zinc-500">{adminText("No log output yet.")}</span>}
         </div>
       </Card>
     </div>
@@ -195,6 +201,8 @@ export default function ClipPipeline() {
 }
 
 function StoragePanel({ status, form, dirty, saving, onChange, onSave }) {
+  useAdminText();
+
   const storage = status?.storage;
   const used = Number(storage?.media_used_mb || 0);
   const cap = Number(storage?.media_cap_mb || form.media_cap_mb || 51200);
@@ -210,17 +218,17 @@ function StoragePanel({ status, form, dirty, saving, onChange, onSave }) {
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold text-zinc-900">Storage</h2>
-          <p className="mt-0.5 text-xs text-zinc-500">Media budget and host-disk safeguards for clip publishing.</p>
+          <h2 className="text-base font-semibold text-zinc-900">{headingLabel(adminText("Storage"))}</h2>
+          
         </div>
-        <div className="rounded-full bg-zinc-100 px-2.5 py-1 text-[11px] font-medium text-zinc-600">{percent.toFixed(1)}% used</div>
+        <div className="rounded-full bg-zinc-100 px-2.5 py-1 text-[11px] font-medium text-zinc-600">{percent.toFixed(1)}{adminText("% used")}</div>
       </div>
 
       <div className="mt-5 space-y-3">
         <div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-            <span className="w-20 font-medium text-zinc-600">Media:</span>
-            <span className="font-semibold tabular-nums text-zinc-900">{fmtMb(used)} MB / {fmtGb(cap)} GB</span>
+            <span className="w-20 font-medium text-zinc-600">{adminText("Media:")}</span>
+            <span className="font-semibold tabular-nums text-zinc-900">{fmtMb(used)}{adminText(" MB / ")}{fmtGb(cap)}{adminText(" GB")}</span>
             <span className="text-xs text-zinc-500">{percent.toFixed(1)}%</span>
           </div>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-zinc-100">
@@ -228,19 +236,19 @@ function StoragePanel({ status, form, dirty, saving, onChange, onSave }) {
           </div>
         </div>
         <div className="grid gap-2 text-sm sm:grid-cols-2">
-          <div><span className="inline-block w-20 font-medium text-zinc-600">Host disk:</span><span className="font-semibold tabular-nums text-zinc-900">{fmtGb(hostFree)} GB free</span><span className="ml-2 text-xs text-zinc-500">(reserve {fmtGb(reserve)} GB)</span></div>
-          <div><span className="inline-block w-20 font-medium text-zinc-600">Videos:</span><span className="font-semibold tabular-nums text-zinc-900">{videos.toLocaleString()}</span></div>
+          <div><span className="inline-block w-20 font-medium text-zinc-600">{adminText("Host disk:")}</span><span className="font-semibold tabular-nums text-zinc-900">{fmtGb(hostFree)}{adminText(" GB free")}</span><span className="ml-2 text-xs text-zinc-500">{adminText("(reserve ")}{fmtGb(reserve)}{adminText(" GB)")}</span></div>
+          <div><span className="inline-block w-20 font-medium text-zinc-600">{adminText("Videos:")}</span><span className="font-semibold tabular-nums text-zinc-900">{videos.toLocaleString()}</span></div>
         </div>
       </div>
 
       <div className="mt-5 border-t border-zinc-200 pt-4">
-        <div className="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">Settings</div>
+        <div className="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">{adminText("Settings")}</div>
         <div className="grid gap-3 md:grid-cols-4">
           {['media_cap_mb', 'max_video_mb', 'host_reserve_mb'].map((key) => {
             const labels = { media_cap_mb: 'Media budget (MB)', max_video_mb: 'Max video size (MB)', host_reserve_mb: 'Host free reserve (MB)' };
             return (
               <label key={key} className="block md:col-span-1">
-                <span className="mb-1.5 block text-xs font-medium text-zinc-600">{labels[key]}</span>
+                <span className="mb-1.5 block text-xs font-medium text-zinc-600">{adminText(labels[key])}</span>
                 <input
                   type="number" min="1" step="1" value={form[key]}
                   onChange={(e) => onChange(key, e.target.value)}
@@ -251,7 +259,7 @@ function StoragePanel({ status, form, dirty, saving, onChange, onSave }) {
           })}
           <div className="flex items-end md:col-span-1">
             <Button onClick={onSave} disabled={!dirty || saving}>
-              <Save size={14} /> {saving ? 'Saving…' : 'Save'}
+              <Save size={14} /> {saving ? adminText('Saving…') : adminText('Save')}
             </Button>
           </div>
         </div>
@@ -261,6 +269,8 @@ function StoragePanel({ status, form, dirty, saving, onChange, onSave }) {
 }
 
 function BranchCard({ branch, meta, status, enabled, running, busy, onToggle, onRun, onStop }) {
+  useAdminText();
+
   const Icon = meta.icon;
   const counts = status?.counts?.[branch] || { candidates: 0, verified: 0, published: 0 };
   return (
@@ -268,10 +278,10 @@ function BranchCard({ branch, meta, status, enabled, running, busy, onToggle, on
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-100 text-zinc-600"><Icon size={19} /></div>
-          <div><h2 className="text-base font-semibold text-zinc-900">{meta.label}</h2><p className="text-xs text-zinc-500">Hear it source branch</p></div>
+          <div><h2 className="text-base font-semibold text-zinc-900">{headingLabel(adminText(meta.label))}</h2></div>
         </div>
         <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-zinc-600">
-          <span>{enabled ? 'On' : 'Off'}</span>
+          <span>{enabled ? adminText('On') : adminText('Off')}</span>
           <input type="checkbox" checked={enabled} onChange={(e) => onToggle(e.target.checked)} disabled={busy} className="sr-only" />
           <span className={'relative h-6 w-11 rounded-full transition-colors ' + (enabled ? 'bg-emerald-600' : 'bg-zinc-300')}>
             <span className={'absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-transform ' + (enabled ? 'translate-x-6' : 'translate-x-1')} />
@@ -279,15 +289,15 @@ function BranchCard({ branch, meta, status, enabled, running, busy, onToggle, on
         </label>
       </div>
       <div className="mt-5 grid grid-cols-3 divide-x rounded-lg border border-zinc-200 bg-zinc-50 py-3">
-        <Stat label="Candidates" value={counts.candidates} /><Stat label="Verified" value={counts.verified} /><Stat label="Published" value={counts.published} />
+        <Stat label={adminText("Candidates")} value={counts.candidates} /><Stat label={adminText("Verified")} value={counts.verified} /><Stat label={adminText("Published")} value={counts.published} />
       </div>
       {running && <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-emerald-50 px-3 py-2">
-        <div className="flex items-center gap-2"><Badge tone="emerald">Running: {running.phase}</Badge><span className="text-xs text-zinc-600">PID {running.pid} · {ago(running.started_at)}</span></div>
-        <Button size="sm" variant="danger" onClick={() => onStop(running)} disabled={busy}><Square size={13} /> Stop</Button>
+        <div className="flex items-center gap-2"><Badge tone="emerald">{adminText("Running: ")}{adminText(running.phase)}</Badge><span className="text-xs text-zinc-600">{adminText("PID ")}{running.pid} · {ago(running.started_at)}</span></div>
+        <Button size="sm" variant="danger" onClick={() => onStop(running)} disabled={busy}><Square size={13} />{adminText(" Stop")}</Button>
       </div>}
       <div className="mt-4 grid grid-cols-3 gap-2">
         {PHASES.map((phase) => <Button key={phase} size="sm" variant="secondary" disabled={busy || Boolean(running)} onClick={() => onRun(phase)}>
-          <Play size={13} /> {phase[0].toUpperCase() + phase.slice(1)}
+          <Play size={13} /> {adminText(phase[0].toUpperCase() + phase.slice(1))}
         </Button>)}
       </div>
     </Card>
@@ -295,5 +305,7 @@ function BranchCard({ branch, meta, status, enabled, running, busy, onToggle, on
 }
 
 function Stat({ label, value }) {
-  return <div className="text-center"><div className="text-lg font-semibold tabular-nums text-zinc-900">{Number(value).toLocaleString()}</div><div className="mt-0.5 text-[11px] text-zinc-500">{label}</div></div>;
+  useAdminText();
+
+  return <div className="text-center"><div className="text-lg font-semibold tabular-nums text-zinc-900">{Number(value).toLocaleString()}</div><div className="mt-0.5 text-[11px] text-zinc-500">{adminText(label)}</div></div>;
 }

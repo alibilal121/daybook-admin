@@ -66,6 +66,7 @@ export default function Studio() {
     const course = searchParams.get('course');
     const unit = searchParams.get('unit');
     const lesson = searchParams.get('lesson');
+    if (searchParams.get('import') === '1') setShowImport(true);
     if (lesson) setNavStack([{ type: 'lesson', id: lesson }]);
     else if (unit) setNavStack([{ type: 'unit', id: unit }]);
     else if (course) setNavStack([{ type: 'course', id: course }]);

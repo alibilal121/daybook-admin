@@ -1,3 +1,7 @@
+import PageTitle from "../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../components/ui/labels";
+import { adminText, useAdminText } from "../i18n/adminText";
+import api from '../api/client';
 import { useState, useEffect } from 'react'
 import { useLocale } from '../contexts/LocaleContext';
 import { useNavigate } from 'react-router-dom'
@@ -32,6 +36,8 @@ function useIsWide(breakpoint = 900) {
 
 // ── Reveal — fade + slide up ──
 function Reveal({ delay = 0, duration = 0.55, children }) {
+  useAdminText();
+
   return (
     <div style={{ animation: `adminReveal ${duration}s cubic-bezier(0.33,1,0.68,1) ${delay}s both` }}>
       {children}
@@ -50,23 +56,26 @@ function dateLine() {
 
 // ── Masthead ──
 function Masthead({ size = 60 }) {
+  useAdminText();
+
   return (
     <div>
       <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: 2.2, color: C.slate }}>
         {dateLine()}
       </div>
-      <div style={{ fontSize: size, lineHeight: 1, fontWeight: 800, letterSpacing: size > 50 ? -2.2 : -1.6, color: C.ink, marginTop: 14 }}>
-        Daybook
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 14 }}>
+        <img src="/admin/erydu-logo-transparent.png" alt={adminText("Erydu")} style={{ width: Math.min(size, 64), height: Math.min(size, 64), objectFit: 'contain' }} />
+        <div style={{ fontSize: size, lineHeight: 1, fontWeight: 800, letterSpacing: size > 50 ? -2.2 : -1.6, color: C.ink }}>{adminText("Erydu")}</div>
       </div>
-      <div style={{ fontSize: 15, fontWeight: 600, letterSpacing: 0.4, color: C.pine, marginTop: 6 }}>
-        Admin panel
-      </div>
+      <div style={{ fontSize: 15, fontWeight: 600, letterSpacing: 0.4, color: C.pine, marginTop: 6 }}>{adminText(" Admin panel ")}</div>
     </div>
   )
 }
 
 // ── Floating-label input ──
 function FloatInput({ id, label, type = 'text', value, onChange, autoComplete, disabled, rightAdornment, onKeyDown }) {
+  useAdminText();
+
   const [focused, setFocused] = useState(false)
   const floated = focused || (value && value.length > 0)
 
@@ -111,7 +120,7 @@ function FloatInput({ id, label, type = 'text', value, onChange, autoComplete, d
           color: floated ? C.pine : C.slate,
         }}
       >
-        {label}
+        {adminText(label)}
       </label>
       {rightAdornment && (
         <div style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', display: 'flex', alignItems: 'center' }}>
@@ -124,6 +133,8 @@ function FloatInput({ id, label, type = 'text', value, onChange, autoComplete, d
 
 // ── Primary button ──
 function PrimaryButton({ children, loading, loadingLabel, onClick, type = 'button' }) {
+  useAdminText();
+
   return (
     <button
       type={type}
@@ -153,7 +164,7 @@ function PrimaryButton({ children, loading, loadingLabel, onClick, type = 'butto
       onMouseUp={(e) => (e.currentTarget.style.transform = 'scale(1)')}
       onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
     >
-      {loading ? (
+      {actionLabel(loading ? (
         <>
           <span
             style={{
@@ -169,13 +180,15 @@ function PrimaryButton({ children, loading, loadingLabel, onClick, type = 'butto
         </>
       ) : (
         children
-      )}
+      ))}
     </button>
   )
 }
 
 // ── Error note ──
 function ErrorNote({ message }) {
+  useAdminText();
+
   return (
     <div
       role="alert"
@@ -208,6 +221,8 @@ const CAPABILITIES = [
 ]
 
 function Capabilities({ rowGap = 18 }) {
+  useAdminText();
+
   return (
     <div>
       {CAPABILITIES.map((cap, i) => (
@@ -239,9 +254,11 @@ function Capabilities({ rowGap = 18 }) {
 //  Main component
 // ═══════════════════════════════════════════════════════
 export default function Login() {
+  useAdminText();
+
   const { t } = useLocale();
   const nav = useNavigate()
-  const { login } = useAuth()
+  const {user:signedUser,token:sessionToken,loading:authLoading, completeLogin, login } = useAuth()
   const isWide = useIsWide(900)
 
   const [email, setEmail] = useState('')
@@ -250,36 +267,51 @@ export default function Login() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
 
+  useEffect(()=>{if(!authLoading&&sessionToken&&ALLOWED_ROLES.includes(signedUser?.role))nav('/',{replace:true});},[authLoading,sessionToken,signedUser?.role,nav]);
+  const [challenge,setChallenge]=useState(null),[challengeCode,setChallengeCode]=useState('');
+  async function verifyUser2FA(e){
+    e.preventDefault();setLoading(true);setError(adminText(null));
+    try{const r=await api.post('/users/login/verify-2fa',{tempToken:challenge.tempToken,code:challengeCode.trim(),useBackup:challengeCode.trim().length!==6});const u=await completeLogin(r.data);if(!ALLOWED_ROLES.includes(u?.role))throw new Error();nav('/');}
+    catch{setError(adminText('Invalid or expired verification code. Sign in again or try another code.'));}finally{setLoading(false);}
+  }
   const submit = async (e) => {
     if (e) e.preventDefault()
     const em = email.trim()
-    const pw = password.trim()
+    const pw = password
 
-    if (!em) { setError('Enter your email'); return }
-    if (!pw) { setError('Enter your password'); return }
+    if (!em) { setError(adminText('Enter your email')); return }
+    if (!pw) { setError(adminText('Enter your password')); return }
 
-    setError(null)
+    setError(adminText(null))
     setLoading(true)
     try {
       const user = await login(em, pw)
+      if(user?.requires2FA){setChallenge(user);setLoading(false);return;}
       if (!user || !ALLOWED_ROLES.includes(user.role)) {
-        setError("You don't have admin access. Contact the master admin if you believe this is a mistake.")
+        setError(adminText("You don't have admin access. Contact the master admin if you believe this is a mistake."))
         setLoading(false)
         return
       }
-      toast.success('Welcome back!')
+      toast.success(adminText('Welcome back!'))
       nav('/')
     } catch (err) {
-      setError("That email and password don't match. Check them and try again.")
+      setError(adminText("That email and password don't match. Check them and try again."))
       setLoading(false)
     }
   }
 
-  const Form = (
+  const Form = challenge ? (
+    <form onSubmit={verifyUser2FA} style={{display:'grid',gap:16}}>
+      <PageTitle as="h2">{headingLabel(adminText("Two-factor verification"))}</PageTitle><p>{adminText("Enter your authenticator code or an unused recovery code.")}</p>
+      <input aria-label={adminText("Two-factor code")} autoComplete="one-time-code" value={challengeCode} onChange={e=>setChallengeCode(e.target.value)} style={{padding:16,border:'1px solid #ccd8cf',borderRadius:12}} />
+      {error&&<p role="alert">{error}</p>}
+      <button type="submit" disabled={loading}>{actionLabel(adminText("Verify"))}</button><button type="button" onClick={()=>setChallenge(null)}>{actionLabel(adminText("Back to sign in"))}</button>
+    </form>
+  ) : (
     <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <FloatInput
         id="admin-login-email"
-        label={t('admin.auto.email')}
+        label={adminText(t('admin.auto.email'))}
         type="email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
@@ -289,7 +321,7 @@ export default function Login() {
 
       <FloatInput
         id="admin-login-password"
-        label={t('admin.auto.password')}
+        label={adminText(t('admin.auto.password'))}
         type={showPw ? 'text' : 'password'}
         value={password}
         onChange={(e) => setPassword(e.target.value)}
@@ -301,9 +333,9 @@ export default function Login() {
             onClick={() => setShowPw((v) => !v)}
             tabIndex={-1}
             style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: 6, color: C.slate, display: 'flex', alignItems: 'center' }}
-            aria-label={showPw ? 'Hide password' : 'Show password'}
+            aria-label={adminText(showPw ? 'Hide password' : 'Show password')}
           >
-            {showPw ? (
+            {actionLabel(showPw ? (
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24M1 1l22 22"/>
               </svg>
@@ -312,14 +344,14 @@ export default function Login() {
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                 <circle cx="12" cy="12" r="3"/>
               </svg>
-            )}
+            ))}
           </button>
         }
       />
 
       {error && (
         <div style={{ paddingTop: 0 }}>
-          <ErrorNote message={error} />
+          <ErrorNote message={adminText(error)} />
         </div>
       )}
 

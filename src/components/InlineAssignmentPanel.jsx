@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../i18n/adminText";
 import { useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
 import {
@@ -7,6 +8,8 @@ import {
 import { TREES, ROLE_OPTIONS, browse, assign } from '../api/assignments'
 
 export default function InlineAssignmentPanel({ userId, onCreated }) {
+  useAdminText();
+
   const [treeKey, setTreeKey] = useState('school')
   const tree = TREES[treeKey]
 
@@ -82,11 +85,11 @@ export default function InlineAssignmentPanel({ userId, onCreated }) {
         scope,
         note: note || undefined,
       })
-      toast.success('Assignment created')
+      toast.success(adminText('Assignment created'))
       reset()
       onCreated?.()
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Failed to assign')
+      toast.error(adminText(err.response?.data?.error || 'Failed to assign'))
     } finally {
       setSaving(false)
     }
@@ -95,10 +98,8 @@ export default function InlineAssignmentPanel({ userId, onCreated }) {
   return (
     <div className="bg-white rounded-xl border border-zinc-200">
       <div className="p-4 border-b border-zinc-200">
-        <div className="font-semibold text-zinc-800 text-sm">Add a new assignment</div>
-        <div className="text-xs text-zinc-500 mt-0.5">
-          Pick any level. You can stop at a whole stage, subject, term, unit, or single lesson.
-        </div>
+        <div className="font-semibold text-zinc-800 text-sm">{adminText("Add a new assignment")}</div>
+        <div className="text-xs text-zinc-500 mt-0.5">{adminText(" Pick any level. You can stop at a whole stage, subject, term, unit, or single lesson. ")}</div>
       </div>
 
       {/* Tree picker — inline chips */}
@@ -116,7 +117,7 @@ export default function InlineAssignmentPanel({ userId, onCreated }) {
                   : 'bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-50'
               }`}
             >
-              <Icon size={14} /> {val.label}
+              <Icon size={14} /> {adminText(val.label)}
             </button>
           )
         })}
@@ -129,11 +130,9 @@ export default function InlineAssignmentPanel({ userId, onCreated }) {
             onClick={back}
             disabled={path.length === 0}
             className="text-xs px-2 py-1 rounded border border-zinc-200 hover:bg-zinc-50 disabled:opacity-40"
-          >
-            ← Back
-          </button>
+          >{adminText(" ← Back ")}</button>
           {path.length === 0 ? (
-            <span className="text-xs text-zinc-500">Choose a {tree.steps[0].label.toLowerCase()}</span>
+            <span className="text-xs text-zinc-500">{adminText("Choose a ")}{tree.steps[0].label.toLowerCase()}</span>
           ) : (
             path.map((p, i) => (
               <span key={i} className="text-xs text-zinc-700 flex items-center gap-1">
@@ -147,13 +146,12 @@ export default function InlineAssignmentPanel({ userId, onCreated }) {
         <div className="max-h-64 overflow-y-auto rounded-lg border border-zinc-100 bg-zinc-50/40">
           {loading ? (
             <div className="flex items-center justify-center py-8 text-zinc-400 text-sm">
-              <Loader2 size={14} className="animate-spin mr-2" /> Loading…
-            </div>
+              <Loader2 size={14} className="animate-spin mr-2" />{adminText(" Loading… ")}</div>
           ) : items.length === 0 ? (
             <div className="text-center text-zinc-400 text-sm py-8 px-4">
               {path.length === 0
-                ? 'Nothing here — try another tree.'
-                : 'No children at this level. Set role + scope below to assign this node.'}
+                ? adminText('Nothing here — try another tree.')
+                : adminText('No children at this level. Set role + scope below to assign this node.')}
             </div>
           ) : (
             <ul>
@@ -163,7 +161,7 @@ export default function InlineAssignmentPanel({ userId, onCreated }) {
                     onClick={() => drillInto(it)}
                     className="w-full text-start px-3 py-2 bg-white hover:bg-zinc-50 flex items-center justify-between group"
                   >
-                    <span className="text-sm text-zinc-800">{it.label}</span>
+                    <span className="text-sm text-zinc-800">{adminText(it.label)}</span>
                     <ChevronRight size={13} className="text-zinc-300 group-hover:text-zinc-500" />
                   </button>
                 </li>
@@ -176,53 +174,47 @@ export default function InlineAssignmentPanel({ userId, onCreated }) {
       {/* Options + confirm */}
       <div className="p-4 space-y-3">
         {!canAssign ? (
-          <p className="text-xs text-zinc-400 text-center py-1">
-            Pick something above to continue.
-          </p>
+          <p className="text-xs text-zinc-400 text-center py-1">{adminText(" Pick something above to continue. ")}</p>
         ) : !confirming ? (
           <>
             <div className="flex items-center gap-2 text-sm bg-emerald-50/60 border border-emerald-100 rounded-lg px-3 py-2">
               <Check size={14} className="text-emerald-600 shrink-0" />
-              <span className="text-zinc-700">Selected:</span>
+              <span className="text-zinc-700">{adminText("Selected:")}</span>
               <span className="font-medium text-zinc-900 truncate">{lastPicked.name}</span>
-              <span className="text-[11px] text-zinc-400">({lastPicked.type})</span>
+              <span className="text-[11px] text-zinc-400">({adminText(lastPicked.type)})</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label className="text-[11px] font-medium text-zinc-600 block mb-1">Role</label>
+                <label className="text-[11px] font-medium text-zinc-600 block mb-1">{adminText("Role")}</label>
                 <select value={role} onChange={e => setRole(e.target.value)}
                   className="w-full h-9 px-2 rounded-lg border border-zinc-200 text-sm bg-white">
-                  {ROLE_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  {ROLE_OPTIONS.map(o => <option key={o.value} value={o.value}>{adminText(o.label)}</option>)}
                 </select>
               </div>
               <div>
-                <label className="text-[11px] font-medium text-zinc-600 block mb-1">Scope</label>
+                <label className="text-[11px] font-medium text-zinc-600 block mb-1">{adminText("Scope")}</label>
                 <select value={scope} onChange={e => setScope(e.target.value)}
                   className="w-full h-9 px-2 rounded-lg border border-zinc-200 text-sm bg-white">
-                  <option value="descendants">This and everything under it</option>
-                  <option value="self">Only this node</option>
+                  <option value="descendants">{adminText("This and everything under it")}</option>
+                  <option value="self">{adminText("Only this node")}</option>
                 </select>
               </div>
               <div>
-                <label className="text-[11px] font-medium text-zinc-600 block mb-1">Note (optional)</label>
+                <label className="text-[11px] font-medium text-zinc-600 block mb-1">{adminText("Note (optional)")}</label>
                 <input value={note} onChange={e => setNote(e.target.value)}
-                  placeholder="e.g. Term 1 only"
+                  placeholder={adminText("e.g. Term 1 only")}
                   className="w-full h-9 px-2 rounded-lg border border-zinc-200 text-sm bg-white" />
               </div>
             </div>
 
             <div className="flex justify-end gap-2 pt-1">
               <button onClick={reset}
-                className="px-3 h-9 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs">
-                Clear
-              </button>
+                className="px-3 h-9 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs">{adminText(" Clear ")}</button>
               <button
                 onClick={() => setConfirming(true)}
                 className="px-4 h-9 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700"
-              >
-                Assign → review
-              </button>
+              >{adminText(" Assign → review ")}</button>
             </div>
           </>
         ) : (
@@ -231,13 +223,12 @@ export default function InlineAssignmentPanel({ userId, onCreated }) {
             <div className="flex items-start gap-3">
               <AlertTriangle size={18} className="text-amber-600 shrink-0 mt-0.5" />
               <div className="flex-1">
-                <div className="font-medium text-amber-900 text-sm">Are you sure?</div>
-                <div className="text-xs text-amber-800 mt-1 leading-relaxed">
-                  Assign <strong>{lastPicked.name}</strong> as <strong>{role}</strong>{' '}
-                  {scope === 'descendants' ? 'including everything under it' : 'only this item'}?
+                <div className="font-medium text-amber-900 text-sm">{adminText("Are you sure?")}</div>
+                <div className="text-xs text-amber-800 mt-1 leading-relaxed">{adminText(" Assign ")}<strong>{lastPicked.name}</strong>{adminText(" as ")}<strong>{adminText(role)}</strong>{' '}
+                  {scope === 'descendants' ? adminText('including everything under it') : adminText('only this item')}?
                 </div>
                 {note && (
-                  <div className="text-[11px] text-amber-700 mt-2 italic">Note: "{note}"</div>
+                  <div className="text-[11px] text-amber-700 mt-2 italic">{adminText("Note: \"")}{note}"</div>
                 )}
               </div>
               <button onClick={() => setConfirming(false)}
@@ -249,16 +240,14 @@ export default function InlineAssignmentPanel({ userId, onCreated }) {
               <button
                 onClick={() => setConfirming(false)}
                 className="px-3 h-9 rounded-lg border border-amber-200 bg-white hover:bg-amber-50 text-xs text-amber-800"
-              >
-                Cancel
-              </button>
+              >{adminText(" Cancel ")}</button>
               <button
                 onClick={doSave}
                 disabled={saving}
                 className="px-4 h-9 rounded-lg bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 disabled:opacity-40 inline-flex items-center gap-2"
               >
                 {saving && <Loader2 size={12} className="animate-spin" />}
-                {saving ? 'Saving…' : 'Yes, assign'}
+                {saving ? adminText('Saving…') : adminText('Yes, assign')}
               </button>
             </div>
           </div>

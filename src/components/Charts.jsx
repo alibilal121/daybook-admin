@@ -1,9 +1,12 @@
+import { adminText, useAdminText } from "../i18n/adminText";
 import { useState, useEffect } from 'react'
 import { useLocale } from '../contexts/LocaleContext';
 import api from '../api/client'
 import { toast } from 'react-toastify'
 
 export default function Charts() {
+  useAdminText();
+
   const { t } = useLocale();
   const [period, setPeriod] = useState('week')
   const [data, setData] = useState({ users: [], widgets: [], points: [] })
@@ -15,7 +18,7 @@ export default function Charts() {
         const res = await api.get(`/admin/analytics/charts?period=${period}`)
         setData(res.data)
       } catch (err) {
-        toast.error('Failed to load chart data')
+        toast.error(adminText('Failed to load chart data'))
       } finally {
         setLoading(false)
       }
@@ -59,8 +62,8 @@ export default function Charts() {
         ].map((chart) => (
           <div key={chart.key} className="bg-white rounded-lg shadow p-4">
             <div className="flex justify-between items-center mb-2">
-              <span className="text-sm font-medium text-gray-600">{chart.label}</span>
-              <span className="text-xs text-gray-400">Total: {data[chart.key].reduce((sum, d) => sum + (d.value || 0), 0)}</span>
+              <span className="text-sm font-medium text-gray-600">{adminText(chart.label)}</span>
+              <span className="text-xs text-gray-400">{adminText("Total: ")}{data[chart.key].reduce((sum, d) => sum + (d.value || 0), 0)}</span>
             </div>
             <div className="flex items-end h-24 gap-1">
               {data[chart.key].map((item, idx) => {
@@ -70,7 +73,7 @@ export default function Charts() {
                     <div
                       className={`${chart.color} rounded-sm transition-all duration-300 hover:opacity-80`}
                       style={{ height: Math.max(height, 2) + 'px', width: '80%' }}
-                      title={`${item.date}: ${item.value}`}
+                      title={adminText(`${item.date}: ${item.value}`)}
                     ></div>
                     <span className="text-[8px] text-gray-400 mt-1 truncate w-full text-center">
                       {item.date?.slice(5) || ''}

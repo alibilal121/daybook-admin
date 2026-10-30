@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../../../i18n/adminText";
 import {
   MultipleChoiceEditor, FillBlankEditor, TrueFalseEditor, MatchEditor,
   WordOrderEditor, ListeningEditor, SpeakingEditor,
@@ -26,11 +27,12 @@ const MAP = {
 };
 
 export default function TypeEditor({ ex, onUpdate }) {
+  useAdminText();
+
   const Editor = MAP[ex.type];
   if (!Editor) {
     return (
-      <div className="text-[11px] text-zinc-400 italic py-2">
-        No editor for type "{ex.type}".
+      <div className="text-[11px] text-zinc-400 italic py-2">{adminText(" No editor for type \"")}{adminText(ex.type)}".
       </div>
     );
   }

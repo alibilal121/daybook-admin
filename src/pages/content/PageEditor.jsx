@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useRef, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useParams, Link, useNavigate } from 'react-router-dom';
@@ -21,6 +24,8 @@ const CATEGORIES = ['legal', 'help', 'about', 'press', 'careers', 'custom'];
 const STATUSES = ['draft', 'published', 'archived'];
 
 export default function PageEditor() {
+  useAdminText();
+
   const { t } = useLocale();
   const { id } = useParams();
   const nav = useNavigate();
@@ -80,7 +85,7 @@ export default function PageEditor() {
           show_in_footer: data.show_in_footer ? 1 : 0,
           sort_order: data.sort_order || 0,
         });
-      } catch { toast.error('Failed to load'); }
+      } catch { toast.error(adminText('Failed to load')); }
       finally { setLoading(false); }
     })();
   }, [id, isNew]);
@@ -88,7 +93,7 @@ export default function PageEditor() {
   const setF = (patch) => setForm(prev => ({ ...prev, ...patch }));
 
   const save = async (nextStatus) => {
-    if (!form.title_en) return toast.error('English title is required');
+    if (!form.title_en) return toast.error(adminText('English title is required'));
     setSaving(true);
     try {
       const payload = { ...form };
@@ -96,43 +101,39 @@ export default function PageEditor() {
 
       if (isNew) {
         const created = await pagesApi.create(payload);
-        toast.success('Page created');
+        toast.success(adminText('Page created'));
         nav(`/content/pages/${created.id}`);
       } else {
         await pagesApi.update(id, payload);
-        toast.success('Saved');
+        toast.success(adminText('Saved'));
       }
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Failed to save');
+      toast.error(adminText(e.response?.data?.error || 'Failed to save'));
     } finally { setSaving(false); }
   };
 
   const hardDelete = async () => {
-    if (!confirm('Permanently delete this page? This cannot be undone.')) return;
-    try { await pagesApi.hardRemove(id); toast.success('Deleted'); nav('/content/pages'); }
-    catch { toast.error('Failed'); }
+    if (!confirm(adminText('Permanently delete this page? This cannot be undone.'))) return;
+    try { await pagesApi.hardRemove(id); toast.success(adminText('Deleted')); nav('/content/pages'); }
+    catch { toast.error(adminText('Failed')); }
   };
 
-  if (loading) return <div className="p-12 text-zinc-500">Loading…</div>;
+  if (loading) return <div className="p-12 text-zinc-500">{adminText("Loading…")}</div>;
 
   return (
     <div className="mx-auto max-w-6xl p-6">
       {/* Breadcrumb */}
-      <div className="mb-4 text-sm text-zinc-500">
-        <Link to="/content/pages" className="hover:text-blue-600">{t('admin.auto.content_pages')}</Link>
-        <span className="mx-2">/</span>
-        <span className="text-zinc-900 font-medium">{isNew ? 'New page' : form.title_en || form.slug}</span>
-      </div>
+      
 
       {/* Header bar */}
       <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200 bg-white p-4">
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-xl font-semibold tracking-tight text-zinc-900">
-            {isNew ? 'New page' : form.title_en || form.slug}
-          </h1>
+          <PageTitle contextual as="h1" className="truncate text-xl font-semibold tracking-tight text-zinc-900">
+            {headingLabel(isNew ? adminText('New page') : form.title_en || form.slug)}
+          </PageTitle>
           <div className="mt-0.5 text-xs text-zinc-500">
-            {form.slug && <span className="font-mono">/legal/{form.slug}</span>}
-            {!form.slug && <span>slug will be generated from the title</span>}
+            {form.slug && <span className="font-mono">{adminText("/legal/")}{form.slug}</span>}
+            {!form.slug && <span>{adminText("slug will be generated from the title")}</span>}
           </div>
         </div>
 
@@ -141,7 +142,7 @@ export default function PageEditor() {
           onChange={(e) => setF({ status: e.target.value })}
           className="h-9 rounded-lg border border-zinc-200 bg-white px-3 text-sm"
         >
-          {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
+          {STATUSES.map(s => <option key={s} value={s}>{adminText(s)}</option>)}
         </select>
 
         {form.status !== 'published' && (
@@ -150,7 +151,7 @@ export default function PageEditor() {
             disabled={saving}
             className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
           >
-            {form.status === 'archived' ? 'Restore & publish' : 'Publish'}
+            {actionLabel(form.status === 'archived' ? adminText('Restore & publish') : adminText('Publish'))}
           </button>
         )}
 
@@ -159,28 +160,26 @@ export default function PageEditor() {
           disabled={saving}
           className="rounded-lg border border-zinc-900 bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
         >
-          {saving ? 'Saving…' : 'Save'}
+          {actionLabel(saving ? adminText('Saving…') : adminText('Save'))}
         </button>
 
         {!isNew && (
           <button
             onClick={hardDelete}
             className="rounded-lg border border-rose-200 px-3 py-2 text-sm font-medium text-rose-700 hover:bg-rose-50"
-          >
-            Delete permanently
-          </button>
+          >{actionLabel(adminText(" Delete permanently "))}</button>
         )}
       </div>
 
       {/* Meta grid */}
       <div className="mb-5 grid grid-cols-1 gap-4 rounded-xl border border-zinc-200 bg-white p-4 md:grid-cols-2">
         <div>
-          <label className="mb-1 block text-xs font-medium text-zinc-700">Title (English) *</label>
+          <label className="mb-1 block text-xs font-medium text-zinc-700">{adminText("Title (English) *")}</label>
           <input
             type="text"
             value={form.title_en}
             onChange={(e) => setF({ title_en: e.target.value })}
-            placeholder="e.g. Privacy Policy"
+            placeholder={adminText("e.g. Privacy Policy")}
             className="w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
           />
         </div>
@@ -199,17 +198,17 @@ export default function PageEditor() {
         <div>
           <label className="mb-1 block text-xs font-medium text-zinc-700">{t('admin.auto.slug')}</label>
           <div className="flex items-center gap-2">
-            <span className="font-mono text-xs text-zinc-500">/legal/</span>
+            <span className="font-mono text-xs text-zinc-500">{adminText("/legal/")}</span>
             <input
               type="text"
               value={form.slug}
               onChange={(e) => { setSlugDirty(true); setF({ slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') }); }}
-              placeholder="privacy"
+              placeholder={adminText("privacy")}
               className="w-full rounded-lg border border-zinc-200 px-3 py-2 font-mono text-sm focus:border-emerald-500 focus:outline-none"
             />
             {slugState && (
               <span className={'shrink-0 text-xs ' + (slugState.available ? 'text-emerald-600' : 'text-rose-600')}>
-                {slugState.available ? '✓ available' : `✗ ${slugState.reason}`}
+                {slugState.available ? adminText('✓ available') : `✗ ${slugState.reason}`}
               </span>
             )}
           </div>
@@ -222,7 +221,7 @@ export default function PageEditor() {
             list="cat-opts"
             value={form.category}
             onChange={(e) => setF({ category: e.target.value })}
-            placeholder="legal"
+            placeholder={adminText("legal")}
             className="w-full rounded-lg border border-zinc-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
           />
           <datalist id="cat-opts">
@@ -267,7 +266,7 @@ export default function PageEditor() {
                 : 'border-transparent text-zinc-500 hover:text-zinc-900')
             }
           >
-            {label}
+            {actionLabel(adminText(label))}
           </button>
         ))}
       </div>
@@ -281,7 +280,7 @@ export default function PageEditor() {
               <textarea
                 value={form.body_en}
                 onChange={(e) => setF({ body_en: e.target.value })}
-                placeholder={'# Privacy Policy\n\n**Last updated: ...**\n\n## 1. What we collect\n\n- Item one\n- Item two'}
+                placeholder={adminText('# Privacy Policy\n\n**Last updated: ...**\n\n## 1. What we collect\n\n- Item one\n- Item two')}
                 className="h-[560px] w-full resize-none rounded-b-xl p-3 font-mono text-xs focus:outline-none"
                 spellCheck={false}
               />
@@ -289,7 +288,7 @@ export default function PageEditor() {
             <div className="rounded-xl border border-zinc-200 bg-white">
               <div className="border-b border-zinc-100 px-3 py-2 text-xs font-medium text-zinc-500">{t('admin.auto.live_preview')}</div>
               <div className="h-[560px] overflow-auto p-4">
-                <MarkdownPreview text={form.body_en} />
+                <MarkdownPreview text={adminText(form.body_en)} />
               </div>
             </div>
           </>
@@ -304,7 +303,7 @@ export default function PageEditor() {
               <textarea
                 value={form.body_ar}
                 onChange={(e) => setF({ body_ar: e.target.value })}
-                placeholder={'# سياسة الخصوصية\n\n**آخر تحديث: ...**\n\n## ١. ما نجمعه\n\n- البند الأول\n- البند الثاني'}
+                placeholder={adminText('# سياسة الخصوصية\n\n**آخر تحديث: ...**\n\n## ١. ما نجمعه\n\n- البند الأول\n- البند الثاني')}
                 className="h-[560px] w-full resize-none rounded-b-xl p-3 font-mono text-xs focus:outline-none"
                 spellCheck={false}
                 dir="rtl"
@@ -315,7 +314,7 @@ export default function PageEditor() {
                 معاينة مباشرة
               </div>
               <div className="h-[560px] overflow-auto p-4 text-end">
-                <MarkdownPreview text={form.body_ar} />
+                <MarkdownPreview text={adminText(form.body_ar)} />
               </div>
             </div>
           </>

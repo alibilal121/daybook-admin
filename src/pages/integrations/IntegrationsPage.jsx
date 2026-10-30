@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -15,6 +18,8 @@ const CARD_META = {
 };
 
 export default function IntegrationsPage() {
+  useAdminText();
+
   const { t } = useLocale();
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -43,12 +48,12 @@ export default function IntegrationsPage() {
     <div className="mx-auto max-w-5xl px-4 py-6 lg:px-8 lg:py-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{t('admin.auto.integrations')}</h1>
-        <p className="mt-1 text-sm text-zinc-500">{t('admin.auto.third_party_services_connected_to_your_daybook_app_configure')}</p>
+        <PageTitle as="h1" className="text-2xl font-semibold tracking-tight text-zinc-900">{headingLabel(t('admin.auto.integrations'))}</PageTitle>
+        
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <div className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-sm">
             <span className="font-medium text-zinc-900">{activeCount}</span>
-            <span className="text-zinc-500">of {total} active</span>
+            <span className="text-zinc-500">{adminText("of ")}{total}{adminText(" active")}</span>
           </div>
           {loading && <Loader2 strokeWidth={1.75} className="h-4 w-4 animate-spin text-zinc-400" />}
         </div>
@@ -82,7 +87,7 @@ export default function IntegrationsPage() {
                   </div>
                   <div className="min-w-0">
                     <div className="text-sm font-semibold text-zinc-900">{meta.title}</div>
-                    <div className="mt-0.5 text-xs text-zinc-500">{meta.desc}</div>
+                    <div className="mt-0.5 text-xs text-zinc-500">{adminText(meta.desc)}</div>
                   </div>
                 </div>
                 <ArrowRight strokeWidth={1.75} className="h-4 w-4 shrink-0 text-zinc-300 transition-all group-hover:translate-x-0.5 group-hover:text-emerald-600" />
@@ -91,8 +96,7 @@ export default function IntegrationsPage() {
               <div className="mt-4 flex items-center gap-2">
                 {tone === 'active' && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-inset ring-emerald-200">
-                    <Check strokeWidth={1.75} className="h-3 w-3" /> Active
-                  </span>
+                    <Check strokeWidth={1.75} className="h-3 w-3" />{adminText(" Active ")}</span>
                 )}
                 {tone === 'disabled' && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-0.5 text-[11px] font-medium text-zinc-600 ring-1 ring-inset ring-zinc-200">
@@ -115,10 +119,7 @@ export default function IntegrationsPage() {
       {/* Help footer */}
       <div className="mt-8 rounded-xl border border-zinc-200 bg-zinc-50 p-5 text-xs text-zinc-600">
         <div className="font-medium text-zinc-800">{t('admin.auto.need_credentials')}</div>
-        <p className="mt-1 leading-relaxed">
-          Each integration page has step-by-step instructions with the exact URLs and domains to paste into the provider dashboard.
-          All credentials are stored securely in the database and encrypted at rest.
-        </p>
+        <p className="mt-1 leading-relaxed">{adminText(" Each integration page has step-by-step instructions with the exact URLs and domains to paste into the provider dashboard. All credentials are stored securely in the database and encrypted at rest. ")}</p>
       </div>
     </div>
   );

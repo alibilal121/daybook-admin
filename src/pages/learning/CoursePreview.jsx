@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useParams, Link, useNavigate } from 'react-router-dom';
@@ -5,6 +8,8 @@ import api from '../../api/client';
 import { toast } from 'react-toastify';
 
 export default function CoursePreview() {
+  useAdminText();
+
   const { t } = useLocale();
   const { courseId } = useParams();
   const navigate = useNavigate();
@@ -21,14 +26,14 @@ export default function CoursePreview() {
         setCourse(cRes.data);
         setUnits(uRes.data);
       })
-      .catch(() => toast.error('Failed to load'))
+      .catch(() => toast.error(adminText('Failed to load')))
       .finally(() => setLoading(false));
   }, [courseId]);
 
   const handleDuplicate = async () => {
-    const newId = prompt('New course ID (e.g. french-basics-v2):');
+    const newId = prompt(adminText('New course ID (e.g. french-basics-v2):'));
     if (!newId) return;
-    const newName = prompt('New course name:');
+    const newName = prompt(adminText('New course name:'));
     if (!newName) return;
 
     try {
@@ -36,14 +41,14 @@ export default function CoursePreview() {
         new_id: newId,
         new_name: newName,
       });
-      toast.success('Course duplicated!');
+      toast.success(adminText('Course duplicated!'));
       navigate(`/learning/courses/${newId}`);
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Failed to duplicate');
+      toast.error(adminText(err.response?.data?.error || 'Failed to duplicate'));
     }
   };
 
-  if (loading) return <div>Loading…</div>;
+  if (loading) return <div>{adminText("Loading…")}</div>;
   if (!course) return <div>{t('admin.auto.course_not_found')}</div>;
 
   return (
@@ -56,25 +61,21 @@ export default function CoursePreview() {
         </div>
         <div className="flex gap-2">
           <button onClick={handleDuplicate}
-            className="text-xs px-3 py-1.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100">
-            📋 Duplicate
-          </button>
+            className="text-xs px-3 py-1.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100">{actionLabel(adminText(" 📋 Duplicate "))}</button>
           <Link to={`/learning/courses/${courseId}`}
-            className="text-xs px-3 py-1.5 rounded-lg bg-amber-600 text-white hover:bg-amber-700">
-            ← Back to editor
-          </Link>
+            className="text-xs px-3 py-1.5 rounded-lg bg-amber-600 text-white hover:bg-amber-700">{adminText(" ← Back to editor ")}</Link>
         </div>
       </div>
 
       {/* Hero */}
       <div className="bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl p-8 text-white mb-6">
         <div className="text-6xl mb-4">{course.icon}</div>
-        <h1 className="text-2xl font-extrabold tracking-tight mb-2">{course.name}</h1>
+        <PageTitle contextual as="h1" className="text-2xl font-extrabold tracking-tight mb-2">{headingLabel(course.name)}</PageTitle>
         <p className="text-white/90 mb-4">{course.description}</p>
         <div className="flex gap-3 text-sm">
           <span className="bg-white/20 px-3 py-1 rounded-full">{course.language}</span>
           <span className="bg-white/20 px-3 py-1 rounded-full">{course.level}</span>
-          <span className="bg-white/20 px-3 py-1 rounded-full">{units.length} units</span>
+          <span className="bg-white/20 px-3 py-1 rounded-full">{units.length}{adminText(" units")}</span>
         </div>
       </div>
 
@@ -90,12 +91,9 @@ export default function CoursePreview() {
                 <h3 className="font-semibold text-lg">{u.title}</h3>
                 <p className="text-sm text-slate">{u.description}</p>
                 <div className="text-xs text-zinc-400 mt-1">
-                  {u.lesson_count} lessons · {u.vocab_count} words
-                </div>
+                  {u.lesson_count}{adminText(" lessons · ")}{u.vocab_count}{adminText(" words ")}</div>
               </div>
-              <button className="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 text-sm">
-                Start Unit →
-              </button>
+              <button className="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700 text-sm">{actionLabel(adminText(" Start Unit → "))}</button>
             </div>
           </div>
         ))}

@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useParams, Link, useNavigate } from 'react-router-dom';
@@ -5,6 +8,8 @@ import { toast } from 'react-toastify';
 import api from '../../api/client';
 
 export default function LanguageEditor() {
+  useAdminText();
+
   const { t } = useLocale();
   const { code } = useParams();
   const navigate = useNavigate();
@@ -24,7 +29,7 @@ export default function LanguageEditor() {
       setRows(res.data);
       setDirty({});
     } catch {
-      toast.error('Failed to load translations');
+      toast.error(adminText('Failed to load translations'));
     } finally {
       setLoading(false);
     }
@@ -53,10 +58,10 @@ export default function LanguageEditor() {
       const res = await api.put(`/admin/i18n/languages/${code}/translations`, {
         translations,
       });
-      toast.success(`Saved ${res.data.saved} translations`);
+      toast.success(adminText(`Saved ${res.data.saved} translations`));
       load();
     } catch {
-      toast.error('Failed to save');
+      toast.error(adminText('Failed to save'));
     } finally {
       setSaving(false);
     }
@@ -91,28 +96,20 @@ export default function LanguageEditor() {
   const completeness = totalCount > 0 ? Math.round((filledCount / totalCount) * 100) : 0;
 
   if (loading) {
-    return <div className="text-center py-12 text-zinc-400">Loading…</div>;
+    return <div className="text-center py-12 text-zinc-400">{adminText("Loading…")}</div>;
   }
 
   return (
     <div>
-      <div className="text-sm text-slate mb-4">
-        <Link to="/i18n" className="hover:text-blue-600">{t('admin.langEditor.translationManager')}</Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink font-mono">{code}</span>
-      </div>
+      
 
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-ink">
-            Edit {code.toUpperCase()} translations
-          </h1>
+          <PageTitle as="h1" className="text-2xl font-extrabold tracking-tight text-ink">{headingLabel(adminText(" Edit "))}{headingLabel(code.toUpperCase())}{headingLabel(adminText(" translations "))}</PageTitle>
           <p className="text-sm text-slate">
-            {filledCount} / {totalCount} filled · {completeness}% complete
-            {missingCount > 0 && (
+            {filledCount} / {totalCount}{adminText(" filled · ")}{completeness}{adminText("% complete ")}{missingCount > 0 && (
               <span className="text-rose-600 font-semibold ml-2">
-                ({missingCount} missing)
-              </span>
+                ({missingCount}{adminText(" missing) ")}</span>
             )}
           </p>
         </div>
@@ -123,9 +120,9 @@ export default function LanguageEditor() {
             disabled={saving}
             className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold disabled:opacity-50"
           >
-            {saving
-              ? 'Saving…'
-              : `💾 Save ${Object.keys(dirty).length} changes`}
+            {actionLabel(saving
+              ? adminText('Saving…')
+              : `${adminText("💾 Save ")}${Object.keys(dirty).length}${adminText(" changes")}`)}
           </button>
         )}
       </div>
@@ -134,7 +131,7 @@ export default function LanguageEditor() {
       <div className="flex flex-wrap gap-3 mb-6">
         <input
           type="text"
-          placeholder="Search keys or values…"
+          placeholder={adminText("Search keys or values…")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="flex-1 min-w-[240px] px-3 py-2 border rounded-lg text-sm"
@@ -144,10 +141,10 @@ export default function LanguageEditor() {
           onChange={(e) => setContextFilter(e.target.value)}
           className="px-3 py-2 border rounded-lg text-sm bg-white"
         >
-          <option value="all">{t('admin.langEditor.allContexts')}</option>
-          <option value="school">📚 School curriculum only</option>
+          <option value="all">{adminText(t('admin.langEditor.allContexts'))}</option>
+          <option value="school">{adminText("📚 School curriculum only")}</option>
           {contexts.filter(c => !c.startsWith('school.')).map(c => (
-            <option key={c} value={c}>{c}</option>
+            <option key={c} value={c}>{adminText(c)}</option>
           ))}
         </select>
         <div className="flex gap-1">
@@ -164,7 +161,7 @@ export default function LanguageEditor() {
                   : 'bg-zinc-100 hover:bg-slate-200'
               }`}
             >
-              {f.label}
+              {actionLabel(adminText(f.label))}
             </button>
           ))}
         </div>
@@ -172,10 +169,7 @@ export default function LanguageEditor() {
 
       {/* Warning banner */}
       {hasChanges && (
-        <div className="bg-amber-50 border-2 border-amber-200 rounded-lg p-3 mb-6 text-sm text-amber-900">
-          ⚠️ You have <strong>{Object.keys(dirty).length}</strong> unsaved changes.
-          Click <strong>{t('admin.langEditor.saveChanges')}</strong> in the top right when done.
-        </div>
+        <div className="bg-amber-50 border-2 border-amber-200 rounded-lg p-3 mb-6 text-sm text-amber-900">{adminText(" ⚠️ You have ")}<strong>{Object.keys(dirty).length}</strong>{adminText(" unsaved changes. Click ")}<strong>{t('admin.langEditor.saveChanges')}</strong>{adminText(" in the top right when done. ")}</div>
       )}
 
       {/* Grouped keys */}
@@ -189,17 +183,15 @@ export default function LanguageEditor() {
             <div key={context} className="bg-white rounded-2xl border border-line overflow-hidden">
               <div className="px-5 py-3 bg-zinc-50 border-b">
                 <h3 className="font-semibold text-sm uppercase tracking-wider text-slate">
-                  {context} · {items.length} keys
-                </h3>
+                  {context} · {items.length}{adminText(" keys ")}</h3>
               </div>
               <table className="w-full text-sm">
                 <thead className="text-start text-xs text-slate uppercase bg-zinc-50/50">
                   <tr>
-                    <th className="px-5 py-2 w-56">Key</th>
+                    <th className="px-5 py-2 w-56">{adminText("Key")}</th>
                     <th className="px-5 py-2 w-80">{t('admin.langEditor.english')}</th>
                     <th className="px-5 py-2">
-                      {code.toUpperCase()} translation
-                    </th>
+                      {code.toUpperCase()}{adminText(" translation ")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y">
@@ -230,7 +222,7 @@ export default function LanguageEditor() {
                             type="text"
                             value={value || ''}
                             onChange={(e) => handleChange(row.key, e.target.value)}
-                            placeholder={isMissing ? '— missing —' : ''}
+                            placeholder={adminText(isMissing ? '— missing —' : '')}
                             className={`w-full px-3 py-2 border rounded-lg text-sm ${
                               isMissing
                                 ? 'border-rose-300 bg-white'
@@ -257,9 +249,9 @@ export default function LanguageEditor() {
             disabled={saving}
             className="bg-green-600 hover:bg-green-700 text-white px-8 py-4 rounded-lg font-semibold shadow-lg disabled:opacity-50"
           >
-            {saving
-              ? 'Saving…'
-              : `💾 Save ${Object.keys(dirty).length} changes`}
+            {actionLabel(saving
+              ? adminText('Saving…')
+              : `${adminText("💾 Save ")}${Object.keys(dirty).length}${adminText(" changes")}`)}
           </button>
         </div>
       )}

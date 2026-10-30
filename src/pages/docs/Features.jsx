@@ -160,6 +160,7 @@ const FEATURES = [
 
 const STATUS = {
   shipped:  { Icon: Check,  cls: 'text-emerald-600 bg-emerald-50 border-emerald-200', label: 'Shipped' },
+  partial:  { Icon: Clock, cls: 'text-sky-600 bg-sky-50 border-sky-200', label: 'Partial' },
   defined:  { Icon: Clock,  cls: 'text-amber-600 bg-amber-50 border-amber-200',       label: 'Defined' },
   planned:  { Icon: Circle, cls: 'text-zinc-500 bg-zinc-50 border-zinc-200',          label: 'Planned' },
 };
@@ -181,7 +182,7 @@ export default function Features() {
           <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-500 mb-3">{area.area}</h2>
           <div className="rounded-xl border border-zinc-200 bg-white divide-y divide-zinc-100">
             {area.items.map((f) => {
-              const s = STATUS[f.status];
+              const s = STATUS[f.status] || { Icon: Circle, cls: 'text-zinc-500 bg-zinc-50 border-zinc-200', label: 'Unknown' };
               const Icon = s.Icon;
               return (
                 <div key={f.name} className="flex items-start gap-3 p-3.5">

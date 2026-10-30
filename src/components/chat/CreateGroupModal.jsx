@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { X, Users } from 'lucide-react';
@@ -7,6 +8,8 @@ import { Button, Input } from '../ui';
 import UserPicker from './UserPicker';
 
 export default function CreateGroupModal({ open, onClose, onCreated }) {
+  useAdminText();
+
   const { t } = useLocale();
   const [title, setTitle] = useState('');
   const [members, setMembers] = useState([]);
@@ -26,8 +29,8 @@ export default function CreateGroupModal({ open, onClose, onCreated }) {
   if (!open) return null;
 
   const submit = async () => {
-    if (!title.trim()) return toast.error('Group needs a title');
-    if (members.length < 1) return toast.error('Add at least 1 member');
+    if (!title.trim()) return toast.error(adminText('Group needs a title'));
+    if (members.length < 1) return toast.error(adminText('Add at least 1 member'));
     setBusy(true);
     try {
       const res = await api.post('/chat/conversations', {
@@ -35,11 +38,11 @@ export default function CreateGroupModal({ open, onClose, onCreated }) {
         title: title.trim(),
         participantIds: members.map(m => m.id),
       });
-      toast.success(`Group "${title.trim()}" created`);
+      toast.success(adminText(`Group "${title.trim()}" created`));
       onCreated?.(res.data);
       onClose();
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Failed to create group');
+      toast.error(adminText(e.response?.data?.error || 'Failed to create group'));
     } finally {
       setBusy(false);
     }
@@ -65,17 +68,16 @@ export default function CreateGroupModal({ open, onClose, onCreated }) {
 
         <div className="flex-1 overflow-y-auto px-5 py-4">
           <label className="mb-1.5 block text-xs font-medium text-zinc-700">{t('admin.auto.group_name')}</label>
-          <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g. Study Group A" maxLength={80} autoFocus />
+          <Input value={title} onChange={e => setTitle(e.target.value)} placeholder={adminText("e.g. Study Group A")} maxLength={80} autoFocus />
 
-          <label className="mb-1.5 mt-4 block text-xs font-medium text-zinc-700">
-            Members <span className="text-zinc-400">({members.length})</span>
+          <label className="mb-1.5 mt-4 block text-xs font-medium text-zinc-700">{adminText(" Members ")}<span className="text-zinc-400">({members.length})</span>
           </label>
           <UserPicker selected={members} onChange={setMembers} />
         </div>
 
         <div className="flex justify-end gap-2 border-t border-zinc-200 px-5 py-3">
           <Button variant="secondary" onClick={onClose} disabled={busy}>{t('admin.auto.cancel')}</Button>
-          <Button onClick={submit} disabled={busy}>{busy ? 'Creating…' : 'Create group'}</Button>
+          <Button onClick={submit} disabled={busy}>{busy ? adminText('Creating…') : adminText('Create group')}</Button>
         </div>
       </div>
     </div>

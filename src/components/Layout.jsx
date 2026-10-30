@@ -1,7 +1,7 @@
+import './admin-navigation.css';
 import { useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { VenetianMask } from 'lucide-react';
-import '@fontsource-variable/lexend';
 import Sidebar from './Sidebar';
 import Header from './Header';
 import { useAuth } from '../contexts/AuthContext';
@@ -9,7 +9,6 @@ import { useLocale } from '../contexts/LocaleContext';
 import { featureForPath } from '../config/routeFeatures';
 
 const ROOT_STYLE = {
-  fontFamily: "'Lexend Variable', ui-sans-serif, system-ui, sans-serif",
   // Fits mobile browser toolbars; browsers without dvh ignore this and use h-screen.
   height: '100dvh',
 };
@@ -42,7 +41,7 @@ export default function Layout({ children }) {
   return (
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
-      className="flex h-screen overflow-hidden bg-zinc-100 text-zinc-900 antialiased"
+      className="admin-shell flex h-screen overflow-hidden bg-paper text-ink antialiased"
       style={ROOT_STYLE}
     >
       <Sidebar open={sidebarOpen} setOpen={setSidebarOpen} />
@@ -58,7 +57,7 @@ export default function Layout({ children }) {
               className="h-4 w-4 shrink-0 text-amber-600"
             />
             <p className="min-w-0 flex-1">
-              You�re impersonating <span className="font-semibold">{user?.username}</span>
+              {t('admin.nav.v2.impersonating')} <span className="font-semibold">{user?.username}</span>
               {user?.email && <span className="text-amber-700"> ({user.email})</span>}
             </p>
             <button
@@ -71,7 +70,7 @@ export default function Layout({ children }) {
           </div>
         )}
 
-        <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        <main className="admin-content flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-8">{children}</main>
       </div>
     </div>
   );

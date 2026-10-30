@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../i18n/adminText";
 import { Link } from 'react-router-dom'
 import { useLocale } from '../contexts/LocaleContext';
 import { useAuth } from '../contexts/AuthContext'
@@ -17,6 +18,8 @@ const CONTENT_ROLE_OPTIONS = [
 ]
 
 export default function UserTable({ users, loading, workloadByUser = {}, onRoleChange, onContentRoleChange }) {
+  useAdminText();
+
   const { t } = useLocale();
   const { impersonate } = useAuth()
 
@@ -28,12 +31,12 @@ export default function UserTable({ users, loading, workloadByUser = {}, onRoleC
       <table className="min-w-full divide-y divide-gray-200">
         <thead className="bg-gray-50">
           <tr>
-            <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+            <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{adminText("ID")}</th>
             <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{t('admin.auto.username')}</th>
             <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{t('admin.auto.email')}</th>
             <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{t('admin.auto.role')}</th>
             <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{t('admin.auto.content_role')}</th>
-            <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">Assigned</th>
+            <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{adminText("Assigned")}</th>
             <th className="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{t('admin.auto.actions')}</th>
           </tr>
         </thead>
@@ -54,7 +57,7 @@ export default function UserTable({ users, loading, workloadByUser = {}, onRoleC
                     className="border rounded px-2 py-1 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {ROLE_OPTIONS.map((o) => (
-                      <option key={o.value} value={o.value}>{o.label}</option>
+                      <option key={o.value} value={o.value}>{adminText(o.label)}</option>
                     ))}
                   </select>
                 </td>
@@ -66,7 +69,7 @@ export default function UserTable({ users, loading, workloadByUser = {}, onRoleC
                     className="border rounded px-2 py-1 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {CONTENT_ROLE_OPTIONS.map((o) => (
-                      <option key={o.value} value={o.value}>{o.label}</option>
+                      <option key={o.value} value={o.value}>{adminText(o.label)}</option>
                     ))}
                   </select>
                 </td>
@@ -83,7 +86,7 @@ export default function UserTable({ users, loading, workloadByUser = {}, onRoleC
                             : 'bg-zinc-100 text-zinc-500 hover:bg-zinc-200'
                         }`}
                       >
-                        {n} {n === 1 ? 'item' : 'items'}
+                        {n} {n === 1 ? adminText('item') : adminText('items')}
                       </Link>
                     )
                   })()}
@@ -94,9 +97,7 @@ export default function UserTable({ users, loading, workloadByUser = {}, onRoleC
                     <button
                       onClick={() => impersonate(user.id)}
                       className="text-purple-600 hover:text-purple-800"
-                    >
-                      🔑 Impersonate
-                    </button>
+                    >{adminText(" 🔑 Impersonate ")}</button>
                   )}
                 </td>
               </tr>

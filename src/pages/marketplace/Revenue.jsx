@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import {
@@ -21,19 +24,23 @@ const RANGES = [
 ];
 
 function StatCard({ icon: Icon, label, value, sub, color }) {
+  useAdminText();
+
   return (
     <div className="bg-white rounded-xl border border-zinc-200 p-5">
       <div className="flex items-center gap-3 mb-3">
         <div className={`w-10 h-10 rounded-lg ${color} flex items-center justify-center`}><Icon size={20} /></div>
-        <div className="text-xs font-semibold tracking-wider uppercase text-zinc-500">{label}</div>
+        <div className="text-xs font-semibold tracking-wider uppercase text-zinc-500">{adminText(label)}</div>
       </div>
       <div className="text-3xl font-bold tracking-tight tabular-nums">{value}</div>
-      {sub && <div className="text-xs text-zinc-500 mt-1">{sub}</div>}
+      {sub && <div className="text-xs text-zinc-500 mt-1">{adminText(sub)}</div>}
     </div>
   );
 }
 
 export default function Revenue() {
+  useAdminText();
+
   const { t } = useLocale();
   const [report, setReport] = useState(null);
   const [creators, setCreators] = useState([]);
@@ -51,14 +58,14 @@ export default function Revenue() {
     ]).then(([r, c]) => {
       setReport(r);
       setCreators(c);
-    }).catch(() => toast.error('Failed'))
+    }).catch(() => toast.error(adminText('Failed')))
       .finally(() => setLoading(false));
   }, [days, group]);
 
-  if (loading) return <div className="p-8 text-zinc-400">Loading…</div>;
+  if (loading) return <div className="p-8 text-zinc-400">{adminText("Loading…")}</div>;
   if (!report) return <div className="p-8 text-rose-600">{t('admin.auto.couldn_t_load_revenue')}</div>;
 
-  const tot = report.totals || {};
+  const totals = report.totals || {};
   const series = (report.series || []).map(s => ({
     bucket: s.bucket,
     gross: Number(s.gross || 0),
@@ -71,16 +78,16 @@ export default function Revenue() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.revenue_report')}</h2>
-          <p className="text-sm text-zinc-500 mt-1">{t('admin.auto.platform_wide_earnings_from_marketplace_book_sales')}</p>
+          <PageTitle as="h2" className="text-2xl font-extrabold tracking-tight">{headingLabel(t('admin.auto.revenue_report'))}</PageTitle>
+          
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-        <StatCard icon={DollarSign} label={t('admin.auto.gross')} value={Number(tot.gross || 0).toLocaleString()} sub={`${tot.orders || 0} orders`} color="bg-emerald-50 text-emerald-600" />
-        <StatCard icon={TrendingUp} label={t('admin.auto.commission')} value={Number(tot.commission || 0).toLocaleString()} sub="platform cut" color="bg-violet-50 text-violet-600" />
-        <StatCard icon={Users} label={t('admin.auto.creator_net')} value={Number(tot.net || 0).toLocaleString()} sub="payouts owed" color="bg-sky-50 text-sky-600" />
-        <StatCard icon={ShoppingBag} label={t('admin.auto.orders')} value={tot.orders || 0} sub="in range" color="bg-amber-50 text-amber-600" />
+        <StatCard icon={DollarSign} label={adminText(t('admin.auto.gross'))} value={Number(totals.gross || 0).toLocaleString()} sub={adminText(`${totals.orders || 0} orders`)} color="bg-emerald-50 text-emerald-600" />
+        <StatCard icon={TrendingUp} label={adminText(t('admin.auto.commission'))} value={Number(totals.commission || 0).toLocaleString()} sub={adminText("platform cut")} color="bg-violet-50 text-violet-600" />
+        <StatCard icon={Users} label={adminText(t('admin.auto.creator_net'))} value={Number(totals.net || 0).toLocaleString()} sub={adminText("payouts owed")} color="bg-sky-50 text-sky-600" />
+        <StatCard icon={ShoppingBag} label={adminText(t('admin.auto.orders'))} value={totals.orders || 0} sub={adminText("in range")} color="bg-amber-50 text-amber-600" />
       </div>
 
       {/* Range + group pickers */}
@@ -89,7 +96,7 @@ export default function Revenue() {
           <button key={r.id} onClick={() => setDays(r.id)}
             className={`px-3 py-1.5 rounded-lg text-sm border transition ${
               days === r.id ? 'bg-blue-600 text-white border-blue-600' : 'bg-white border-zinc-200 hover:border-zinc-300'
-            }`}>{r.label}</button>
+            }`}>{actionLabel(adminText(r.label))}</button>
         ))}
         <div className="ml-auto flex items-center gap-2">
           <span className="text-xs text-zinc-500">{t('admin.auto.group_by')}</span>
@@ -97,7 +104,7 @@ export default function Revenue() {
             <button key={g.id} onClick={() => setGroup(g.id)}
               className={`px-3 py-1.5 rounded-lg text-sm border transition ${
                 group === g.id ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white border-zinc-200 hover:border-zinc-300'
-              }`}>{g.label}</button>
+              }`}>{actionLabel(adminText(g.label))}</button>
           ))}
         </div>
       </div>
@@ -148,7 +155,7 @@ export default function Revenue() {
       {/* Top creators */}
       <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden">
         <div className="px-5 py-4 border-b border-zinc-100">
-          <h3 className="font-semibold">Top creators — last {days} days</h3>
+          <h3 className="font-semibold">{adminText("Top creators — last ")}{days}{adminText(" days")}</h3>
         </div>
         {creators.length === 0 ? (
           <div className="text-sm text-zinc-400 py-12 text-center">{t('admin.auto.no_creator_sales_in_this_range')}</div>
@@ -162,7 +169,7 @@ export default function Revenue() {
                 <th className="px-4 py-3 text-end">{t('admin.auto.orders')}</th>
                 <th className="px-4 py-3 text-end">{t('admin.auto.gross')}</th>
                 <th className="px-4 py-3 text-end">{t('admin.auto.commission')}</th>
-                <th className="px-4 py-3 text-end">Net</th>
+                <th className="px-4 py-3 text-end">{adminText("Net")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100">

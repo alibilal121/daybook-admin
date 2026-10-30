@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { GAME_BLOCKS } from './gameBlockSchema';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useState } from 'react';
@@ -8,7 +9,7 @@ import { toast } from 'react-toastify';
 
 const ALLOWED_TYPES = new Set(['heading','paragraph','custom.image','custom.video','custom.audio','custom.callout','custom.exercise','custom.trueFalse','custom.matching','custom.flashcards','custom.quiz','custom.writing','divider', ...GAME_BLOCKS.map(b => b.type)]);
 
-function validate(content) {
+export function validateLessonJson(content) {
   const errors = [];
   if (!content || typeof content !== 'object') return ['not an object'];
   if (!Array.isArray(content.blocks)) return ['blocks must be an array'];
@@ -80,6 +81,8 @@ function validate(content) {
 }
 
 export default function JsonPasteModal({ onClose, onImport }) {
+  useAdminText();
+
   const { t } = useLocale();
   const [text, setText] = useState('');
   const [parseErr, setParseErr] = useState(null);
@@ -101,7 +104,7 @@ export default function JsonPasteModal({ onClose, onImport }) {
       return;
     }
 
-    const errs = validate(json);
+    const errs = validateLessonJson(json);
     setValErrs(errs);
     if (errs.length === 0) setParsed(json);
   };
@@ -117,14 +120,14 @@ export default function JsonPasteModal({ onClose, onImport }) {
   const doReplace = () => {
     if (!parsed) return;
     onImport(parsed, 'replace');
-    toast.success(`Replaced with ${parsed.blocks.length} blocks`);
+    toast.success(adminText(`Replaced with ${parsed.blocks.length} blocks`));
     onClose();
   };
 
   const doAppend = () => {
     if (!parsed) return;
     onImport(parsed, 'append');
-    toast.success(`Appended ${parsed.blocks.length} blocks`);
+    toast.success(adminText(`Appended ${parsed.blocks.length} blocks`));
     onClose();
   };
 
@@ -153,30 +156,24 @@ export default function JsonPasteModal({ onClose, onImport }) {
 
         <div className="p-4 flex-1 overflow-auto">
           <div className="flex gap-2 mb-2 text-xs">
-            <label className="px-3 py-1.5 rounded-lg border border-zinc-200 hover:bg-zinc-50 cursor-pointer">
-              📂 Load from file
-              <input type="file" accept=".json,application/json" onChange={onFile} className="hidden" />
+            <label className="px-3 py-1.5 rounded-lg border border-zinc-200 hover:bg-zinc-50 cursor-pointer">{adminText(" 📂 Load from file ")}<input type="file" accept=".json,application/json" onChange={onFile} className="hidden" />
             </label>
             <button
               type="button"
               onClick={() => check(JSON.stringify(example, null, 2))}
               className="px-3 py-1.5 rounded-lg border border-zinc-200 hover:bg-zinc-50"
-            >
-              💡 Insert example
-            </button>
+            >{adminText(" 💡 Insert example ")}</button>
             <button
               type="button"
               onClick={() => check('')}
               className="px-3 py-1.5 rounded-lg border border-zinc-200 hover:bg-zinc-50"
-            >
-              Clear
-            </button>
+            >{adminText(" Clear ")}</button>
           </div>
 
           <textarea
             value={text}
             onChange={(e) => check(e.target.value)}
-            placeholder='{"version": 1, "blocks": [ ... ]}'
+            placeholder={adminText("{\"version\": 1, \"blocks\": [ ... ]}")}
             rows={16}
             className="w-full px-3 py-2 border border-zinc-200 rounded-lg font-mono text-xs resize-y focus:outline-none focus:border-emerald-400"
             spellCheck={false}
@@ -191,19 +188,17 @@ export default function JsonPasteModal({ onClose, onImport }) {
             )}
             {valErrs.length > 0 && (
               <div className="px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
-                <strong>Validation errors ({valErrs.length}):</strong>
+                <strong>{adminText("Validation errors (")}{valErrs.length}):</strong>
                 <ul className="mt-1 list-disc pl-5">
                   {valErrs.slice(0, 8).map((e, i) => <li key={i} className="font-mono">{e}</li>)}
-                  {valErrs.length > 8 && <li>… and {valErrs.length - 8} more</li>}
+                  {valErrs.length > 8 && <li>{adminText("… and ")}{valErrs.length - 8}{adminText(" more")}</li>}
                 </ul>
               </div>
             )}
             {parsed && (
               <div className="px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
-                <strong>✓ Valid</strong> — {parsed.blocks.length} blocks
-                {parsed.blocks.length > 0 && (
-                  <div className="mt-1 font-mono">
-                    Types: {[...new Set(parsed.blocks.map(b => b.type))].join(', ')}
+                <strong>{adminText("✓ Valid")}</strong> — {parsed.blocks.length}{adminText(" blocks ")}{parsed.blocks.length > 0 && (
+                  <div className="mt-1 font-mono">{adminText(" Types: ")}{[...new Set(parsed.blocks.map(b => b.type))].join(', ')}
                   </div>
                 )}
               </div>
@@ -212,9 +207,7 @@ export default function JsonPasteModal({ onClose, onImport }) {
         </div>
 
         <div className="p-4 border-t border-zinc-200 flex items-center justify-end gap-2">
-          <button onClick={onClose} className="px-4 py-2 rounded-lg border border-zinc-200 hover:bg-zinc-50 text-sm">
-            Cancel
-          </button>
+          <button onClick={onClose} className="px-4 py-2 rounded-lg border border-zinc-200 hover:bg-zinc-50 text-sm">{adminText(" Cancel ")}</button>
           <button
             onClick={doAppend}
             disabled={!parsed}

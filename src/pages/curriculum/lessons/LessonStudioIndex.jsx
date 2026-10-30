@@ -1,3 +1,6 @@
+import PageTitle from "../../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../../components/ui/labels";
+import { adminText, useAdminText } from "../../../i18n/adminText";
 // LessonStudioIndex.jsx — direct entry to the studio.
 // Shows a filterable list of lessons; clicking one opens the studio.
 
@@ -112,6 +115,8 @@ function statusDetail(lesson) {
 }
 
 function StatusBadge({ status }) {
+  useAdminText();
+
   // computed_status is authoritative: draft / modified / published / scheduled / archived.
   // Unknown values still render, so extra workflow states stay readable.
   const meta = STATUS_META[status] || {
@@ -128,13 +133,15 @@ function StatusBadge({ status }) {
       )}
     >
       <span aria-hidden="true" className={cx('h-1.5 w-1.5 rounded-full', meta.dot)} />
-      {meta.label}
+      {adminText(meta.label)}
     </span>
   );
 }
 
 /** A step in the curriculum path: Stage › Grade › Subject › Term › Unit. */
 function PathStep({ name, value, onChange, options, allLabel, width, first }) {
+  useAdminText();
+
   // Two per row on phones; a chevron-linked path from sm up.
   return (
     <div className="flex w-[calc(50%-0.1875rem)] items-center gap-1.5 sm:w-auto">
@@ -144,7 +151,7 @@ function PathStep({ name, value, onChange, options, allLabel, width, first }) {
       )}
       <div className={cx('relative w-full', width)}>
         <select
-          aria-label={name}
+          aria-label={adminText(name)}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           className={cx(
@@ -153,10 +160,10 @@ function PathStep({ name, value, onChange, options, allLabel, width, first }) {
             value ? 'border-zinc-300 font-medium text-zinc-900' : 'border-zinc-200 text-zinc-500',
           )}
         >
-          <option value="">{allLabel}</option>
+          <option value="">{adminText(allLabel)}</option>
           {options.map((option) => (
             <option key={option.id} value={option.id}>
-              {label(option)}
+              {adminText(label(option))}
             </option>
           ))}
         </select>
@@ -170,6 +177,8 @@ function PathStep({ name, value, onChange, options, allLabel, width, first }) {
 }
 
 function SortHeader({ children, active, direction, onClick, className }) {
+  useAdminText();
+
   const Icon = direction === 'asc' ? ArrowUp : ArrowDown;
 
   return (
@@ -187,7 +196,7 @@ function SortHeader({ children, active, direction, onClick, className }) {
           active ? 'text-zinc-900' : 'text-zinc-500',
         )}
       >
-        {children}
+        {actionLabel(children)}
         <Icon
           aria-hidden="true"
           className={cx(
@@ -201,6 +210,8 @@ function SortHeader({ children, active, direction, onClick, className }) {
 }
 
 function SkeletonRows({ rows = 6 }) {
+  useAdminText();
+
   return (
     <div className="divide-y divide-zinc-100" aria-hidden="true">
       {Array.from({ length: rows }).map((_, index) => (
@@ -218,6 +229,8 @@ function SkeletonRows({ rows = 6 }) {
 }
 
 export default function LessonStudioIndex() {
+  useAdminText();
+
   const { t } = useLocale();
   const [lessons, setLessons] = useState([]);
   const [units, setUnits] = useState([]);
@@ -248,7 +261,7 @@ export default function LessonStudioIndex() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    setError(null);
+    setError(adminText(null));
 
     const params = {};
     if (filters.unit_id) params.unit_id = filters.unit_id;
@@ -268,14 +281,14 @@ export default function LessonStudioIndex() {
       .listByStatus(p)
       .then((r) => {
         if (cancelled) return;
-        setLessons(r || []);
+        setLessons((r || []).map(l=>({...l,title:l.title || l.title_en || l.title_ar || l.code || l.id})));
       })
       .catch((e) => {
         if (cancelled) return;
         const message = e.response?.data?.error || 'Load failed';
         setLessons([]);
-        setError(message);
-        toast.error(message);
+        setError(adminText(message));
+        toast.error(adminText(message));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -311,11 +324,13 @@ export default function LessonStudioIndex() {
   const termOptions = terms.filter((t) => {
     if (filters.grade_id && t.grade_id !== filters.grade_id) return false;
     if (filters.subject_id && t.subject_id !== filters.subject_id) return false;
+    if (filters.stage_id && !gradeOptions.some(g=>g.id===t.grade_id)) return false;
     return true;
   });
 
   const unitOptions = units.filter((u) => {
     if (filters.term_id && u.term_id !== filters.term_id) return false;
+    if ((filters.stage_id || filters.grade_id || filters.subject_id) && !termOptions.some(t=>t.id===u.term_id)) return false;
     return true;
   });
 
@@ -417,8 +432,8 @@ export default function LessonStudioIndex() {
     <div className="mx-auto max-w-6xl">
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{t('admin.auto.lesson_studio')}</h1>
-          <p className="mt-1 text-sm text-zinc-500">{t('admin.auto.pick_a_lesson_to_edit_its_content_or_create_a_new_one')}</p>
+          <PageTitle as="h1" className="text-2xl font-semibold tracking-tight text-zinc-900">{headingLabel(t('admin.auto.lesson_studio'))}</PageTitle>
+          
         </div>
         <button
           type="button"
@@ -428,9 +443,7 @@ export default function LessonStudioIndex() {
             focusRing,
           )}
         >
-          <Plus aria-hidden="true" className="h-4 w-4" />
-          New lesson
-        </button>
+          <Plus aria-hidden="true" className="h-4 w-4" />{actionLabel(adminText(" New lesson "))}</button>
       </div>
 
       {/* Filter bar */}
@@ -445,8 +458,8 @@ export default function LessonStudioIndex() {
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder={t('admin.auto.search_lessons')}
-              aria-label={t('admin.auto.search_lessons_by_title_or_unit')}
+              placeholder={adminText(t('admin.auto.search_lessons'))}
+              aria-label={adminText(t('admin.auto.search_lessons_by_title_or_unit'))}
               className="h-9 w-full rounded-lg border border-zinc-200 bg-white pl-9 pr-3 text-sm text-zinc-900 transition-colors placeholder:text-zinc-500 hover:border-zinc-300 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
             />
           </div>
@@ -469,7 +482,7 @@ export default function LessonStudioIndex() {
                       : 'text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900',
                   )}
                 >
-                  {value === '' ? 'All' : STATUS_META[value].label}
+                  {actionLabel(value === '' ? adminText('All') : adminText(STATUS_META[value].label))}
                 </button>
               );
             })}
@@ -490,8 +503,8 @@ export default function LessonStudioIndex() {
             {!loading && !error && (
               <span aria-live="polite">
                 {searching
-                  ? `${visible.length} of ${lessons.length} lessons`
-                  : `${lessons.length} lesson${lessons.length === 1 ? '' : 's'}`}
+                  ? `${visible.length}${adminText(" of ")}${lessons.length}${adminText(" lessons")}`
+                  : `${lessons.length}${adminText(" lesson")}${lessons.length === 1 ? '' : 's'}`}
               </span>
             )}
             {filtersActive && (
@@ -503,7 +516,7 @@ export default function LessonStudioIndex() {
                   focusRing,
                 )}
               >
-                <X aria-hidden="true" className="h-3.5 w-3.5" />{t('admin.auto.clear_filters')}</button>
+                <X aria-hidden="true" className="h-3.5 w-3.5" />{actionLabel(t('admin.auto.clear_filters'))}</button>
             )}
           </div>
         </div>
@@ -518,7 +531,7 @@ export default function LessonStudioIndex() {
       ) : error ? (
         <div className="rounded-xl border border-zinc-200 bg-white p-12 text-center">
           <TriangleAlert aria-hidden="true" className="mx-auto h-6 w-6 text-amber-500" />
-          <p className="mt-3 font-medium text-zinc-900">Lessons didn’t load</p>
+          <p className="mt-3 font-medium text-zinc-900">{adminText("Lessons didn’t load")}</p>
           <p className="mx-auto mt-1 max-w-sm text-sm text-zinc-500">{error}</p>
           <button
             type="button"
@@ -528,17 +541,17 @@ export default function LessonStudioIndex() {
               focusRing,
             )}
           >
-            <RotateCw aria-hidden="true" className="h-4 w-4" />{t('admin.auto.try_again')}</button>
+            <RotateCw aria-hidden="true" className="h-4 w-4" />{actionLabel(t('admin.auto.try_again'))}</button>
         </div>
       ) : visible.length === 0 ? (
         <div className="rounded-xl border border-dashed border-zinc-300 bg-white p-12 text-center">
           <p className="font-medium text-zinc-900">
-            {filtersActive ? 'No lessons match these filters' : 'No lessons yet'}
+            {filtersActive ? adminText('No lessons match these filters') : adminText('No lessons yet')}
           </p>
           <p className="mx-auto mt-1 max-w-sm text-sm text-zinc-500">
             {filtersActive
-              ? 'Widen the curriculum path, or pick a different status.'
-              : 'Create the first lesson to start building content.'}
+              ? adminText('Widen the curriculum path, or pick a different status.')
+              : adminText('Create the first lesson to start building content.')}
           </p>
           {filtersActive ? (
             <button
@@ -548,7 +561,7 @@ export default function LessonStudioIndex() {
                 'mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50',
                 focusRing,
               )}
-            >{t('admin.auto.clear_filters')}</button>
+            >{actionLabel(t('admin.auto.clear_filters'))}</button>
           ) : (
             <button
               type="button"
@@ -558,9 +571,7 @@ export default function LessonStudioIndex() {
                 focusRing,
               )}
             >
-              <Plus aria-hidden="true" className="h-4 w-4" />
-              New lesson
-            </button>
+              <Plus aria-hidden="true" className="h-4 w-4" />{actionLabel(adminText(" New lesson "))}</button>
           )}
         </div>
       ) : (
@@ -576,9 +587,7 @@ export default function LessonStudioIndex() {
                   active={sort.key === 'title'}
                   direction={sort.dir}
                   onClick={() => toggleSort('title')}
-                >
-                  Lesson
-                </SortHeader>
+                >{adminText(" Lesson ")}</SortHeader>
                 <th scope="col" className="px-5 py-2.5 text-start font-semibold">{t('admin.auto.unit')}</th>
                 <th scope="col" className="px-5 py-2.5 text-start font-semibold">{t('admin.auto.status')}</th>
                 <SortHeader
@@ -608,12 +617,12 @@ export default function LessonStudioIndex() {
                           focusRing,
                         )}
                       >
-                        {l.title || 'Untitled lesson'}
+                        {l.title || adminText('Untitled lesson')}
                       </Link>
                       {/* Count first so the column aligns; dir isolates the Arabic title. */}
                       <p className="mt-0.5 flex flex-wrap items-baseline gap-x-1.5 text-xs text-zinc-500">
                         <span>
-                          {l.blocks} block{l.blocks === 1 ? '' : 's'}
+                          {l.blocks}{adminText(" block")}{l.blocks === 1 ? '' : 's'}
                         </span>
                         {altTitle && (
                           <>
@@ -632,7 +641,7 @@ export default function LessonStudioIndex() {
                       {detail && <p className="mt-1 text-xs text-zinc-500">{detail}</p>}
                     </td>
                     <td className="whitespace-nowrap px-5 py-3.5 text-zinc-500">
-                      <time dateTime={l.updated_at} title={formatDate(l.updated_at) || undefined}>
+                      <time dateTime={l.updated_at} title={adminText(formatDate(l.updated_at) || undefined)}>
                         {relativeTime(l.updated_at)}
                       </time>
                     </td>
@@ -670,7 +679,7 @@ export default function LessonStudioIndex() {
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="font-medium text-zinc-900">{l.title || 'Untitled lesson'}</p>
+                        <p className="font-medium text-zinc-900">{l.title || adminText('Untitled lesson')}</p>
                         {altTitle && (
                           // The span isolates the Arabic run; the row itself stays left-aligned.
                           <p className="mt-0.5 text-xs text-zinc-500">

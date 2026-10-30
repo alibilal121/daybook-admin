@@ -1,3 +1,7 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
+import ArabicBlockFields from './ArabicBlockFields';
+import IslamicBlockFields from './IslamicBlockFields';
+import BiologyVisualFields from './BiologyVisualFields';
 import { getText, setText } from './blockTypes';
 import { useLocale } from '../../contexts/LocaleContext';
 import UploadButton from './UploadButton';
@@ -8,48 +12,51 @@ const API_BASE = 'https://realtime.erydu.com';
 const absolute = (url) => !url ? '' : (url.startsWith('http') ? url : API_BASE + url);
 
 function GameField({ field, value, onChange }) {
+  useAdminText();
+
   const { t } = useLocale();
   const cls = 'w-full px-3 py-2 border border-zinc-200 rounded text-sm';
   const mono = cls + ' font-mono';
   switch (field.kind) {
     case 'text':
-      return <input type="text" value={value || ''} onChange={(e) => onChange(e.target.value)} placeholder={field.label} className={cls} />;
+      return <input type="text" value={value || ''} onChange={(e) => onChange(e.target.value)} placeholder={adminText(field.label)} className={cls} />;
     case 'textarea':
       return <textarea value={value || ''} onChange={(e) => onChange(e.target.value)} rows={field.rows || 3} className={cls} />;
     case 'number':
       return <input type="number" value={value ?? 0} onChange={(e) => onChange(+e.target.value)} min={field.min} max={field.max} className={cls} />;
     case 'toggle':
-      return <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!value} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4" /><span className="text-zinc-600">{field.label}</span></label>;
+      return <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!value} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4" /><span className="text-zinc-600">{adminText(field.label)}</span></label>;
     case 'select':
-      return <select value={value || ''} onChange={(e) => onChange(e.target.value)} className={cls}>{(field.options || []).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>;
+      return <select value={value || ''} onChange={(e) => onChange(e.target.value)} className={cls}>{(field.options || []).map(([v, l]) => <option key={v} value={v}>{adminText(l)}</option>)}</select>;
     case 'lines': {
       const v = Array.isArray(value) ? value.join('\n') : (value || '');
-      return <textarea value={v} onChange={(e) => onChange(e.target.value.split('\n').filter(Boolean))} rows={field.rows || 4} placeholder={t('admin.auto.one_per_line')} className={mono} />;
+      return <textarea value={v} onChange={(e) => onChange(e.target.value.split('\n').filter(Boolean))} rows={field.rows || 4} placeholder={adminText(t('admin.auto.one_per_line'))} className={mono} />;
     }
     case 'image':
-      return <input type="text" value={value || ''} onChange={(e) => onChange(e.target.value)} placeholder={t('admin.auto.image_url')} className={mono} />;
+      return <input type="text" value={value || ''} onChange={(e) => onChange(e.target.value)} placeholder={adminText(t('admin.auto.image_url'))} className={mono} />;
     case 'list':
     case 'points':
       return <textarea value={JSON.stringify(value || (field.kind === 'points' ? [] : []), null, 2)}
         onChange={(e) => { try { onChange(JSON.parse(e.target.value)); } catch {} }}
-        rows={6} placeholder={t('admin.auto.json_edit_carefully')} className={mono} />;
+        rows={6} placeholder={adminText(t('admin.auto.json_edit_carefully'))} className={mono} />;
     default:
       return <input type="text" value={value || ''} onChange={(e) => onChange(e.target.value)} className={cls} />;
   }
 }
 
 function GameBlockEditor({ block, updateProps }) {
+  useAdminText();
+
   const { t } = useLocale();
   const meta = GAME_META[block.type];
   if (!meta) return null;
   return (
     <div className="space-y-3">
       <div className="text-xs text-zinc-500 italic bg-zinc-50 rounded p-2">
-        {meta.icon} {meta.label} — fill in the fields below
-      </div>
+        {meta.icon} {adminText(meta.label)}{adminText(" — fill in the fields below ")}</div>
       {(meta.fields || []).map((f) => (
         <div key={f.key}>
-          <label className="text-[11px] font-medium text-zinc-600 block mb-1">{f.label}{f.optional ? '' : ''}</label>
+          <label className="text-[11px] font-medium text-zinc-600 block mb-1">{adminText(f.label)}{f.optional ? '' : ''}</label>
           <GameField field={f} value={block.props?.[f.key]} onChange={(v) => updateProps({ [f.key]: v })} />
         </div>
       ))}
@@ -60,13 +67,15 @@ function GameBlockEditor({ block, updateProps }) {
   );
 }
 
-export default function BlockEditor({ block, index, total, onChange, onMove, onDelete }) {
+export default function BlockEditor({ block, arabicTheme = false, islamicTheme = false, islamicTopics = [], islamicQuestions = [], index, total, onChange, onMove, onDelete }) {
+  useAdminText();
+
   const { t } = useLocale();
   const update = (patch) => onChange({ ...block, ...patch });
   const updateProps = (patch) => update({ props: { ...block.props, ...patch } });
 
   return (
-    <div className="group relative rounded-xl border border-zinc-200 bg-white p-4 mb-3">
+    <div data-islamic-role={islamicTheme ? block.props?.islamicRole : undefined} className={'group relative rounded-xl border border-zinc-200 bg-white p-4 mb-3' + (islamicTheme ? ' islamic-block-editor' : '')}>
       <div className="absolute -left-9 top-3 flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
         <button type="button" disabled={index === 0} onClick={() => onMove(-1)}
           className="w-7 h-7 rounded-lg bg-white border border-zinc-200 text-xs font-bold hover:bg-zinc-50 disabled:opacity-30">↑</button>
@@ -80,6 +89,10 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onD
         {block.type.replace('custom.', '')}
       </div>
 
+      {arabicTheme && ['heading', 'paragraph'].includes(block.type) && <ArabicBlockFields block={block} onChange={onChange} />}
+      {islamicTheme && ['heading', 'paragraph'].includes(block.type) && <IslamicBlockFields block={block} onChange={onChange} topics={islamicTopics} questions={islamicQuestions} />}
+      {!!block.props?.biologyRole && block.type === 'paragraph' && <BiologyVisualFields block={block} onChange={onChange} />}
+
       {block.type === 'heading' && (
         <div className="flex gap-2">
           <select value={block.props?.level || 1} onChange={(e) => updateProps({ level: +e.target.value })}
@@ -90,7 +103,7 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onD
             <RichText
               value={getText(block)}
               onChange={(t) => onChange(setText(block, t))}
-              placeholder={t('admin.auto.heading_text')}
+              placeholder={adminText(t('admin.auto.heading_text'))}
               rows={1}
               size={(block.props?.level || 1) === 1 ? 'xl' : (block.props?.level || 1) === 2 ? 'lg' : 'md'}
             />
@@ -98,11 +111,11 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onD
         </div>
       )}
 
-      {block.type === 'paragraph' && (
+      {block.type === 'paragraph' && !['table','comparison','formula','diagram','parsing','experiment'].includes(block.props?.arabicRole) && !['table','comparison','formula','diagram'].includes(block.props?.islamicRole) && !['table','comparison','diagram','experiment'].includes(block.props?.biologyRole) && (
         <RichText
           value={getText(block)}
           onChange={(t) => onChange(setText(block, t))}
-          placeholder={t('admin.auto.write_text')}
+          placeholder={adminText(t('admin.auto.write_text'))}
           rows={4}
           size="md"
         />
@@ -112,16 +125,16 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onD
         <div className="space-y-2">
           <UploadButton
             accept="image/*"
-            label={t('admin.auto.upload_image')}
+            label={adminText(t('admin.auto.upload_image'))}
             onUploaded={(d) => updateProps({ url: d.url })}
           />
           <input type="text" value={block.props?.url || ''} onChange={(e) => updateProps({ url: e.target.value })}
-            placeholder={t('admin.auto.image_url_api_uploads_images_or_https')}
+            placeholder={adminText(t('admin.auto.image_url_api_uploads_images_or_https'))}
             className="w-full px-3 py-2 border border-zinc-200 rounded text-sm font-mono" />
           <input type="text" value={block.props?.caption || ''} onChange={(e) => updateProps({ caption: e.target.value })}
-            placeholder={t('admin.auto.caption_optional')} className="w-full px-3 py-2 border border-zinc-200 rounded text-sm" />
+            placeholder={adminText(t('admin.auto.caption_optional'))} className="w-full px-3 py-2 border border-zinc-200 rounded text-sm" />
           {block.props?.url && (
-            <img src={absolute(block.props.url)} alt={block.props.caption || ''}
+            <img src={absolute(block.props.url)} alt={adminText(block.props.caption || '')}
               className="max-h-48 rounded border border-zinc-200" onError={(e) => { e.target.style.display = 'none'; }} />
           )}
         </div>
@@ -131,13 +144,13 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onD
         <div className="space-y-2">
           <UploadButton
             accept="video/*"
-            label={t('admin.auto.upload_video')}
+            label={adminText(t('admin.auto.upload_video'))}
             onUploaded={(d) => updateProps({ url: d.url })}
           />
           <input type="text" value={block.props?.url || ''} onChange={(e) => updateProps({ url: e.target.value })}
-            placeholder={t('admin.auto.video_url')} className="w-full px-3 py-2 border border-zinc-200 rounded text-sm font-mono" />
+            placeholder={adminText(t('admin.auto.video_url'))} className="w-full px-3 py-2 border border-zinc-200 rounded text-sm font-mono" />
           <input type="text" value={block.props?.caption || ''} onChange={(e) => updateProps({ caption: e.target.value })}
-            placeholder={t('admin.auto.caption_optional')} className="w-full px-3 py-2 border border-zinc-200 rounded text-sm" />
+            placeholder={adminText(t('admin.auto.caption_optional'))} className="w-full px-3 py-2 border border-zinc-200 rounded text-sm" />
           {block.props?.url && (
             <video src={absolute(block.props.url)} controls className="max-h-64 rounded border border-zinc-200 w-full" />
           )}
@@ -148,32 +161,32 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onD
         <div className="space-y-2">
           <UploadButton
             accept="audio/*"
-            label={t('admin.auto.upload_audio')}
+            label={adminText(t('admin.auto.upload_audio'))}
             onUploaded={(d) => updateProps({ url: d.url })}
           />
           <input type="text" value={block.props?.url || ''} onChange={(e) => updateProps({ url: e.target.value })}
-            placeholder={t('admin.auto.audio_url')} className="w-full px-3 py-2 border border-zinc-200 rounded text-sm font-mono" />
+            placeholder={adminText(t('admin.auto.audio_url'))} className="w-full px-3 py-2 border border-zinc-200 rounded text-sm font-mono" />
           <input type="text" value={block.props?.caption || ''} onChange={(e) => updateProps({ caption: e.target.value })}
-            placeholder={t('admin.auto.caption_optional')} className="w-full px-3 py-2 border border-zinc-200 rounded text-sm" />
+            placeholder={adminText(t('admin.auto.caption_optional'))} className="w-full px-3 py-2 border border-zinc-200 rounded text-sm" />
           {block.props?.url && <audio src={absolute(block.props.url)} controls className="w-full" />}
         </div>
       )}
 
       {block.type === 'custom.exercise' && (
         <input type="text" value={block.props?.exercise_id || ''} onChange={(e) => updateProps({ exercise_id: e.target.value })}
-          placeholder={t('admin.auto.exercise_id_from_item_bank')} className="w-full px-3 py-2 border border-zinc-200 rounded text-sm font-mono" />
+          placeholder={adminText(t('admin.auto.exercise_id_from_item_bank'))} className="w-full px-3 py-2 border border-zinc-200 rounded text-sm font-mono" />
       )}
 
       {block.type === 'custom.callout' && (
         <div className="space-y-2">
           <select value={block.props?.kind || 'tip'} onChange={(e) => updateProps({ kind: e.target.value })}
             className="px-2 py-1 border border-zinc-200 rounded text-sm">
-            <option value="tip">💡 Tip</option>
-            <option value="info">ℹ️ Info</option>
-            <option value="warning">⚠️ Warning</option>
+            <option value="tip">{adminText("💡 Tip")}</option>
+            <option value="info">{adminText("ℹ️ Info")}</option>
+            <option value="warning">{adminText("⚠️ Warning")}</option>
           </select>
           <textarea value={block.props?.text || ''} onChange={(e) => updateProps({ text: e.target.value })}
-            placeholder={t('admin.auto.callout_text')} rows={2}
+            placeholder={adminText(t('admin.auto.callout_text'))} rows={2}
             className="w-full px-3 py-2 border border-zinc-200 rounded text-sm" />
         </div>
       )}
@@ -197,9 +210,7 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onD
                 (block.props?.answer === true
                   ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
                   : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50')}
-            >
-              ✓ True
-            </button>
+            >{adminText(" ✓ True ")}</button>
             <button
               type="button"
               onClick={() => updateProps({ answer: false })}
@@ -207,15 +218,13 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onD
                 (block.props?.answer === false
                   ? 'bg-rose-50 border-rose-300 text-rose-800'
                   : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50')}
-            >
-              ✗ False
-            </button>
+            >{adminText(" ✗ False ")}</button>
           </div>
           <input
             type="text"
             value={block.props?.explanation || ''}
             onChange={(e) => updateProps({ explanation: e.target.value })}
-            placeholder="Explanation (shown after answering) — optional"
+            placeholder={adminText("Explanation (shown after answering) — optional")}
             className="w-full px-3 py-2 border border-zinc-200 rounded text-sm"
           />
         </div>
@@ -242,7 +251,7 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onD
                     next[pi] = { ...next[pi], left: e.target.value };
                     updateProps({ pairs: next });
                   }}
-                  placeholder={t('admin.auto.left')}
+                  placeholder={adminText(t('admin.auto.left'))}
                   className="flex-1 px-2 py-1.5 border border-zinc-200 rounded text-sm"
                 />
                 <span className="text-zinc-400 text-sm">↔</span>
@@ -254,7 +263,7 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onD
                     next[pi] = { ...next[pi], right: e.target.value };
                     updateProps({ pairs: next });
                   }}
-                  placeholder={t('admin.auto.right')}
+                  placeholder={adminText(t('admin.auto.right'))}
                   className="flex-1 px-2 py-1.5 border border-zinc-200 rounded text-sm"
                 />
                 <button
@@ -263,7 +272,7 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onD
                     pairs: (block.props.pairs || []).filter((_, i) => i !== pi),
                   })}
                   className="px-2 py-1.5 rounded text-xs text-rose-600 hover:bg-rose-50"
-                  aria-label={t('admin.auto.remove_pair')}
+                  aria-label={adminText(t('admin.auto.remove_pair'))}
                 >
                   ×
                 </button>
@@ -276,9 +285,7 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onD
               pairs: [...(block.props.pairs || []), { left: '', right: '' }],
             })}
             className="text-xs font-medium text-emerald-700 hover:underline"
-          >
-            + Add pair
-          </button>
+          >{adminText(" + Add pair ")}</button>
         </div>
       )}
 
@@ -289,7 +296,7 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onD
             type="text"
             value={block.props?.title || ''}
             onChange={(e) => updateProps({ title: e.target.value })}
-            placeholder={t('admin.auto.title_optional')}
+            placeholder={adminText(t('admin.auto.title_optional'))}
             className="w-full px-3 py-2 border border-zinc-200 rounded text-sm"
           />
           <div className="space-y-2">
@@ -303,7 +310,7 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onD
                     next[ci] = { ...next[ci], front: e.target.value };
                     updateProps({ cards: next });
                   }}
-                  placeholder={t('admin.auto.front')}
+                  placeholder={adminText(t('admin.auto.front'))}
                   className="flex-1 px-2 py-1.5 border border-zinc-200 rounded text-sm"
                 />
                 <span className="text-zinc-400 text-sm">→</span>
@@ -315,7 +322,7 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onD
                     next[ci] = { ...next[ci], back: e.target.value };
                     updateProps({ cards: next });
                   }}
-                  placeholder={t('admin.auto.back')}
+                  placeholder={adminText(t('admin.auto.back'))}
                   className="flex-1 px-2 py-1.5 border border-zinc-200 rounded text-sm"
                 />
                 <button
@@ -324,7 +331,7 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onD
                     cards: (block.props.cards || []).filter((_, i) => i !== ci),
                   })}
                   className="px-2 py-1.5 rounded text-xs text-rose-600 hover:bg-rose-50"
-                  aria-label={t('admin.auto.remove_card')}
+                  aria-label={adminText(t('admin.auto.remove_card'))}
                 >
                   ×
                 </button>
@@ -337,9 +344,7 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onD
               cards: [...(block.props.cards || []), { front: '', back: '' }],
             })}
             className="text-xs font-medium text-emerald-700 hover:underline"
-          >
-            + Add card
-          </button>
+          >{adminText(" + Add card ")}</button>
         </div>
       )}
 
@@ -349,12 +354,12 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onD
           <textarea
             value={block.props?.question || ''}
             onChange={(e) => updateProps({ question: e.target.value })}
-            placeholder={t('admin.auto.question')}
+            placeholder={adminText(t('admin.auto.question'))}
             rows={2}
             className="w-full px-3 py-2 border border-zinc-200 rounded text-sm"
           />
           <div className="space-y-2">
-            <div className="text-xs text-zinc-500">Options — click ○ to mark correct</div>
+            <div className="text-xs text-zinc-500">{adminText("Options — click ○ to mark correct")}</div>
             {(block.props?.options || []).map((opt, oi) => (
               <div key={oi} className="flex items-center gap-2">
                 <button
@@ -364,7 +369,7 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onD
                     (block.props?.answerIndex === oi
                       ? 'border-emerald-500 bg-emerald-500 text-white text-xs'
                       : 'border-zinc-300 hover:border-zinc-400')}
-                  aria-label={t('admin.auto.mark_correct')}
+                  aria-label={adminText(t('admin.auto.mark_correct'))}
                 >
                   {block.props?.answerIndex === oi && '✓'}
                 </button>
@@ -376,7 +381,7 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onD
                     next[oi] = e.target.value;
                     updateProps({ options: next });
                   }}
-                  placeholder={`Option ${oi + 1}`}
+                  placeholder={adminText(`Option ${oi + 1}`)}
                   className="flex-1 px-2 py-1.5 border border-zinc-200 rounded text-sm"
                 />
                 <button
@@ -390,7 +395,7 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onD
                     });
                   }}
                   className="px-2 py-1.5 rounded text-xs text-rose-600 hover:bg-rose-50 disabled:opacity-30"
-                  aria-label={t('admin.auto.remove_option')}
+                  aria-label={adminText(t('admin.auto.remove_option'))}
                 >
                   ×
                 </button>
@@ -403,14 +408,12 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onD
               options: [...(block.props.options || []), ''],
             })}
             className="text-xs font-medium text-emerald-700 hover:underline"
-          >
-            + Add option
-          </button>
+          >{adminText(" + Add option ")}</button>
           <input
             type="text"
             value={block.props?.explanation || ''}
             onChange={(e) => updateProps({ explanation: e.target.value })}
-            placeholder="Explanation (shown after answering) — optional"
+            placeholder={adminText("Explanation (shown after answering) — optional")}
             className="w-full px-3 py-2 border border-zinc-200 rounded text-sm"
           />
         </div>
@@ -422,7 +425,7 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onD
           <textarea
             value={block.props?.prompt || ''}
             onChange={(e) => updateProps({ prompt: e.target.value })}
-            placeholder={t('admin.auto.prompt_what_should_the_student_write')}
+            placeholder={adminText(t('admin.auto.prompt_what_should_the_student_write'))}
             rows={2}
             className="w-full px-3 py-2 border border-zinc-200 rounded text-sm"
           />
@@ -430,14 +433,14 @@ export default function BlockEditor({ block, index, total, onChange, onMove, onD
             type="text"
             value={block.props?.hint || ''}
             onChange={(e) => updateProps({ hint: e.target.value })}
-            placeholder={t('admin.auto.hint_optional')}
+            placeholder={adminText(t('admin.auto.hint_optional'))}
             className="w-full px-3 py-2 border border-zinc-200 rounded text-sm"
           />
           <input
             type="text"
             value={block.props?.sample || ''}
             onChange={(e) => updateProps({ sample: e.target.value })}
-            placeholder={t('admin.auto.sample_answer_shown_after_submit')}
+            placeholder={adminText(t('admin.auto.sample_answer_shown_after_submit'))}
             className="w-full px-3 py-2 border border-zinc-200 rounded text-sm"
           />
           <div className="grid grid-cols-3 gap-3">

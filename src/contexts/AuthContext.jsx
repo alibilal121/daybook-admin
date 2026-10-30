@@ -1,9 +1,13 @@
+import { adminText, useAdminText } from "../i18n/adminText";
+import {cookieMode,sessionReady,endBrowserSession} from '../browserSession';
 import { createContext, useContext, useState, useEffect } from 'react'
 import api from '../api/client'
 
 const AuthContext = createContext()
 
 export function AuthProvider({ children }) {
+  useAdminText();
+
   const [token, setToken] = useState(localStorage.getItem('admin_token') || null)
   const [user, setUser] = useState(null)
   const [features, setFeatures] = useState(null)   // null=loading, 'all'=admin/dev, [] or [ids]=teacher
@@ -19,6 +23,12 @@ export function AuthProvider({ children }) {
     }
   }
 
+  useEffect(()=>{
+    if(!cookieMode)return;
+    let active=true;
+    sessionReady.then(data=>{if(active){setToken(data?.token||null);if(data?.user)setUser(data.user);setLoading(false);}});
+    return()=>{active=false};
+  },[]);
   useEffect(() => {
     if (token) {
       api.get('/users/profile')
@@ -41,7 +51,11 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password) => {
     const response = await api.post('/users/login', { email, password })
-    const { token, user } = response.data
+    if(response.status===202 && response.data?.requires2FA)return response.data;
+    return completeLogin(response.data);
+  }
+  const completeLogin = async (data) => {
+    const { token, user } = data
     localStorage.setItem('admin_token', token)
     setToken(token)
     setUser(user)
@@ -71,7 +85,7 @@ export function AuthProvider({ children }) {
       setIsImpersonating(true)
       window.location.href = `${import.meta.env.BASE_URL}#/`
     } catch (err) {
-      alert('Failed to impersonate user')
+      alert(adminText('Failed to impersonate user'))
     }
   }
 
@@ -80,11 +94,12 @@ export function AuthProvider({ children }) {
       await api.post('/admin/impersonate/stop')
       window.location.href = '/admin'
     } catch (err) {
-      alert('Failed to stop impersonation')
+      alert(adminText('Failed to stop impersonation'))
     }
   }
 
   const logout = () => {
+    if(cookieMode)void endBrowserSession();
     localStorage.removeItem('admin_token')
     setToken(null)
     setUser(null)
@@ -94,8 +109,9 @@ export function AuthProvider({ children }) {
 
   const value = {
     token, user, features, loading,
-    login, logout, impersonate, stopImpersonation, isImpersonating,
+    login, completeLogin, logout, impersonate, stopImpersonation, isImpersonating,
     refreshFeatures: loadFeatures,
+    updateUser: next => { setUser(previous => ({ ...previous, ...next })); localStorage.setItem('admin_user', JSON.stringify({ ...user, ...next })); },
   }
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

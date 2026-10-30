@@ -1,9 +1,12 @@
+import { adminText, useAdminText } from "../../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import CrudPage from '../_shared/CrudPage';
 import { crud } from '../../../api/curriculum';
 
 export default function UnitsList() {
+  useAdminText();
+
   const { t } = useLocale();
   const [terms, setTerms] = useState([]);
 
@@ -22,8 +25,8 @@ export default function UnitsList() {
 
   return (
     <CrudPage
-      title={t('admin.auto.units')}
-      subtitle={t('admin.auto.units_inside_terms')}
+      title={adminText(t('admin.auto.units'))}
+      subtitle={adminText(t('admin.auto.units_inside_terms'))}
       api={crud('units')}
       filters={[
         { key: 'term_id', label: 'Filter by term', options: termOpts },

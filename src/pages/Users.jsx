@@ -1,3 +1,6 @@
+import PageTitle from "../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../components/ui/labels";
+import { adminText, useAdminText } from "../i18n/adminText";
 import { useState, useEffect } from 'react'
 import { useLocale } from '../contexts/LocaleContext'
 import api from '../api/client'
@@ -6,6 +9,8 @@ import UserTable from '../components/UserTable'
 import { workload } from '../api/assignments'
 
 export default function Users() {
+  useAdminText();
+
   const { t } = useLocale();
   const [users, setUsers] = useState([])
   const [loading, setLoading] = useState(true)
@@ -23,7 +28,7 @@ export default function Users() {
       for (const row of (wlRes || [])) map[row.id] = row
       setWorkloadByUser(map)
     } catch (err) {
-      toast.error('Failed to load users')
+      toast.error(adminText('Failed to load users'))
     } finally {
       setLoading(false)
     }
@@ -36,10 +41,10 @@ export default function Users() {
   const handleRoleChange = async (userId, role) => {
     try {
       await api.put('/admin/users/role', { userId, role })
-      toast.success('Role updated')
+      toast.success(adminText('Role updated'))
       fetchUsers()
     } catch (err) {
-      toast.error('Failed to update role')
+      toast.error(adminText('Failed to update role'))
     }
   }
 
@@ -48,23 +53,21 @@ export default function Users() {
     if (!u) return
     try {
       await api.put('/admin/users/role', { userId, role: u.role, content_role })
-      toast.success('Content role updated')
+      toast.success(adminText('Content role updated'))
       fetchUsers()
     } catch (err) {
-      toast.error('Failed to update content role')
+      toast.error(adminText('Failed to update content role'))
     }
   }
 
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.users.title')}</h2>
+        <PageTitle as="h2" className="text-2xl font-extrabold tracking-tight">{headingLabel(t('admin.users.title'))}</PageTitle>
         <button
           onClick={() => setShowAdd(true)}
           className="inline-flex items-center gap-2 px-4 h-10 rounded-lg bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition"
-        >
-          + Add worker
-        </button>
+        >{actionLabel(adminText(" + Add worker "))}</button>
       </div>
       <UserTable
         users={users}
@@ -84,6 +87,8 @@ export default function Users() {
 }
 
 function AddWorkerModal({ onClose, onCreated }) {
+  useAdminText();
+
   const { t } = useLocale();
   const [form, setForm] = useState({
     username: '',
@@ -96,15 +101,15 @@ function AddWorkerModal({ onClose, onCreated }) {
 
   const submit = async () => {
     if (!form.username || !form.email || !form.password) {
-      return toast.error('Username, email, and password are required')
+      return toast.error(adminText('Username, email, and password are required'))
     }
     setSaving(true)
     try {
       await api.post('/admin/users', form)
-      toast.success('Worker created')
+      toast.success(adminText('Worker created'))
       onCreated()
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Failed to create worker')
+      toast.error(adminText(err.response?.data?.error || 'Failed to create worker'))
     } finally {
       setSaving(false)
     }
@@ -125,7 +130,7 @@ function AddWorkerModal({ onClose, onCreated }) {
               value={form.username}
               onChange={(e) => setForm({ ...form, username: e.target.value })}
               className="w-full h-10 px-3 rounded-lg border border-zinc-200 text-sm"
-              placeholder="sara"
+              placeholder={adminText("sara")}
             />
           </div>
           <div>
@@ -135,7 +140,7 @@ function AddWorkerModal({ onClose, onCreated }) {
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               className="w-full h-10 px-3 rounded-lg border border-zinc-200 text-sm"
-              placeholder="sara@erydu.com"
+              placeholder={adminText("sara@erydu.com")}
             />
           </div>
           <div>
@@ -145,7 +150,7 @@ function AddWorkerModal({ onClose, onCreated }) {
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
               className="w-full h-10 px-3 rounded-lg border border-zinc-200 text-sm font-mono"
-              placeholder="at least 6 chars"
+              placeholder={adminText("at least 6 chars")}
             />
             <p className="text-[11px] text-zinc-500 mt-1">{t('admin.auto.share_this_with_the_worker_they_can_change_it_after_their_fi')}</p>
           </div>
@@ -157,8 +162,8 @@ function AddWorkerModal({ onClose, onCreated }) {
                 onChange={(e) => setForm({ ...form, role: e.target.value })}
                 className="w-full h-10 px-3 rounded-lg border border-zinc-200 text-sm"
               >
-                <option value="teacher">{t('admin.users.teacher')}</option>
-                <option value="developer">{t('admin.users.developer')}</option>
+                <option value="teacher">{adminText(t('admin.users.teacher'))}</option>
+                <option value="developer">{adminText(t('admin.users.developer'))}</option>
               </select>
             </div>
             <div>
@@ -168,10 +173,10 @@ function AddWorkerModal({ onClose, onCreated }) {
                 onChange={(e) => setForm({ ...form, content_role: e.target.value })}
                 className="w-full h-10 px-3 rounded-lg border border-zinc-200 text-sm"
               >
-                <option value="author">{t('admin.users.author')}</option>
-                <option value="reviewer">{t('admin.users.reviewer')}</option>
-                <option value="publisher">{t('admin.users.publisher')}</option>
-                <option value="none">{t('admin.auto.none')}</option>
+                <option value="author">{adminText(t('admin.users.author'))}</option>
+                <option value="reviewer">{adminText(t('admin.users.reviewer'))}</option>
+                <option value="publisher">{adminText(t('admin.users.publisher'))}</option>
+                <option value="none">{adminText(t('admin.auto.none'))}</option>
               </select>
             </div>
           </div>
@@ -180,15 +185,13 @@ function AddWorkerModal({ onClose, onCreated }) {
           <button
             onClick={onClose}
             className="px-4 py-2 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-sm"
-          >
-            Cancel
-          </button>
+          >{actionLabel(adminText(" Cancel "))}</button>
           <button
             onClick={submit}
             disabled={saving}
             className="px-5 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 disabled:opacity-40"
           >
-            {saving ? 'Creating…' : 'Create worker'}
+            {actionLabel(saving ? adminText('Creating…') : adminText('Create worker'))}
           </button>
         </div>
       </div>

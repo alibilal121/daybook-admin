@@ -1,3 +1,6 @@
+import PageTitle from "../../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../../components/ui/labels";
+import { adminText, useAdminText } from "../../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { Link, useNavigate } from 'react-router-dom';
@@ -6,6 +9,8 @@ import api from '../../../api/client';
 import { crud } from '../../../api/curriculum';
 
 export default function SkillsList() {
+  useAdminText();
+
   const { t } = useLocale();
   const nav = useNavigate();
   const [rows, setRows] = useState([]);
@@ -23,7 +28,7 @@ export default function SkillsList() {
       const r = await api.get('/admin/curriculum/skills', { params });
       setRows(r.data);
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Load failed');
+      toast.error(adminText(e.response?.data?.error || 'Load failed'));
     } finally {
       setLoading(false);
     }
@@ -37,13 +42,13 @@ export default function SkillsList() {
   useEffect(() => { load(); }, [filters.grade_id, filters.subject_id]);
 
   const remove = async (id) => {
-    if (!confirm('Delete this skill? This will also remove its prerequisites and item links.')) return;
+    if (!confirm(adminText('Delete this skill? This will also remove its prerequisites and item links.'))) return;
     try {
       await api.delete(`/admin/curriculum/skills/${id}`);
-      toast.success('Deleted');
+      toast.success(adminText('Deleted'));
       load();
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Delete failed');
+      toast.error(adminText(e.response?.data?.error || 'Delete failed'));
     }
   };
 
@@ -51,15 +56,13 @@ export default function SkillsList() {
     <div className="p-8">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-extrabold text-ink">{t('admin.auto.skills')}</h1>
-          <p className="text-slate mt-1">{t('admin.auto.atomic_learning_objectives_with_prerequisite_graph')}</p>
+          <PageTitle as="h1" className="text-2xl font-extrabold text-ink">{headingLabel(t('admin.auto.skills'))}</PageTitle>
+          
         </div>
         <button
           onClick={() => nav('/curriculum/skills/new')}
           className="h-10 px-5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700"
-        >
-          + New Skill
-        </button>
+        >{actionLabel(adminText(" + New Skill "))}</button>
       </div>
 
       <div className="flex flex-wrap gap-3 mb-6">
@@ -68,27 +71,27 @@ export default function SkillsList() {
           onChange={e => setFilters({ ...filters, grade_id: e.target.value })}
           className="h-10 px-3 rounded-xl border border-line bg-white"
         >
-          <option value="">{t('admin.auto.all_grades')}</option>
-          {grades.map(g => <option key={g.id} value={g.id}>{g.name || g.code}</option>)}
+          <option value="">{adminText(t('admin.auto.all_grades'))}</option>
+          {grades.map(g => <option key={g.id} value={g.id}>{adminText(g.name || g.code)}</option>)}
         </select>
         <select
           value={filters.subject_id}
           onChange={e => setFilters({ ...filters, subject_id: e.target.value })}
           className="h-10 px-3 rounded-xl border border-line bg-white"
         >
-          <option value="">{t('admin.auto.all_subjects')}</option>
-          {subjects.map(s => <option key={s.id} value={s.id}>{s.name || s.code}</option>)}
+          <option value="">{adminText(t('admin.auto.all_subjects'))}</option>
+          {subjects.map(s => <option key={s.id} value={s.id}>{adminText(s.name || s.code)}</option>)}
         </select>
         <div className="text-sm text-slate self-center ml-auto">
-          {rows.length} skill{rows.length === 1 ? '' : 's'}
+          {rows.length}{adminText(" skill")}{rows.length === 1 ? '' : 's'}
         </div>
       </div>
 
       <div className="bg-white rounded-2xl border border-line overflow-hidden">
         {loading ? (
-          <div className="p-8 text-slate">Loading…</div>
+          <div className="p-8 text-slate">{adminText("Loading…")}</div>
         ) : rows.length === 0 ? (
-          <div className="p-8 text-slate">No skills yet. Click <strong>+ New Skill</strong> to start.</div>
+          <div className="p-8 text-slate">{adminText("No skills yet. Click ")}<strong>{adminText("+ New Skill")}</strong>{adminText(" to start.")}</div>
         ) : (
           <table className="w-full">
             <thead className="bg-zinc-50 text-xs uppercase text-slate">
@@ -122,12 +125,8 @@ export default function SkillsList() {
                     </span>
                   </td>
                   <td className="px-4 py-3 text-end whitespace-nowrap">
-                    <Link to={`/curriculum/skills/${r.id}`} className="text-emerald-700 hover:underline text-sm font-medium mr-3">
-                      Edit
-                    </Link>
-                    <button onClick={() => remove(r.id)} className="text-red-600 hover:underline text-sm font-medium">
-                      Delete
-                    </button>
+                    <Link to={`/curriculum/skills/${r.id}`} className="text-emerald-700 hover:underline text-sm font-medium mr-3">{adminText(" Edit ")}</Link>
+                    <button onClick={() => remove(r.id)} className="text-red-600 hover:underline text-sm font-medium">{actionLabel(adminText(" Delete "))}</button>
                   </td>
                 </tr>
               ))}

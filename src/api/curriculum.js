@@ -6,7 +6,7 @@ const getBase = () =>
     : '/admin/curriculum';
 
 export const crud = (resource) => ({
-  list:   (params = {}) => api.get(`${getBase()}/${resource}`, { params }).then(r => r.data),
+  list:   (params = {}) => api.get(`${getBase()}/${resource}`, { params: { lang: localStorage.getItem('admin_lang') || 'en', ...params } }).then(r => r.data),
   get:    (id) => api.get(`${getBase()}/${resource}/${id}`).then(r => r.data),
   create: (data) => api.post(`${getBase()}/${resource}`, data).then(r => r.data),
   update: (id, data) => api.put(`${getBase()}/${resource}/${id}`, data).then(r => r.data),
@@ -54,3 +54,5 @@ export const gameQuestionsApi = {
   saveForLesson: (body) =>
     api.post('/admin/learning/questions/for-lesson', body).then(r => r.data),
 };
+
+export const getCurriculumOverview = () => api.get('/admin/curriculum/overview').then(r => r.data);

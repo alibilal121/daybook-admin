@@ -1,3 +1,6 @@
+import PageTitle from "../../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../../components/ui/labels";
+import { adminText, useAdminText } from "../../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { useParams, useNavigate, Link } from 'react-router-dom';
@@ -11,7 +14,9 @@ const LANGS = ['en', 'ar', 'ku'];
 const STATUSES = ['draft', 'in_review', 'approved', 'published', 'archived'];
 
 export default function ItemEditor() {
-  const { t } = useLocale();
+  useAdminText();
+
+  const { t, lang } = useLocale();
   const { id } = useParams();
   const nav = useNavigate();
   const isNew = !id || id === 'new';
@@ -20,7 +25,7 @@ export default function ItemEditor() {
   const [skills, setSkills] = useState([]);
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
-  const [previewLang, setPreviewLang] = useState('en');
+  const [previewLang, setPreviewLang] = useState(lang);
 
   const [form, setForm] = useState({
     id: '',
@@ -37,7 +42,7 @@ export default function ItemEditor() {
   // ── Load template list + skills once ──
   useEffect(() => {
     api.get('/admin/curriculum/items/templates/list').then(r => setTemplates(r.data)).catch(() => {});
-    api.get('/admin/curriculum/skills').then(r => setSkills(r.data)).catch(() => {});
+    api.get('/admin/curriculum/skills', { params: { lang } }).then(r => setSkills(r.data)).catch(() => {});
   }, []);
 
   // ── Load existing item ──
@@ -62,7 +67,7 @@ export default function ItemEditor() {
           skill_ids: (it.skills || []).map(s => s.skill_id),
         });
       })
-      .catch(e => toast.error(e.response?.data?.error || 'Load failed'))
+      .catch(e => toast.error(adminText(e.response?.data?.error || 'Load failed')))
       .finally(() => setLoading(false));
   }, [id, isNew]);
 
@@ -77,24 +82,24 @@ export default function ItemEditor() {
 
   // ── Validate without save ──
   const validateOnly = async () => {
-    if (!form.template_id) return toast.error('Pick a template first');
-    if (payload.__error) return toast.error('Payload JSON is invalid: ' + payload.__error);
+    if (!form.template_id) return toast.error(adminText('Pick a template first'));
+    if (payload.__error) return toast.error(adminText('Payload JSON is invalid: ' + payload.__error));
     try {
       const r = await api.post('/admin/curriculum/items/validate', {
         template_id: form.template_id,
         payload_json: payload,
       });
-      if (r.data.ok) toast.success('✅ Valid');
-      else toast.error('❌ ' + (r.data.errors || []).map(e => `${e.instancePath || '/'} ${e.message}`).join('; '));
+      if (r.data.ok) toast.success(adminText('✅ Valid'));
+      else toast.error(adminText('❌ ' + (r.data.errors || []).map(e => `${e.instancePath || '/'} ${e.message}`).join('; ')));
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Validate failed');
+      toast.error(adminText(e.response?.data?.error || 'Validate failed'));
     }
   };
 
   // ── Save ──
   const save = async () => {
-    if (!form.template_id) return toast.error('Pick a template');
-    if (payload.__error) return toast.error('Payload JSON is invalid: ' + payload.__error);
+    if (!form.template_id) return toast.error(adminText('Pick a template'));
+    if (payload.__error) return toast.error(adminText('Payload JSON is invalid: ' + payload.__error));
     setSaving(true);
     try {
       const body = {
@@ -110,14 +115,14 @@ export default function ItemEditor() {
       };
       if (isNew) {
         const r = await api.post('/admin/curriculum/items', body);
-        toast.success('Item created');
+        toast.success(adminText('Item created'));
         nav(`/curriculum/items/${r.data.id}`);
       } else {
         await api.put(`/admin/curriculum/items/${id}`, body);
-        toast.success('Saved');
+        toast.success(adminText('Saved'));
       }
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Save failed');
+      toast.error(adminText(e.response?.data?.error || 'Save failed'));
     } finally {
       setSaving(false);
     }
@@ -166,28 +171,22 @@ export default function ItemEditor() {
     if (t && samples[t.code]) {
       setForm({ ...form, payloadText: JSON.stringify(samples[t.code], null, 2) });
     } else {
-      toast.info('No sample for this template');
+      toast.info(adminText('No sample for this template'));
     }
   };
 
-  if (loading) return <div className="p-8 text-slate">Loading…</div>;
+  if (loading) return <div className="p-8 text-slate">{adminText("Loading…")}</div>;
 
   return (
     <div className="p-8">
-      <div className="text-sm text-slate mb-4">
-        <Link to="/curriculum/items" className="hover:text-emerald-600">{t('admin.auto.item_bank')}</Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink font-mono">{isNew ? 'new' : form.code || form.id.slice(0, 8)}</span>
-      </div>
+      
 
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-extrabold text-ink">{isNew ? 'New Item' : 'Edit Item'}</h1>
+        <PageTitle contextual as="h1" className="text-2xl font-extrabold text-ink">{headingLabel(isNew ? adminText('New Item') : adminText('Edit Item'))}</PageTitle>
         <div className="flex gap-2">
-          <button onClick={validateOnly} className="h-10 px-5 rounded-xl border border-line font-bold text-ink hover:bg-zinc-50">
-            ✓ Validate
-          </button>
+          <button onClick={validateOnly} className="h-10 px-5 rounded-xl border border-line font-bold text-ink hover:bg-zinc-50">{actionLabel(adminText(" ✓ Validate "))}</button>
           <button onClick={save} disabled={saving} className="h-10 px-5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 disabled:opacity-50">
-            {saving ? 'Saving…' : 'Save'}
+            {actionLabel(saving ? adminText('Saving…') : adminText('Save'))}
           </button>
         </div>
 
@@ -208,19 +207,19 @@ export default function ItemEditor() {
         <div className="space-y-6">
           {/* Identity */}
           <div className="bg-white rounded-2xl border border-line p-6">
-            <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{t('admin.auto.identity')}</h2>
+            <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{headingLabel(t('admin.auto.identity'))}</h2>
 
             <div className="mb-4">
-              <label className="block text-sm font-bold mb-1">Template <span className="text-rose-600">*</span></label>
+              <label className="block text-sm font-bold mb-1">{adminText("Template ")}<span className="text-rose-600">*</span></label>
               <select
                 value={form.template_id}
                 onChange={e => setForm({ ...form, template_id: e.target.value })}
                 disabled={!isNew}
                 className="w-full h-10 px-3 rounded-xl border border-line disabled:bg-zinc-50"
               >
-                <option value="">— pick one —</option>
+                <option value="">{adminText("— pick one —")}</option>
                 {templates.map(t => (
-                  <option key={t.id} value={t.id}>{t.name_en} ({t.genre})</option>
+                  <option key={t.id} value={t.id}>{lang === 'ar' ? (t.name_ar || adminText(t.name_en)) : (t.name_en || t.name_ar)} ({adminText(t.genre)})</option>
                 ))}
               </select>
               {template && (
@@ -233,7 +232,7 @@ export default function ItemEditor() {
               <div className="mb-4">
                 <label className="block text-sm font-bold mb-1">{t('admin.auto.id_optional_auto_if_empty')}</label>
                 <input type="text" value={form.id} onChange={e => setForm({ ...form, id: e.target.value })}
-                  placeholder="e.g. item-g9-math-q001"
+                  placeholder={adminText("e.g. item-g9-math-q001")}
                   className="w-full h-10 px-3 rounded-xl border border-line font-mono text-sm" />
               </div>
             )}
@@ -241,14 +240,14 @@ export default function ItemEditor() {
             <div className="mb-4">
               <label className="block text-sm font-bold mb-1">{t('admin.auto.code')}</label>
               <input type="text" value={form.code} onChange={e => setForm({ ...form, code: e.target.value })}
-                placeholder="e.g. q.linear.onevar.001"
+                placeholder={adminText("e.g. q.linear.onevar.001")}
                 className="w-full h-10 px-3 rounded-xl border border-line font-mono text-sm" />
             </div>
 
             <div className="mb-4">
               <label className="block text-sm font-bold mb-1">{t('admin.auto.lesson_id')}</label>
               <input type="text" value={form.lesson_id} onChange={e => setForm({ ...form, lesson_id: e.target.value })}
-                placeholder="e.g. lesson-g9-math-1-1-1"
+                placeholder={adminText("e.g. lesson-g9-math-1-1-1")}
                 className="w-full h-10 px-3 rounded-xl border border-line font-mono text-sm" />
             </div>
 
@@ -264,14 +263,14 @@ export default function ItemEditor() {
                 <select value={form.bloom_level} onChange={e => setForm({ ...form, bloom_level: e.target.value })}
                   className="w-full h-10 px-3 rounded-xl border border-line">
                   <option value="">—</option>
-                  {['remember','understand','apply','analyze','evaluate','create'].map(b => <option key={b} value={b}>{b}</option>)}
+                  {['remember','understand','apply','analyze','evaluate','create'].map(b => <option key={b} value={b}>{adminText(b)}</option>)}
                 </select>
               </div>
               <div>
                 <label className="block text-sm font-bold mb-1">{t('admin.auto.status')}</label>
                 <select value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}
                   className="w-full h-10 px-3 rounded-xl border border-line">
-                  {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
+                  {STATUSES.map(s => <option key={s} value={s}>{adminText(s)}</option>)}
                 </select>
               </div>
             </div>
@@ -280,8 +279,8 @@ export default function ItemEditor() {
           {/* Payload */}
           <div className="bg-white rounded-2xl border border-line p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-bold text-slate uppercase tracking-wide">{t('admin.auto.payload_json')}</h2>
-              <button onClick={loadSample} className="text-xs text-emerald-700 hover:underline font-bold">{t('admin.auto.load_sample')}</button>
+              <h2 className="text-sm font-bold text-slate uppercase tracking-wide">{headingLabel(t('admin.auto.payload_json'))}</h2>
+              <button onClick={loadSample} className="text-xs text-emerald-700 hover:underline font-bold">{actionLabel(t('admin.auto.load_sample'))}</button>
             </div>
             <textarea
               value={form.payloadText}
@@ -291,16 +290,14 @@ export default function ItemEditor() {
               className="w-full p-3 rounded-xl border border-line font-mono text-xs"
             />
             {payload.__error && (
-              <p className="text-xs text-rose-600 mt-2">⚠ JSON error: {payload.__error}</p>
+              <p className="text-xs text-rose-600 mt-2">{adminText("⚠ JSON error: ")}{payload.__error}</p>
             )}
-            <p className="text-xs text-slate mt-2">{t('admin.auto.multi_language_fields_use')}<code className="font-mono">{`{ en, ar, ku }`}</code> objects.
-            </p>
+            <p className="text-xs text-slate mt-2">{t('admin.auto.multi_language_fields_use')}<code className="font-mono">{`{ en, ar, ku }`}</code>{adminText(" objects. ")}</p>
           </div>
 
           {/* Skills */}
           <div className="bg-white rounded-2xl border border-line p-6">
-            <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">
-              Skills ({form.skill_ids.length})
+            <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{headingLabel(adminText(" Skills ("))}{headingLabel(form.skill_ids.length)})
             </h2>
             <div className="max-h-60 overflow-auto space-y-1">
               {skills.map(s => (
@@ -327,14 +324,14 @@ export default function ItemEditor() {
         <div className="lg:sticky lg:top-4 lg:self-start">
           <div className="bg-white rounded-2xl border border-line p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-bold text-slate uppercase tracking-wide">{t('admin.auto.preview')}</h2>
+              <h2 className="text-sm font-bold text-slate uppercase tracking-wide">{headingLabel(t('admin.auto.preview'))}</h2>
               <div className="flex gap-1">
                 {LANGS.map(l => (
                   <button key={l} onClick={() => setPreviewLang(l)}
                     className={`px-3 py-1 rounded-lg text-xs font-bold uppercase ${
                       previewLang === l ? 'bg-emerald-600 text-white' : 'bg-zinc-100 text-slate'
                     }`}>
-                    {l}
+                    {actionLabel(l)}
                   </button>
                 ))}
               </div>

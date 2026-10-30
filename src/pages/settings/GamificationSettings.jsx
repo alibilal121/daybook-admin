@@ -1,9 +1,14 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import api from '../../api/client';
 import { toast } from 'react-toastify';
 
 export default function GamificationSettings() {
+  useAdminText();
+
   const { t } = useLocale();
   const [s, setS] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -12,7 +17,7 @@ export default function GamificationSettings() {
   useEffect(() => {
     api.get('/admin/gamification-config/settings')
       .then((res) => setS(res.data))
-      .catch(() => toast.error('Failed to load'))
+      .catch(() => toast.error(adminText('Failed to load')))
       .finally(() => setLoading(false));
   }, []);
 
@@ -22,29 +27,27 @@ export default function GamificationSettings() {
     setSaving(true);
     try {
       await api.put('/admin/gamification-config/settings', s);
-      toast.success('Settings saved');
+      toast.success(adminText('Settings saved'));
     } catch {
-      toast.error('Failed to save');
+      toast.error(adminText('Failed to save'));
     } finally {
       setSaving(false);
     }
   };
 
   if (loading || !s) {
-    return <div className="text-center py-12 text-zinc-400">Loading…</div>;
+    return <div className="text-center py-12 text-zinc-400">{adminText("Loading…")}</div>;
   }
 
   return (
     <div>
-      <h1 className="text-2xl font-extrabold tracking-tight text-ink mb-6">
-        ⚙️ Gamification Settings
-      </h1>
+      <PageTitle as="h1" className="text-2xl font-extrabold tracking-tight text-ink mb-6">{headingLabel(adminText(" ⚙️ Gamification Settings "))}</PageTitle>
 
       <div className="space-y-5">
         {/* League */}
         <div className="bg-white rounded-2xl border border-line p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold">🏆 Leagues</h2>
+            <h2 className="text-lg font-semibold">{headingLabel(adminText("🏆 Leagues"))}</h2>
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
@@ -55,9 +58,7 @@ export default function GamificationSettings() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium mb-1">
-                Cohort size
-              </label>
+              <label className="block text-sm font-medium mb-1">{adminText(" Cohort size ")}</label>
               <input
                 type="number"
                 value={s.leagueCohortSize}
@@ -90,7 +91,7 @@ export default function GamificationSettings() {
         {/* Match Madness */}
         <div className="bg-white rounded-2xl border border-line p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold">⚡ Match Madness</h2>
+            <h2 className="text-lg font-semibold">{headingLabel(adminText("⚡ Match Madness"))}</h2>
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
@@ -133,7 +134,7 @@ export default function GamificationSettings() {
         {/* Daily goal */}
         <div className="bg-white rounded-2xl border border-line p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold">🎯 Daily Goal</h2>
+            <h2 className="text-lg font-semibold">{headingLabel(adminText("🎯 Daily Goal"))}</h2>
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
@@ -165,7 +166,7 @@ export default function GamificationSettings() {
         {/* Legendary */}
         <div className="bg-white rounded-2xl border border-line p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold">🏆 Legendary</h2>
+            <h2 className="text-lg font-semibold">{headingLabel(adminText("🏆 Legendary"))}</h2>
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
@@ -191,7 +192,7 @@ export default function GamificationSettings() {
         {/* Radio */}
         <div className="bg-white rounded-2xl border border-line p-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">📻 DuoRadio</h2>
+            <h2 className="text-lg font-semibold">{headingLabel(adminText("📻 DuoRadio"))}</h2>
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
@@ -209,7 +210,7 @@ export default function GamificationSettings() {
           disabled={saving}
           className="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg font-semibold disabled:opacity-50"
         >
-          {saving ? 'Saving…' : '💾 Save Settings'}
+          {actionLabel(saving ? adminText('Saving…') : adminText('💾 Save Settings'))}
         </button>
       </div>
     </div>

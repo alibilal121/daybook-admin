@@ -1,12 +1,18 @@
+import PageTitle from "../../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../../components/ui/labels";
+import { adminText, useAdminText } from "../../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { assessmentsApi } from '../../../api/assessments';
 import { crud } from '../../../api/curriculum';
+import WrittenPaperPanel from './WrittenPaperPanel';
 import TranslationsField from '../_shared/TranslationsField';
 
 export default function AssessmentBuilder() {
+  useAdminText();
+
   const { t } = useLocale();
   const { id } = useParams();
   const nav = useNavigate();
@@ -31,12 +37,6 @@ export default function AssessmentBuilder() {
     crud('skills').list({ limit: 200 }).then(setSkills).catch(() => {});
   }, []);
 
-  // Only offer skills of the chosen grade/subject (plus the one already selected, so edits never lose it).
-  const skillOptions = (selectedId) => skills.filter(s =>
-    s.id === selectedId
-    || ((!form.grade_id || !s.grade_id || s.grade_id === form.grade_id)
-      && (!form.subject_id || !s.subject_id || s.subject_id === form.subject_id)));
-
   const load = async () => {
     if (isNew) return;
     setLoading(true);
@@ -47,7 +47,7 @@ export default function AssessmentBuilder() {
         headers: { Authorization: `Bearer ${localStorage.getItem('token') || ''}` }
       }).then(r => r.json());
       const langs = (stats.languages || []).map(l => l.code);
-      const titleMap = {};
+      const titleMap = { ar: a.title_ar || '', en: a.title_en || '' };
       for (const lang of langs) {
         const list = await fetch(`/api/admin/i18n/languages/${lang}/translations`, {
           headers: { Authorization: `Bearer ${localStorage.getItem('token') || ''}` }
@@ -61,14 +61,14 @@ export default function AssessmentBuilder() {
         translations: { title: titleMap },
       });
       setBlueprints(a.blueprints || []);
-    } catch { toast.error('Load failed'); }
+    } catch { toast.error(adminText('Load failed')); }
     finally { setLoading(false); }
   };
 
   useEffect(() => { load(); }, [id]);
 
   const save = async () => {
-    if (!form.code) return toast.error('Code required');
+    if (!form.code) return toast.error(adminText('Code required'));
     setSaving(true);
     try {
       // Strip the joined title/blueprint_count fields before sending
@@ -82,18 +82,18 @@ export default function AssessmentBuilder() {
 
       if (isNew) {
         const r = await assessmentsApi.create(clean);
-        toast.success('Created');
+        toast.success(adminText('Created'));
         nav(`/curriculum/assessments/${r.id}`);
       } else {
         await assessmentsApi.update(id, clean);
-        toast.success('Saved');
+        toast.success(adminText('Saved'));
       }
-    } catch (e) { toast.error(e.response?.data?.error || 'Save failed'); }
+    } catch (e) { toast.error(adminText(e.response?.data?.error || 'Save failed')); }
     finally { setSaving(false); }
   };
 
   const addBp = async () => {
-    if (isNew) return toast.error('Save first');
+    if (isNew) return toast.error(adminText('Save first'));
     const bp = await assessmentsApi.addBlueprint(id, {
       skill_id: skills[0]?.id || null,
       item_count: 5,
@@ -110,7 +110,7 @@ export default function AssessmentBuilder() {
   };
 
   const removeBp = async (bpId) => {
-    if (!confirm('Remove this blueprint?')) return;
+    if (!confirm(adminText('Remove this blueprint?'))) return;
     await assessmentsApi.removeBlueprint(bpId);
     setBlueprints(blueprints.filter(b => b.id !== bpId));
   };
@@ -119,41 +119,35 @@ export default function AssessmentBuilder() {
     try {
       const r = await assessmentsApi.previewSelection(id);
       setPreview(r);
-      toast.success(`${r.total} items would be selected`);
-    } catch (e) { toast.error(e.response?.data?.error || 'Preview failed'); }
+      toast.success(adminText(`${r.total} items would be selected`));
+    } catch (e) { toast.error(adminText(e.response?.data?.error || 'Preview failed')); }
   };
 
-  if (loading) return <div className="p-8 text-slate">Loading…</div>;
+  if (loading) return <div className="p-8 text-slate">{adminText("Loading…")}</div>;
 
   const totalItems = blueprints.reduce((a, b) => a + Number(b.item_count || 0), 0);
 
   return (
     <div className="p-8 max-w-5xl">
-      <div className="text-sm text-slate mb-4">
-        <Link to="/curriculum/assessments" className="hover:text-emerald-600">{t('admin.auto.assessments')}</Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink font-mono">{isNew ? 'new' : form.code || id}</span>
-      </div>
+      
 
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-extrabold text-ink">{isNew ? 'New Assessment' : 'Edit Assessment'}</h1>
+        <PageTitle contextual as="h1" className="text-2xl font-extrabold text-ink">{headingLabel(isNew ? adminText('New Assessment') : adminText('Edit Assessment'))}</PageTitle>
         <div className="flex gap-2">
           {!isNew && blueprints.length > 0 && (
             <button onClick={doPreview}
-              className="h-10 px-5 rounded-xl border border-line font-bold text-ink hover:bg-zinc-50">
-              👁 Preview selection
-            </button>
+              className="h-10 px-5 rounded-xl border border-line font-bold text-ink hover:bg-zinc-50">{actionLabel(adminText(" 👁 Preview selection "))}</button>
           )}
           <button onClick={save} disabled={saving}
             className="h-10 px-5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 disabled:opacity-50">
-            {saving ? 'Saving…' : 'Save'}
+            {actionLabel(saving ? adminText('Saving…') : adminText('Save'))}
           </button>
         </div>
       </div>
 
       {/* Identity */}
       <div className="bg-white rounded-2xl border border-line p-6 mb-6">
-        <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{t('admin.auto.identity')}</h2>
+        <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{headingLabel(t('admin.auto.identity'))}</h2>
 
         {isNew && (
           <div className="mb-4">
@@ -164,14 +158,14 @@ export default function AssessmentBuilder() {
         )}
 
         <div className="mb-4">
-          <label className="block text-sm font-bold mb-1">Code <span className="text-rose-600">*</span></label>
+          <label className="block text-sm font-bold mb-1">{adminText("Code ")}<span className="text-rose-600">*</span></label>
           <input type="text" value={form.code} onChange={e => setForm({ ...form, code: e.target.value })}
-            placeholder="e.g. mock-g9-math-term1"
+            placeholder={adminText("e.g. mock-g9-math-term1")}
             className="w-full h-10 px-3 rounded-xl border border-line font-mono text-sm" />
         </div>
 
         <TranslationsField
-          label={t('admin.auto.title')}
+          label={adminText(t('admin.auto.title'))}
           fieldKey={`school.assessment.${form.code || 'new'}.title`}
           value={form.translations?.title || {}}
           onChange={(next) => setForm({ ...form, translations: { ...form.translations, title: next } })}
@@ -183,7 +177,7 @@ export default function AssessmentBuilder() {
             <select value={form.grade_id} onChange={e => setForm({ ...form, grade_id: e.target.value })}
               className="w-full h-10 px-3 rounded-xl border border-line">
               <option value="">—</option>
-              {grades.map(g => <option key={g.id} value={g.id}>{g.name || g.code}</option>)}
+              {grades.map(g => <option key={g.id} value={g.id}>{adminText(g.name || g.code)}</option>)}
             </select>
           </div>
           <div>
@@ -191,7 +185,7 @@ export default function AssessmentBuilder() {
             <select value={form.subject_id} onChange={e => setForm({ ...form, subject_id: e.target.value })}
               className="w-full h-10 px-3 rounded-xl border border-line">
               <option value="">—</option>
-              {subjects.map(s => <option key={s.id} value={s.id}>{s.name || s.code}</option>)}
+              {subjects.map(s => <option key={s.id} value={s.id}>{adminText(s.name || s.code)}</option>)}
             </select>
           </div>
         </div>
@@ -201,10 +195,10 @@ export default function AssessmentBuilder() {
             <label className="block text-sm font-bold mb-1">{t('admin.auto.kind')}</label>
             <select value={form.kind} onChange={e => setForm({ ...form, kind: e.target.value })}
               className="w-full h-10 px-3 rounded-xl border border-line">
-              <option value="quiz">{t('admin.auto.quiz')}</option>
-              <option value="unit_test">{t('admin.auto.unit_test')}</option>
-              <option value="term_exam">{t('admin.auto.term_exam')}</option>
-              <option value="mock_exam">{t('admin.auto.mock_exam')}</option>
+              <option value="quiz">{adminText(t('admin.auto.quiz'))}</option>
+              <option value="unit_test">{adminText(t('admin.auto.unit_test'))}</option>
+              <option value="term_exam">{adminText(t('admin.auto.term_exam'))}</option>
+              <option value="mock_exam">{adminText(t('admin.auto.mock_exam'))}</option>
             </select>
           </div>
           <div>
@@ -217,26 +211,24 @@ export default function AssessmentBuilder() {
             <label className="block text-sm font-bold mb-1">{t('admin.auto.status')}</label>
             <select value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}
               className="w-full h-10 px-3 rounded-xl border border-line">
-              <option value="draft">{t('admin.auto.draft')}</option>
-              <option value="published">{t('admin.auto.published')}</option>
-              <option value="archived">{t('admin.auto.archived')}</option>
+              <option value="draft">{adminText(t('admin.auto.draft'))}</option>
+              <option value="published">{adminText(t('admin.auto.published'))}</option>
+              <option value="archived">{adminText(t('admin.auto.archived'))}</option>
             </select>
           </div>
         </div>
       </div>
 
-      {/* Blueprints */}
-      {isNew ? (
+      {!isNew && <WrittenPaperPanel assessmentId={id} />}
+
+      {/* Written papers have fixed questions; no random blueprint is needed. */}
+      {!form.paper_config && (isNew ? (
         <div className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-6 text-sm text-amber-900">{t('admin.auto.save_the_assessment_first_to_start_adding_blueprints')}</div>
       ) : (
         <div className="bg-white rounded-2xl border border-line p-6 mb-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-bold text-slate uppercase tracking-wide">
-              Blueprints ({blueprints.length}) · {totalItems} items total
-            </h2>
-            <button onClick={addBp} className="h-9 px-4 rounded-lg bg-sky-600 text-white font-bold text-xs hover:bg-sky-700">
-              + Add blueprint
-            </button>
+            <h2 className="text-sm font-bold text-slate uppercase tracking-wide">{headingLabel(adminText(" Blueprints ("))}{headingLabel(blueprints.length)}) · {headingLabel(totalItems)}{headingLabel(adminText(" items total "))}</h2>
+            <button onClick={addBp} className="h-9 px-4 rounded-lg bg-sky-600 text-white font-bold text-xs hover:bg-sky-700">{actionLabel(adminText(" + Add blueprint "))}</button>
           </div>
 
           {blueprints.length === 0 ? (
@@ -248,8 +240,8 @@ export default function AssessmentBuilder() {
                   <div className="col-span-4">
                     <select value={b.skill_id || ''} onChange={e => updateBp(b.id, { skill_id: e.target.value || null })}
                       className="w-full h-9 px-2 rounded-lg border border-line text-xs bg-white">
-                      <option value="">(any skill)</option>
-                      {skillOptions(b.skill_id).map(s => <option key={s.id} value={s.id}>{s.title || s.title_en || s.title_ar} ({s.code})</option>)}
+                      <option value="">{adminText("(any skill)")}</option>
+                      {skills.map(s => <option key={s.id} value={s.id}>{adminText(s.title)} ({adminText(s.code)})</option>)}
                     </select>
                   </div>
                   <div className="col-span-2">
@@ -269,7 +261,7 @@ export default function AssessmentBuilder() {
                   </div>
                   <div className="col-span-2 text-end">
                     <button onClick={() => removeBp(b.id)}
-                      className="text-rose-600 hover:underline text-xs">{t('admin.auto.remove')}</button>
+                      className="text-rose-600 hover:underline text-xs">{actionLabel(t('admin.auto.remove'))}</button>
                   </div>
                 </div>
               ))}
@@ -284,16 +276,14 @@ export default function AssessmentBuilder() {
             <div className="col-span-2"></div>
           </div>
         </div>
-      )}
+      ))}
 
       {/* Preview */}
       {preview && (
         <div className="bg-white rounded-2xl border border-line p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-bold text-slate uppercase tracking-wide">
-              Auto-selection preview · {preview.total} items
-            </h2>
-            <button onClick={() => setPreview(null)} className="text-xs text-slate hover:text-ink">{t('admin.auto.close')}</button>
+            <h2 className="text-sm font-bold text-slate uppercase tracking-wide">{headingLabel(adminText(" Auto-selection preview · "))}{headingLabel(preview.total)}{headingLabel(adminText(" items "))}</h2>
+            <button onClick={() => setPreview(null)} className="text-xs text-slate hover:text-ink">{actionLabel(t('admin.auto.close'))}</button>
           </div>
 
           {preview.warnings?.length > 0 && (
@@ -308,7 +298,7 @@ export default function AssessmentBuilder() {
                 <span className="w-6 text-slate font-bold">{i + 1}</span>
                 <span className="font-mono text-slate w-48 truncate">{it.code}</span>
                 <span className="px-2 py-0.5 bg-zinc-100 rounded font-mono">{it.template_code}</span>
-                <span className="text-slate">diff {Number(it.difficulty).toFixed(2)}</span>
+                <span className="text-slate">{adminText("diff ")}{Number(it.difficulty).toFixed(2)}</span>
               </div>
             ))}
           </div>

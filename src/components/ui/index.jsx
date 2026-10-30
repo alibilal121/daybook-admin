@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { AlertTriangle } from 'lucide-react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useEffect } from 'react';
@@ -13,6 +14,8 @@ const toneMap = {
 };
 
 export function Card({ children, className = '', padded = true }) {
+  useAdminText();
+
   return (
     <div className={`rounded-xl border border-zinc-200 bg-white shadow-sm ${padded ? 'p-5' : ''} ${className}`}>
       {children}
@@ -21,6 +24,8 @@ export function Card({ children, className = '', padded = true }) {
 }
 
 export function Badge({ children, tone = 'zinc', className = '' }) {
+  useAdminText();
+
   return (
     <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${toneMap[tone] || toneMap.zinc} ${className}`}>
       {children}
@@ -29,6 +34,8 @@ export function Badge({ children, tone = 'zinc', className = '' }) {
 }
 
 export function Button({ children, variant = 'primary', size = 'md', className = '', ...props }) {
+  useAdminText();
+
   const variants = {
     primary: 'bg-emerald-600 text-white hover:bg-emerald-700',
     secondary: 'bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-50',
@@ -47,6 +54,8 @@ export function Button({ children, variant = 'primary', size = 'md', className =
 }
 
 export function Input({ className = '', ...props }) {
+  useAdminText();
+
   return (
     <input
       className={`h-9 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 transition-colors hover:border-zinc-300 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 ${className}`}
@@ -56,6 +65,8 @@ export function Input({ className = '', ...props }) {
 }
 
 export function Select({ className = '', children, ...props }) {
+  useAdminText();
+
   return (
     <select
       className={`h-9 cursor-pointer rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 transition-colors hover:border-zinc-300 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20 ${className}`}
@@ -67,6 +78,8 @@ export function Select({ className = '', children, ...props }) {
 }
 
 export function Avatar({ name = '?', size = 'md', className = '' }) {
+  useAdminText();
+
   const sizes = { sm: 'h-7 w-7 text-xs', md: 'h-9 w-9 text-sm', lg: 'h-11 w-11 text-base' };
   const initials = name.split(/\s+/).map(s => s[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || '?';
   const palette = ['bg-blue-100 text-blue-700', 'bg-emerald-100 text-emerald-700', 'bg-purple-100 text-purple-700', 'bg-amber-100 text-amber-700', 'bg-rose-100 text-rose-700', 'bg-cyan-100 text-cyan-700'];
@@ -79,10 +92,14 @@ export function Avatar({ name = '?', size = 'md', className = '' }) {
 }
 
 export function Skeleton({ className = '' }) {
+  useAdminText();
+
   return <div className={`animate-pulse rounded bg-zinc-200/70 ${className}`} />;
 }
 
 export function EmptyState({ icon: Icon, title, description, action }) {
+  useAdminText();
+
   return (
     <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-200 bg-white px-6 py-12 text-center">
       {Icon && (
@@ -91,38 +108,28 @@ export function EmptyState({ icon: Icon, title, description, action }) {
         </div>
       )}
       <p className="text-sm font-semibold text-zinc-800">{title}</p>
-      {description && <p className="mt-1 max-w-sm text-xs text-zinc-500">{description}</p>}
+      {description && <p className="mt-1 max-w-sm text-xs text-zinc-500">{adminText(description)}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }
 
-export function PageHeader({ breadcrumbs, title, description, actions }) {
-  const { t } = useLocale();
+export function PageHeader({ title, description, actions, contextual = false }) {
+  useAdminText();
   return (
-    <div className="mb-6">
-      {breadcrumbs && (
-        <nav className="mb-2 text-xs text-zinc-500" aria-label={t('admin.auto.breadcrumb')}>
-          {breadcrumbs.map((c, i) => (
-            <span key={i}>
-              {i > 0 && <span className="mx-1.5 text-zinc-300">/</span>}
-              {c.href ? <a href={c.href} className="hover:text-emerald-700">{c.label}</a> : <span className="text-zinc-900">{c.label}</span>}
-            </span>
-          ))}
-        </nav>
-      )}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{title}</h1>
-          {description && <p className="mt-1 text-sm text-zinc-500">{description}</p>}
-        </div>
-        {actions && <div className="flex items-center gap-2">{actions}</div>}
+    <header className={actions || contextual ? "mb-5 flex flex-wrap items-center justify-between gap-3" : ""}>
+      <div className={contextual ? "min-w-0" : "sr-only"}>
+        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{title}</h1>
       </div>
-    </div>
+      {description && <p className="text-xs text-zinc-500">{adminText(description)}</p>}
+      {actions && <div className="ms-auto flex flex-wrap items-center gap-2">{actions}</div>}
+    </header>
   );
 }
 
 export function ConfirmDialog({ open, title, description, confirmLabel = 'Confirm', tone = 'danger', onConfirm, onCancel }) {
+  useAdminText();
+
   const { t } = useLocale();
   useEffect(() => {
     if (!open) return;
@@ -141,7 +148,7 @@ export function ConfirmDialog({ open, title, description, confirmLabel = 'Confir
           </div>
           <div className="min-w-0">
             <h2 className="text-sm font-semibold text-zinc-900">{title}</h2>
-            {description && <p className="mt-1 text-xs text-zinc-500">{description}</p>}
+            {description && <p className="mt-1 text-xs text-zinc-500">{adminText(description)}</p>}
           </div>
         </div>
         <div className="mt-4 flex justify-end gap-2">

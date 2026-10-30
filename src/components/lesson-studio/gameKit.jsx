@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 // gameKit.jsx — shared foundation for every Lesson Studio game.
 import React, { Component, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
@@ -94,11 +95,13 @@ export function sfx(kind) {
   } catch (e) {}
 }
 function SoundToggle() {
+  useAdminText();
+
   const [m, setM] = useState(muted);
   useEffect(() => { const on = () => setM(muted); window.addEventListener('gb-mute', on); return () => window.removeEventListener('gb-mute', on); }, []);
   const toggle = () => { muted = !muted; try { localStorage.setItem('gb-muted', muted ? '1' : '0'); } catch (e) {} window.dispatchEvent(new Event('gb-mute')); };
   return (
-    <button type="button" onClick={toggle} aria-label={m ? 'Turn sound on' : 'Turn sound off'} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-white/90 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+    <button type="button" onClick={toggle} aria-label={adminText(m ? 'Turn sound on' : 'Turn sound off')} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-white/90 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" />
         {m ? <path d="m17 9 5 5m0-5-5 5" /> : <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />}
@@ -142,6 +145,8 @@ function useKitStyles() {
 }
 
 export function Tile({ state = 'idle', theme = THEMES.words, className = '', style, children, ...rest }) {
+  useAdminText();
+
   const map = {
     idle: ['border-zinc-200 bg-white text-zinc-800 hover:border-zinc-300', '#d4d4d8'],
     sel: [theme.sel, theme.hex],
@@ -159,34 +164,44 @@ export function Tile({ state = 'idle', theme = THEMES.words, className = '', sty
     </button>
   );
 }
-export const PrimaryBtn = ({ theme, disabled, className = '', ...p }) => <Tile theme={theme} state="solid" disabled={disabled} className={`px-5 py-2 text-sm ${disabled ? 'opacity-40' : ''} ${className}`} {...p} />;
-export const GhostBtn = ({ className = '', ...p }) => <Tile state="soft" className={`px-4 py-2 text-sm ${className}`} {...p} />;
-export const Stat = ({ children, label }) => <span className="whitespace-nowrap rounded-full bg-white/20 px-2.5 py-1 text-sm font-bold tabular-nums" title={label} aria-label={label}>{children}</span>;
-export const Hint = ({ children }) => (children ? <p dir="auto" className="mb-3 text-sm text-zinc-500">{children}</p> : null);
+export const PrimaryBtn = ({ theme, disabled, className = '', ...p }) => (useAdminText(), <Tile theme={theme} state="solid" disabled={disabled} className={`px-5 py-2 text-sm ${disabled ? 'opacity-40' : ''} ${className}`} {...p} />);
+export const GhostBtn = ({ className = '', ...p }) => (useAdminText(), <Tile state="soft" className={`px-4 py-2 text-sm ${className}`} {...p} />);
+export const Stat = ({ children, label }) => (useAdminText(), <span className="whitespace-nowrap rounded-full bg-white/20 px-2.5 py-1 text-sm font-bold tabular-nums" title={adminText(label)} aria-label={adminText(label)}>{children}</span>);
+export const Hint = ({ children }) => ((useAdminText(), children ? <p dir="auto" className="mb-3 text-sm text-zinc-500">{children}</p> : null));
 export function Media({ v, className = '' }) {
+  useAdminText();
+
   if (isImageUrl(v)) return <img src={v} alt="" draggable={false} className={`max-h-full max-w-full rounded-lg object-contain ${className}`} />;
   return <span dir="auto" className={className}>{v}</span>;
 }
 export function Heart({ on }) {
+  useAdminText();
+
   return <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" className={on ? 'text-white' : 'text-white/30'}><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.8 8.2 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.9 3.7 4.3 7.3C19.5 16.4 12 21 12 21z" /></svg>;
 }
 function Star({ on }) {
+  useAdminText();
+
   return <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" fill={on ? '#f59e0b' : '#e4e4e7'} stroke={on ? '#b45309' : '#d4d4d8'} strokeWidth="1.2" strokeLinejoin="round" /></svg>;
 }
 
 function Confetti() {
+  useAdminText();
+
   const bits = useMemo(() => Array.from({ length: 46 }, (_, i) => ({ left: Math.random() * 100, delay: Math.random() * 0.35, dur: 1.3 + Math.random() * 1.1, dx: `${Math.round((Math.random() - 0.5) * 120)}px`, color: PALETTE[i % PALETTE.length], w: 6 + Math.random() * 6 })), []);
   return <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">{bits.map((b, i) => <span key={i} style={{ position: 'absolute', top: 0, left: `${b.left}%`, width: b.w, height: b.w * 0.55, background: b.color, borderRadius: 2, '--dx': b.dx, animation: `gb-fall ${b.dur}s ${b.delay}s ease-in forwards` }} />)}</div>;
 }
 
 function ResultBar({ result, theme, onRetry, onReveal }) {
+  useAdminText();
+
   const { t } = useLocale();
   const { score, max, ratio, note } = result;
   const stars = ratio >= 0.9 ? 3 : ratio >= 0.6 ? 2 : ratio > 0 ? 1 : 0;
   const msg = ['Keep practising', 'Good try', 'Great work', 'Perfect!'][stars];
   return (
     <div className="gb-pop flex flex-wrap items-center gap-3 border-t border-zinc-100 bg-zinc-50 px-4 py-3" role="status">
-      <div className="flex" aria-label={`${stars} of 3 stars`}>{[0, 1, 2].map((i) => <Star key={i} on={i < stars} />)}</div>
+      <div className="flex" aria-label={adminText(`${stars} of 3 stars`)}>{[0, 1, 2].map((i) => <Star key={i} on={i < stars} />)}</div>
       <div className="min-w-0 flex-1">
         <div className="font-bold text-zinc-900">{msg}</div>
         <div className="text-sm text-zinc-500" dir="auto"><span className="tabular-nums">{Math.round(score * 10) / 10} / {max}</span>{note ? <span className="block">{note}</span> : null}</div>
@@ -198,6 +213,8 @@ function ResultBar({ result, theme, onRetry, onReveal }) {
 }
 
 export function GameShell({ type, title, stats, children, footer, result, onRetry, onReveal, bodyClass = 'p-4 sm:p-5' }) {
+  useAdminText();
+
   useKitStyles();
   const meta = GAME_META[type] || {};
   const theme = themeOf(type);
@@ -221,6 +238,8 @@ export function GameShell({ type, title, stats, children, footer, result, onRetr
 }
 
 export function Empty({ type, text = 'Add content to this game in the editor.' }) {
+  useAdminText();
+
   return <GameShell type={type}><p className="rounded-xl border-2 border-dashed border-zinc-200 p-6 text-center text-sm text-zinc-500">{text}</p></GameShell>;
 }
 
@@ -285,21 +304,18 @@ export function useDragDrop({ onDrop, onTap, theme = THEMES.words }) {
   return { start, ghost, draggingId: drag && drag.moved ? drag.id : null, over: drag && drag.moved ? drag.over : null };
 }
 
-function GameLoadError() {
-  const { t } = useLocale();
-  return <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{t('admin.auto.this_game_couldn_t_load_check_its_content_in_the_editor')}</div>;
-}
-
 class GameErrorBoundary extends Component {
   constructor(p) { super(p); this.state = { err: null }; }
   static getDerivedStateFromError(err) { return { err }; }
   componentDidCatch(e) { console.error('[game block]', e); }
-  render() { if (this.state.err) return <GameLoadError />; return this.props.children; }
+  render() { if (this.state.err) return <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{t('admin.auto.this_game_couldn_t_load_check_its_content_in_the_editor')}</div>; return this.props.children; }
 }
 const propsKey = (p) => { try { return String(hashStr(JSON.stringify(p || {}))); } catch (e) { return '0'; } };
 
 export function makeGame(Inner, name) {
   function GameBlock({ props, onAnswer, locked }) {
+  useAdminText();
+
     const [round, setRound] = useState(0);
     const pk = propsKey(props);
     const replay = useCallback(() => setRound((r) => r + 1), []);

@@ -1,3 +1,6 @@
+import PageTitle from "../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../components/ui/labels";
+import { adminText, useAdminText } from "../i18n/adminText";
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
@@ -39,6 +42,8 @@ const TYPE_ROUTE = {
 }
 
 export default function MyContent() {
+  useAdminText();
+
   const { user } = useAuth()
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
@@ -46,15 +51,14 @@ export default function MyContent() {
   useEffect(() => {
     myContent()
       .then(setRows)
-      .catch(() => toast.error('Failed to load your content'))
+      .catch(() => toast.error(adminText('Failed to load your content')))
       .finally(() => setLoading(false))
   }, [])
 
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20 text-zinc-400 text-sm">
-        <Loader2 size={16} className="animate-spin mr-2" /> Loading…
-      </div>
+        <Loader2 size={16} className="animate-spin mr-2" />{adminText(" Loading… ")}</div>
     )
   }
 
@@ -68,22 +72,15 @@ export default function MyContent() {
   return (
     <div className="max-w-5xl">
       <header className="mb-8">
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-900">My content</h1>
-        <p className="text-sm text-zinc-500 mt-1">
-          Everything you're assigned to edit or publish.
-          {user?.username ? ` Signed in as ${user.username}.` : ''}
-        </p>
+        <PageTitle as="h1" className="text-2xl font-bold tracking-tight text-zinc-900">{headingLabel(adminText("My content"))}</PageTitle>
+        
       </header>
 
       {rows.length === 0 ? (
         <div className="rounded-xl border border-dashed border-zinc-300 bg-white p-12 text-center">
           <Library size={32} className="mx-auto text-zinc-300 mb-3" />
-          <p className="text-sm text-zinc-500">
-            You have no content assigned yet.
-          </p>
-          <p className="text-xs text-zinc-400 mt-1">
-            Ask an admin to assign you a book, subject, or course.
-          </p>
+          <p className="text-sm text-zinc-500">{adminText(" You have no content assigned yet. ")}</p>
+          <p className="text-xs text-zinc-400 mt-1">{adminText(" Ask an admin to assign you a book, subject, or course. ")}</p>
         </div>
       ) : (
         <div className="space-y-8">
@@ -93,7 +90,7 @@ export default function MyContent() {
             return (
               <section key={treeKey}>
                 <h2 className="text-[11px] font-semibold text-zinc-500 uppercase tracking-widest mb-3">
-                  {meta?.label || treeKey}
+                  {headingLabel(meta?.label || treeKey)}
                 </h2>
                 <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden">
                   {list.map((a, i) => {
@@ -113,15 +110,14 @@ export default function MyContent() {
                             {a.content_label || <span className="text-zinc-400 italic">{a.content_id}</span>}
                           </div>
                           <div className="text-xs text-zinc-500 mt-0.5">
-                            {a.content_type.replace('_', ' ')} · {a.role} · {a.scope === 'descendants' ? 'whole subtree' : 'this item only'}
+                            {a.content_type.replace('_', ' ')} · {adminText(a.role)} · {a.scope === 'descendants' ? adminText('whole subtree') : adminText('this item only')}
                           </div>
                         </div>
                         {href ? (
                           <Link
                             to={href}
                             className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:text-emerald-800"
-                          >
-                            Open <ChevronRight size={13} />
+                          >{adminText(" Open ")}<ChevronRight size={13} />
                           </Link>
                         ) : (
                           <span className="text-xs text-zinc-400">—</span>

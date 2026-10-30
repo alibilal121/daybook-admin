@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { toast } from 'react-toastify';
@@ -12,6 +13,8 @@ const STATUS_COLORS = {
 };
 
 export default function WorkflowBar({ entityType, entityId, status, onChange }) {
+  useAdminText();
+
   const { t } = useLocale();
   const [busy, setBusy] = useState(false);
   const current = status || 'draft';
@@ -19,16 +22,16 @@ export default function WorkflowBar({ entityType, entityId, status, onChange }) 
   const doAction = async (action) => {
     let comment = null;
     if (action === 'reject') {
-      comment = prompt('Reason for sending back?');
+      comment = prompt(adminText('Reason for sending back?'));
       if (comment === null) return;
     }
     setBusy(true);
     try {
       const result = await workflowApi[action](entityType, entityId, comment);
-      toast.success(`Status: ${result.from} → ${result.to}`);
+      toast.success(adminText(`Status: ${result.from} → ${result.to}`));
       onChange?.(result.to);
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Action failed');
+      toast.error(adminText(e.response?.data?.error || 'Action failed'));
     } finally {
       setBusy(false);
     }
@@ -43,7 +46,7 @@ export default function WorkflowBar({ entityType, entityId, status, onChange }) 
   return (
     <div className="flex items-center gap-2 flex-wrap">
       <span className={`text-xs font-bold px-2 py-1 rounded ${STATUS_COLORS[current]}`}>
-        {current.replace('_', ' ')}
+        {adminText(current.replace('_', ' '))}
       </span>
 
       {canSubmit && (
@@ -58,9 +61,7 @@ export default function WorkflowBar({ entityType, entityId, status, onChange }) 
 
       {canApprove && (
         <button onClick={() => doAction('approve')} disabled={busy}
-          className="h-8 px-3 rounded-lg bg-sky-600 text-white font-bold text-xs hover:bg-sky-700 disabled:opacity-40">
-          Approve
-        </button>
+          className="h-8 px-3 rounded-lg bg-sky-600 text-white font-bold text-xs hover:bg-sky-700 disabled:opacity-40">{adminText(" Approve ")}</button>
       )}
 
       {canPublish && (

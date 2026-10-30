@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -5,6 +8,8 @@ import api from '../../api/client';
 import { toast } from 'react-toastify';
 
 export default function OrdersList() {
+  useAdminText();
+
   const { t } = useLocale();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -16,29 +21,29 @@ export default function OrdersList() {
     try {
       const res = await api.get('/payments/admin/orders', { params: { status, search } });
       setOrders(res.data);
-    } catch { toast.error('Failed to load'); }
+    } catch { toast.error(adminText('Failed to load')); }
     finally { setLoading(false); }
   };
 
   useEffect(() => { load(); }, [status, search]);
 
   const markPaid = async (id) => {
-    if (!confirm('Mark this order as paid and grant access?')) return;
+    if (!confirm(adminText('Mark this order as paid and grant access?'))) return;
     try {
       await api.post(`/payments/admin/orders/${id}/mark-paid`);
-      toast.success('Marked paid');
+      toast.success(adminText('Marked paid'));
       load();
-    } catch (err) { toast.error(err.response?.data?.error || 'Failed'); }
+    } catch (err) { toast.error(adminText(err.response?.data?.error || 'Failed')); }
   };
 
   const refund = async (id) => {
-    const reason = prompt('Reason for refund (optional):');
+    const reason = prompt(adminText('Reason for refund (optional):'));
     if (reason === null) return;
     try {
       await api.post(`/payments/admin/orders/${id}/refund`, { reason });
-      toast.success('Refunded');
+      toast.success(adminText('Refunded'));
       load();
-    } catch (err) { toast.error(err.response?.data?.error || 'Failed'); }
+    } catch (err) { toast.error(adminText(err.response?.data?.error || 'Failed')); }
   };
 
   const statusColor = {
@@ -51,30 +56,26 @@ export default function OrdersList() {
 
   return (
     <div>
-      <div className="text-sm text-slate mb-4">
-        <Link to="/payments" className="hover:text-blue-600">{t('admin.auto.payments')}</Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">{t('admin.auto.orders')}</span>
-      </div>
+      
 
-      <h2 className="text-2xl font-extrabold tracking-tight mb-6">{t('admin.auto.orders')}</h2>
+      <PageTitle as="h2" className="text-2xl font-extrabold tracking-tight mb-6">{headingLabel(t('admin.auto.orders'))}</PageTitle>
 
       <div className="flex gap-3 mb-4 flex-wrap">
-        <input placeholder="Search by user, email, order ID…"
+        <input placeholder={adminText("Search by user, email, order ID…")}
           value={search} onChange={e => setSearch(e.target.value)}
           className="flex-1 min-w-[240px] px-3 py-2 border rounded-lg" />
         <select value={status} onChange={e => setStatus(e.target.value)}
           className="px-3 py-2 border rounded-lg">
-          <option value="all">{t('admin.auto.all_statuses')}</option>
-          <option value="paid">{t('admin.auto.paid')}</option>
-          <option value="pending">{t('admin.auto.pending')}</option>
-          <option value="failed">{t('admin.auto.failed')}</option>
-          <option value="refunded">{t('admin.auto.refunded')}</option>
-          <option value="cancelled">{t('admin.auto.cancelled')}</option>
+          <option value="all">{adminText(t('admin.auto.all_statuses'))}</option>
+          <option value="paid">{adminText(t('admin.auto.paid'))}</option>
+          <option value="pending">{adminText(t('admin.auto.pending'))}</option>
+          <option value="failed">{adminText(t('admin.auto.failed'))}</option>
+          <option value="refunded">{adminText(t('admin.auto.refunded'))}</option>
+          <option value="cancelled">{adminText(t('admin.auto.cancelled'))}</option>
         </select>
       </div>
 
-      {loading ? <div>Loading…</div> : (
+      {loading ? <div>{adminText("Loading…")}</div> : (
         <div className="bg-white rounded-2xl border border-line overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-zinc-50 text-start text-xs text-slate uppercase">
@@ -104,7 +105,7 @@ export default function OrdersList() {
                   </td>
                   <td className="px-4 py-3">
                     <span className={`text-xs px-2 py-1 rounded-full ${statusColor[o.status]}`}>
-                      {o.status}
+                      {adminText(o.status)}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-xs text-slate">
@@ -113,11 +114,11 @@ export default function OrdersList() {
                   <td className="px-4 py-3 text-end space-x-2 whitespace-nowrap">
                     {o.status === 'pending' && (
                       <button onClick={() => markPaid(o.id)}
-                        className="text-xs bg-green-600 text-white px-2 py-1 rounded hover:bg-green-700">{t('admin.auto.mark_paid')}</button>
+                        className="text-xs bg-green-600 text-white px-2 py-1 rounded hover:bg-green-700">{actionLabel(t('admin.auto.mark_paid'))}</button>
                     )}
                     {o.status === 'paid' && (
                       <button onClick={() => refund(o.id)}
-                        className="text-xs bg-red-50 text-red-700 px-2 py-1 rounded hover:bg-red-100">{t('admin.auto.refund')}</button>
+                        className="text-xs bg-red-50 text-red-700 px-2 py-1 rounded hover:bg-red-100">{actionLabel(t('admin.auto.refund'))}</button>
                     )}
                   </td>
                 </tr>

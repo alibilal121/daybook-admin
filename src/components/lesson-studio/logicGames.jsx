@@ -1,5 +1,6 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 // logicGames.jsx — put in order, group sort, odd one out, memory match.
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import {
   GameShell, Empty, Tile, PrimaryBtn, GhostBtn, Stat, Media,
@@ -9,6 +10,8 @@ import {
 
 /* ───────────── Put in Order (drag to sequence) ───────────── */
 export const SortOrderBlock = makeGame(function SortOrder({ props, onAnswer, locked, replay, seed }) {
+  useAdminText();
+
   const { t } = useLocale();
   const type = 'custom.sortOrder'; const theme = themeOf(type);
   const correctOrder = arr(props.items).filter(nonEmpty);
@@ -44,7 +47,7 @@ export const SortOrderBlock = makeGame(function SortOrder({ props, onAnswer, loc
     sfx('tap');
   };
 
-  if (correctOrder.length < 2) return <Empty type={type} text="Add 2+ items in the correct order." />;
+  if (correctOrder.length < 2) return <Empty type={type} text={adminText("Add 2+ items in the correct order.")} />;
 
   const check = () => {
     let good = 0;
@@ -55,7 +58,7 @@ export const SortOrderBlock = makeGame(function SortOrder({ props, onAnswer, loc
   const rightPlace = (it, i) => it.id === i;
 
   return (
-    <GameShell type={type} title={props.title} result={result} onRetry={replay}
+    <GameShell type={type} title={adminText(props.title)} result={result} onRetry={replay}
       onReveal={result && result.ratio < 1 && !reveal ? () => setReveal(true) : null}
       footer={!locked && !result && (
         <>
@@ -94,6 +97,8 @@ export const SortOrderBlock = makeGame(function SortOrder({ props, onAnswer, loc
 
 /* ───────────── Group Sort (assign to buckets) ───────────── */
 export const CategorizeBlock = makeGame(function Categorize({ props, onAnswer, locked, replay, seed }) {
+  useAdminText();
+
   const { t } = useLocale();
   const type = 'custom.categorize'; const theme = themeOf(type);
   const groups = arr(props.groups).filter(g => g && nonEmpty(g.name) && arr(g.items).filter(nonEmpty).length > 0);
@@ -115,7 +120,7 @@ export const CategorizeBlock = makeGame(function Categorize({ props, onAnswer, l
       setActive(null);
     },
   });
-  if (groups.length < 2) return <Empty type={type} text="Add 2+ groups with items." />;
+  if (groups.length < 2) return <Empty type={type} text={adminText("Add 2+ groups with items.")} />;
 
   const placeItem = (itemId, groupIdx) => {
     setPlaced(p => ({ ...p, [itemId]: groupIdx }));
@@ -133,9 +138,9 @@ export const CategorizeBlock = makeGame(function Categorize({ props, onAnswer, l
   const bankItems = allItems.filter(it => placed[it.id] == null);
 
   return (
-    <GameShell type={type} title={props.title} result={result} onRetry={replay}
+    <GameShell type={type} title={adminText(props.title)} result={result} onRetry={replay}
       onReveal={result && result.ratio < 1 && !reveal ? () => setReveal(true) : null}
-      stats={<Stat label={t('admin.auto.placed')}>{allItems.length - bankItems.length}/{allItems.length}</Stat>}
+      stats={<Stat label={adminText(t('admin.auto.placed'))}>{allItems.length - bankItems.length}/{allItems.length}</Stat>}
       footer={!locked && !result && (
         <>
           <PrimaryBtn theme={theme} disabled={!allPlaced} onClick={check}>{t('admin.auto.check_answers')}</PrimaryBtn>
@@ -155,7 +160,7 @@ export const CategorizeBlock = makeGame(function Categorize({ props, onAnswer, l
             </Tile>
           );
         })}
-        {bankItems.length === 0 && <span className="px-2 text-sm text-zinc-400">All items placed ✓</span>}
+        {bankItems.length === 0 && <span className="px-2 text-sm text-zinc-400">{adminText("All items placed ✓")}</span>}
       </div>
       <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${Math.min(groups.length, 3)}, minmax(0, 1fr))` }}>
         {groups.map((g, gi) => {
@@ -202,6 +207,8 @@ export const CategorizeBlock = makeGame(function Categorize({ props, onAnswer, l
 
 /* ───────────── Odd One Out ───────────── */
 export const OddOneOutBlock = makeGame(function OddOneOut({ props, onAnswer, locked, replay, seed }) {
+  useAdminText();
+
   const { t } = useLocale();
   const type = 'custom.oddOneOut'; const theme = themeOf(type);
   const rounds = arr(props.rounds).filter(r => r && arr(r.items).filter(nonEmpty).length >= 3);
@@ -215,7 +222,7 @@ export const OddOneOutBlock = makeGame(function OddOneOut({ props, onAnswer, loc
     if (!cur) return [];
     return shuffle(arr(cur.items).map((t, i) => ({ text: t, origIdx: i })), seed + ri * 7919);
   }, [cur, seed, ri]);
-  if (!rounds.length) return <Empty type={type} text="Add rounds with 3+ items." />;
+  if (!rounds.length) return <Empty type={type} text={adminText("Add rounds with 3+ items.")} />;
   const correctIdx = 0; // first item is the odd one
   const isOdd = (i) => ordered[i].origIdx === correctIdx;
 
@@ -239,8 +246,8 @@ export const OddOneOutBlock = makeGame(function OddOneOut({ props, onAnswer, loc
   };
 
   return (
-    <GameShell type={type} title={props.title} result={result} onRetry={replay}
-      stats={<><Stat label={t('admin.auto.round')}>{ri + 1}/{rounds.length}</Stat><Stat label={t('admin.auto.score')}>★ {score}</Stat></>}>
+    <GameShell type={type} title={adminText(props.title)} result={result} onRetry={replay}
+      stats={<><Stat label={adminText(t('admin.auto.round'))}>{ri + 1}/{rounds.length}</Stat><Stat label={adminText(t('admin.auto.score'))}>★ {score}</Stat></>}>
       <p className="mb-4 text-center text-base text-zinc-600" dir="auto">{t('admin.auto.tap_the_one_that_doesn_t_belong')}</p>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-2">
         {ordered.map((o, i) => (
@@ -262,6 +269,8 @@ export const OddOneOutBlock = makeGame(function OddOneOut({ props, onAnswer, loc
 
 /* ───────────── Memory Match ───────────── */
 export const MemoryBlock = makeGame(function Memory({ props, onAnswer, locked, replay, seed }) {
+  useAdminText();
+
   const { t } = useLocale();
   const type = 'custom.memory'; const theme = themeOf(type);
   const pairs = arr(props.pairs).filter(p => p && nonEmpty(p.a) && nonEmpty(p.b));
@@ -279,7 +288,7 @@ export const MemoryBlock = makeGame(function Memory({ props, onAnswer, locked, r
     seed,
   ), [pairs, seed]);
 
-  if (pairs.length < 2) return <Empty type={type} text="Add 2+ pairs." />;
+  if (pairs.length < 2) return <Empty type={type} text={adminText("Add 2+ pairs.")} />;
 
   const flip = (i) => {
     if (result || locked) return;
@@ -313,8 +322,8 @@ export const MemoryBlock = makeGame(function Memory({ props, onAnswer, locked, r
   const isUp = (i) => open.includes(i) || matched.has(deck[i].pair);
 
   return (
-    <GameShell type={type} title={props.title} result={result} onRetry={replay}
-      stats={<><Stat label={t('admin.auto.pairs')}>{matched.size}/{pairs.length}</Stat><Stat label={t('admin.auto.tries')}>{attempts}</Stat></>}>
+    <GameShell type={type} title={adminText(props.title)} result={result} onRetry={replay}
+      stats={<><Stat label={adminText(t('admin.auto.pairs'))}>{matched.size}/{pairs.length}</Stat><Stat label={adminText(t('admin.auto.tries'))}>{attempts}</Stat></>}>
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3">
         {deck.map((c, i) => {
           const up = isUp(i);
@@ -322,7 +331,7 @@ export const MemoryBlock = makeGame(function Memory({ props, onAnswer, locked, r
             <button key={c.id} type="button" disabled={locked || !!result || up}
               onClick={() => flip(i)}
               className={`gb-persp relative aspect-[4/3] w-full outline-none`}
-              aria-label={up ? c.text : 'Hidden card'}>
+              aria-label={adminText(up ? c.text : 'Hidden card')}>
               <span className={`gb-card absolute inset-0 ${up ? 'is-open' : ''}`}>
                 {/* back (face down) */}
                 <span className="gb-face absolute inset-0 grid place-items-center rounded-xl border-2 border-zinc-300 bg-gradient-to-br from-zinc-100 to-zinc-200">

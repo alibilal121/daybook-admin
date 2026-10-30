@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 // arcadeGames.jsx — speed quiz with streak bonuses, balloon pop.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
@@ -9,6 +10,8 @@ import {
 
 /* ───────────── Speed Quiz ───────────── */
 export const SpeedQuizBlock = makeGame(function SpeedQuiz({ props, onAnswer, locked, replay, seed }) {
+  useAdminText();
+
   const { t } = useLocale();
   const type = 'custom.speedQuiz'; const theme = themeOf(type);
   const questions = arr(props.questions).filter(q => q && nonEmpty(q.q) && arr(q.options).length >= 2);
@@ -41,7 +44,7 @@ export const SpeedQuizBlock = makeGame(function SpeedQuiz({ props, onAnswer, loc
     return () => clearTimeout(id);
   }, [time, cur, picked, result, locked]);
 
-  if (questions.length < 1) return <Empty type={type} text="Add at least one question." />;
+  if (questions.length < 1) return <Empty type={type} text={adminText("Add at least one question.")} />;
 
   const advance = () => {
     setPicked(null);
@@ -68,11 +71,11 @@ export const SpeedQuizBlock = makeGame(function SpeedQuiz({ props, onAnswer, loc
   const timerColor = time > secs * 0.5 ? 'bg-emerald-500' : time > secs * 0.2 ? 'bg-amber-500' : 'bg-rose-500';
 
   return (
-    <GameShell type={type} title={props.title} result={result} onRetry={replay}
+    <GameShell type={type} title={adminText(props.title)} result={result} onRetry={replay}
       onReveal={result && result.ratio < 1 && !reveal ? () => setReveal(true) : null}
       stats={<>
         <Stat label="Q">{qi + 1}/{questions.length}</Stat>
-        <Stat label={t('admin.auto.score')}>★ {score}</Stat>
+        <Stat label={adminText(t('admin.auto.score'))}>★ {score}</Stat>
         <span className="flex items-center gap-0.5">
           {Array.from({ length: maxLives }, (_, i) => <Heart key={i} on={i < lives} />)}
         </span>
@@ -99,13 +102,15 @@ export const SpeedQuizBlock = makeGame(function SpeedQuiz({ props, onAnswer, loc
           );
         })}
       </div>
-      {streak >= 2 && <p className="mt-4 text-center text-sm font-bold text-amber-600">🔥 {streak} in a row!</p>}
+      {streak >= 2 && <p className="mt-4 text-center text-sm font-bold text-amber-600">🔥 {streak}{adminText(" in a row!")}</p>}
     </GameShell>
   );
 }, 'SpeedQuizBlock');
 
 /* ───────────── Balloon Pop ───────────── */
 export const BalloonPopBlock = makeGame(function BalloonPop({ props, onAnswer, locked, replay, seed }) {
+  useAdminText();
+
   const { t } = useLocale();
   const type = 'custom.balloonPop'; const theme = themeOf(type);
   const correct = arr(props.correct).filter(nonEmpty);
@@ -149,7 +154,7 @@ export const BalloonPopBlock = makeGame(function BalloonPop({ props, onAnswer, l
     return () => clearTimeout(id);
   }, [time, result, locked]);
 
-  if (!correct.length || !wrong.length) return <Empty type={type} text="Add correct and wrong items." />;
+  if (!correct.length || !wrong.length) return <Empty type={type} text={adminText("Add correct and wrong items.")} />;
 
   const pop = (b) => {
     if (result || locked) return;
@@ -164,9 +169,9 @@ export const BalloonPopBlock = makeGame(function BalloonPop({ props, onAnswer, l
   const allPopped = correct.every(c => popped.has(c));
 
   return (
-    <GameShell type={type} title={props.title} result={result} onRetry={replay}
+    <GameShell type={type} title={adminText(props.title)} result={result} onRetry={replay}
       onReveal={result && result.ratio < 1 && !reveal ? () => setReveal(true) : null}
-      stats={<><Stat label={t('admin.auto.score')}>★ {score}/{correct.length}</Stat><Stat label={t('admin.auto.miss')}>✗ {misses}</Stat><Stat label={t('admin.auto.time')}>{time}s</Stat></>}>
+      stats={<><Stat label={adminText(t('admin.auto.score'))}>★ {score}/{correct.length}</Stat><Stat label={adminText(t('admin.auto.miss'))}>✗ {misses}</Stat><Stat label={adminText(t('admin.auto.time'))}>{time}s</Stat></>}>
       <p className="mb-3 text-center text-base font-bold text-zinc-700" dir="auto">{props.prompt}</p>
       <div className="relative h-[420px] overflow-hidden rounded-xl border-2 border-sky-200 bg-gradient-to-b from-sky-50 to-white">
         {bubbles.map(b => (

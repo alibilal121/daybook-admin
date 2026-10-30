@@ -1,3 +1,6 @@
+import PageTitle from "../../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../../components/ui/labels";
+import { adminText, useAdminText } from "../../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { useParams, useNavigate, Link } from 'react-router-dom';
@@ -6,6 +9,8 @@ import { schoolsApi } from '../../../api/schools';
 import { crud } from '../../../api/curriculum';
 
 export default function SchoolEditor() {
+  useAdminText();
+
   const { t } = useLocale();
   const { id } = useParams();
   const nav = useNavigate();
@@ -33,7 +38,7 @@ export default function SchoolEditor() {
       setForm(s);
       setClasses(s.classes || []);
       setAnalytics(await schoolsApi.schoolAnalytics(id));
-    } catch { toast.error('Load failed'); }
+    } catch { toast.error(adminText('Load failed')); }
     finally { setLoading(false); }
   };
 
@@ -44,56 +49,50 @@ export default function SchoolEditor() {
     try {
       if (isNew) {
         const r = await schoolsApi.createSchool(form);
-        toast.success('Created');
+        toast.success(adminText('Created'));
         nav(`/curriculum/schools/${r.id}`);
       } else {
         await schoolsApi.updateSchool(id, form);
-        toast.success('Saved');
+        toast.success(adminText('Saved'));
       }
-    } catch (e) { toast.error(e.response?.data?.error || 'Save failed'); }
+    } catch (e) { toast.error(adminText(e.response?.data?.error || 'Save failed')); }
     finally { setSaving(false); }
   };
 
   const addClass = async () => {
-    const name = prompt('Class name (e.g. Grade 9A):');
+    const name = prompt(adminText('Class name (e.g. Grade 9A):'));
     if (!name) return;
-    const gradeId = prompt('Grade ID (e.g. grade-9):', 'grade-9');
+    const gradeId = prompt(adminText('Grade ID (e.g. grade-9):'), 'grade-9');
     if (!gradeId) return;
     try {
       await schoolsApi.createClass({ school_id: id, name, grade_id: gradeId });
-      toast.success('Class added');
+      toast.success(adminText('Class added'));
       load();
-    } catch (e) { toast.error(e.response?.data?.error || 'Failed'); }
+    } catch (e) { toast.error(adminText(e.response?.data?.error || 'Failed')); }
   };
 
   const removeClass = async (classId) => {
-    if (!confirm('Delete this class and its enrollments?')) return;
-    try { await schoolsApi.deleteClass(classId); toast.success('Deleted'); load(); }
-    catch (e) { toast.error(e.response?.data?.error || 'Failed'); }
+    if (!confirm(adminText('Delete this class and its enrollments?'))) return;
+    try { await schoolsApi.deleteClass(classId); toast.success(adminText('Deleted')); load(); }
+    catch (e) { toast.error(adminText(e.response?.data?.error || 'Failed')); }
   };
 
-  if (loading) return <div className="p-8 text-slate">Loading…</div>;
+  if (loading) return <div className="p-8 text-slate">{adminText("Loading…")}</div>;
 
   return (
     <div className="p-8 max-w-5xl">
-      <div className="text-sm text-slate mb-4">
-        <Link to="/curriculum/schools" className="hover:text-emerald-600">{t('admin.auto.schools')}</Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">{isNew ? 'new' : (form.name_en || id)}</span>
-      </div>
+      
 
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-extrabold text-ink">{isNew ? 'New School' : 'Edit School'}</h1>
+        <PageTitle contextual as="h1" className="text-2xl font-extrabold text-ink">{headingLabel(isNew ? adminText('New School') : adminText('Edit School'))}</PageTitle>
         <div className="flex gap-2">
           {!isNew && (
             <button onClick={addClass}
-              className="h-10 px-5 rounded-xl border border-line font-bold text-ink hover:bg-zinc-50">
-              + Add class
-            </button>
+              className="h-10 px-5 rounded-xl border border-line font-bold text-ink hover:bg-zinc-50">{actionLabel(adminText(" + Add class "))}</button>
           )}
           <button onClick={save} disabled={saving}
             className="h-10 px-5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 disabled:opacity-50">
-            {saving ? 'Saving…' : 'Save'}
+            {actionLabel(saving ? adminText('Saving…') : adminText('Save'))}
           </button>
         </div>
       </div>
@@ -122,24 +121,24 @@ export default function SchoolEditor() {
 
       {/* School form */}
       <div className="bg-white rounded-2xl border border-line p-6 mb-6">
-        <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{t('admin.auto.identity')}</h2>
+        <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{headingLabel(t('admin.auto.identity'))}</h2>
 
         {isNew && (
           <div className="mb-4">
             <label className="block text-sm font-bold mb-1">{t('admin.auto.id_optional')}</label>
             <input type="text" value={form.id} onChange={e => setForm({ ...form, id: e.target.value })}
-              placeholder="e.g. sch-baghdad-1" className="w-full h-10 px-3 rounded-xl border border-line font-mono text-sm" />
+              placeholder={adminText("e.g. sch-baghdad-1")} className="w-full h-10 px-3 rounded-xl border border-line font-mono text-sm" />
           </div>
         )}
 
         <div className="grid grid-cols-2 gap-4 mb-4">
           <div>
-            <label className="block text-sm font-bold mb-1">Name (English) <span className="text-rose-600">*</span></label>
+            <label className="block text-sm font-bold mb-1">{adminText("Name (English) ")}<span className="text-rose-600">*</span></label>
             <input type="text" value={form.name_en} onChange={e => setForm({ ...form, name_en: e.target.value })}
               className="w-full h-10 px-3 rounded-xl border border-line text-sm" />
           </div>
           <div>
-            <label className="block text-sm font-bold mb-1">Name (Arabic) <span className="text-rose-600">*</span></label>
+            <label className="block text-sm font-bold mb-1">{adminText("Name (Arabic) ")}<span className="text-rose-600">*</span></label>
             <input type="text" value={form.name_ar} onChange={e => setForm({ ...form, name_ar: e.target.value })}
               dir="rtl" className="w-full h-10 px-3 rounded-xl border border-line text-sm" />
           </div>
@@ -175,9 +174,9 @@ export default function SchoolEditor() {
           <label className="block text-sm font-bold mb-1">{t('admin.auto.status')}</label>
           <select value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}
             className="w-full h-10 px-3 rounded-xl border border-line">
-            <option value="trial">{t('admin.auto.trial')}</option>
-            <option value="active">{t('admin.auto.active')}</option>
-            <option value="inactive">{t('admin.auto.inactive')}</option>
+            <option value="trial">{adminText(t('admin.auto.trial'))}</option>
+            <option value="active">{adminText(t('admin.auto.active'))}</option>
+            <option value="inactive">{adminText(t('admin.auto.inactive'))}</option>
           </select>
         </div>
       </div>
@@ -185,12 +184,11 @@ export default function SchoolEditor() {
       {/* Classes */}
       {!isNew && (
         <div className="bg-white rounded-2xl border border-line p-6">
-          <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">
-            Classes ({classes.length})
+          <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{headingLabel(adminText(" Classes ("))}{headingLabel(classes.length)})
           </h2>
 
           {classes.length === 0 ? (
-            <p className="text-sm text-slate">No classes yet. Click <strong>+ Add class</strong>.</p>
+            <p className="text-sm text-slate">{adminText("No classes yet. Click ")}<strong>{adminText("+ Add class")}</strong>.</p>
           ) : (
             <div className="space-y-2">
               {classes.map(c => (
@@ -198,16 +196,14 @@ export default function SchoolEditor() {
                   <div className="flex-1">
                     <div className="font-bold text-ink text-sm">{c.name}</div>
                     <div className="text-xs text-slate mt-0.5">
-                      {c.grade_id} · {c.student_count} student{c.student_count === 1 ? '' : 's'}
-                      {c.teacher_username && ' · teacher: ' + c.teacher_username}
+                      {c.grade_id} · {c.student_count}{adminText(" student")}{c.student_count === 1 ? '' : 's'}
+                      {c.teacher_username && adminText(' · teacher: ') + c.teacher_username}
                     </div>
                   </div>
                   <Link to={`/curriculum/classes/${c.id}`}
-                    className="text-emerald-700 hover:underline text-sm font-medium">
-                    Open
-                  </Link>
+                    className="text-emerald-700 hover:underline text-sm font-medium">{adminText(" Open ")}</Link>
                   <button onClick={() => removeClass(c.id)}
-                    className="text-rose-600 hover:underline text-sm">{t('admin.auto.delete')}</button>
+                    className="text-rose-600 hover:underline text-sm">{actionLabel(t('admin.auto.delete'))}</button>
                 </div>
               ))}
             </div>

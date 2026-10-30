@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { mediaUrl } from '../../api/clipsApi';
 
@@ -25,6 +26,8 @@ function loadYouTubeApi() {
  * `onTime(ms)` fires ~10×/s while playing (used by the line editor).
  */
 const ClipPlayer = forwardRef(function ClipPlayer({ video, onTime, className = '' }, ref) {
+  useAdminText();
+
   const hostRef = useRef(null);
   const ytRef = useRef(null);
   const fileRef = useRef(null);
@@ -36,7 +39,7 @@ const ClipPlayer = forwardRef(function ClipPlayer({ video, onTime, className = '
   useEffect(() => {
     if (!isYouTube || !video?.youtube_id) return undefined;
     let cancelled = false;
-    setError(null);
+    setError(adminText(null));
     loadYouTubeApi().then((YT) => {
       if (cancelled || !hostRef.current) return;
       hostRef.current.innerHTML = '<div></div>';
@@ -47,9 +50,9 @@ const ClipPlayer = forwardRef(function ClipPlayer({ video, onTime, className = '
         height: '100%',
         playerVars: { rel: 0, modestbranding: 1, playsinline: 1, cc_load_policy: 0 },
         events: {
-          onError: (e) => setError(e.data === 101 || e.data === 150
+          onError: (e) => setError(adminText(e.data === 101 || e.data === 150
             ? 'The owner does not allow this video to be embedded — choose another video.'
-            : 'This video could not be played.'),
+            : 'This video could not be played.')),
         },
       });
     });
@@ -128,7 +131,7 @@ const ClipPlayer = forwardRef(function ClipPlayer({ video, onTime, className = '
           playsInline
           preload="metadata"
           className="absolute inset-0 h-full w-full"
-          onError={() => setError('The uploaded file could not be played.')}
+          onError={() => setError(adminText('The uploaded file could not be played.'))}
         />
       )}
       {error && (

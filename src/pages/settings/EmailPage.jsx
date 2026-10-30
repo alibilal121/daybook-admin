@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { toast } from 'react-toastify';
@@ -15,13 +18,15 @@ const TYPES = [
 ];
 
 export default function EmailPage() {
+  useAdminText();
+
   const { t } = useLocale();
   const [tab, setTab] = useState('settings');
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 lg:px-8 lg:py-8">
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">{t('admin.auto.email')}</h1>
-        <p className="mt-1 text-sm text-zinc-500">{t('admin.auto.configure_smtp_toggle_email_types_and_edit_templates')}</p>
+        <PageTitle as="h1" className="text-2xl font-semibold tracking-tight text-zinc-900">{headingLabel(t('admin.auto.email'))}</PageTitle>
+        
       </div>
 
       <div className="mb-6 flex gap-1 border-b border-zinc-200">
@@ -39,7 +44,7 @@ export default function EmailPage() {
             }`}
           >
             <t.icon className="h-4 w-4" strokeWidth={2} />
-            {t.label}
+            {actionLabel(adminText(t.label))}
           </button>
         ))}
       </div>
@@ -53,6 +58,8 @@ export default function EmailPage() {
 // SETTINGS TAB (same as before)
 // ═══════════════════════════════════════════════════
 function SettingsTab() {
+  useAdminText();
+
   const { t } = useLocale();
   const [s, setS] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -73,7 +80,7 @@ function SettingsTab() {
       setS(sRes.data);
       setStats(stRes.data);
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Failed to load email settings');
+      toast.error(adminText(e.response?.data?.error || 'Failed to load email settings'));
     } finally {
       setLoading(false);
     }
@@ -85,7 +92,7 @@ function SettingsTab() {
       const r = await api.get('/admin/email/log?limit=50');
       setLog(Array.isArray(r.data) ? r.data : []);
     } catch {
-      toast.error('Failed to load log');
+      toast.error(adminText('Failed to load log'));
     } finally {
       setLoadingLog(false);
     }
@@ -104,9 +111,9 @@ function SettingsTab() {
       const r = await api.put('/admin/email/settings', payload);
       setS(r.data.settings);
       setPass('');
-      toast.success('Settings saved');
+      toast.success(adminText('Settings saved'));
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Save failed');
+      toast.error(adminText(e.response?.data?.error || 'Save failed'));
     } finally {
       setSaving(false);
     }
@@ -116,19 +123,19 @@ function SettingsTab() {
     setTesting(true);
     try {
       const r = await api.post('/admin/email/test', {});
-      if (r.data?.sent) toast.success(`Test sent to ${r.data.to}`);
-      else if (r.data?.skipped) toast.warn(`Skipped: ${r.data.reason || 'unknown'}`);
-      else toast.error(r.data?.error || 'Test failed');
+      if (r.data?.sent) toast.success(adminText(`Test sent to ${r.data.to}`));
+      else if (r.data?.skipped) toast.warn(adminText(`Skipped: ${r.data.reason || 'unknown'}`));
+      else toast.error(adminText(r.data?.error || 'Test failed'));
       loadLog();
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Test failed');
+      toast.error(adminText(e.response?.data?.error || 'Test failed'));
     } finally {
       setTesting(false);
     }
   };
 
   if (loading || !s) {
-    return <div className="py-12 text-center text-sm text-zinc-400">Loading…</div>;
+    return <div className="py-12 text-center text-sm text-zinc-400">{adminText("Loading…")}</div>;
   }
 
   const inputCls = "h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 transition-colors focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20";
@@ -142,16 +149,14 @@ function SettingsTab() {
           disabled={testing || !s.smtpHost}
           className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {testing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-          Send test
-        </button>
+          {actionLabel(testing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />)}{actionLabel(adminText(" Send test "))}</button>
         <button
           onClick={save}
           disabled={saving}
           className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-          {saving ? 'Saving…' : 'Save changes'}
+          {actionLabel(saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />)}
+          {actionLabel(saving ? adminText('Saving…') : adminText('Save changes'))}
         </button>
       </div>
 
@@ -164,7 +169,7 @@ function SettingsTab() {
             { label: 'Last 24h', value: stats.last24 },
           ].map((k) => (
             <div key={k.label} className="rounded-xl border border-zinc-200 bg-white p-4">
-              <div className="text-xs text-zinc-500">{k.label}</div>
+              <div className="text-xs text-zinc-500">{adminText(k.label)}</div>
               <div className={`mt-1 text-2xl font-semibold tabular-nums ${
                 k.tone === 'emerald' ? 'text-emerald-700'
                 : k.tone === 'rose' ? 'text-rose-700'
@@ -184,7 +189,7 @@ function SettingsTab() {
             <div>
               <div className="text-sm font-semibold text-zinc-900">{t('admin.auto.email_sending')}</div>
               <div className="mt-0.5 text-xs text-zinc-500">
-                {s.enabled ? 'Emails are being sent.' : 'All outgoing email is paused.'}
+                {s.enabled ? adminText('Emails are being sent.') : adminText('All outgoing email is paused.')}
               </div>
             </div>
           </div>
@@ -198,7 +203,7 @@ function SettingsTab() {
       </div>
 
       <div className="mb-6 rounded-xl border border-zinc-200 bg-white p-5">
-        <h2 className="mb-4 text-sm font-semibold text-zinc-900">{t('admin.auto.smtp_configuration')}</h2>
+        <h2 className="mb-4 text-sm font-semibold text-zinc-900">{headingLabel(t('admin.auto.smtp_configuration'))}</h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <label className="mb-1.5 block text-xs font-medium text-zinc-700">{t('admin.auto.smtp_host')}</label>
@@ -213,16 +218,14 @@ function SettingsTab() {
             <input className={inputCls} value={s.smtpUser || ''} onChange={(e) => update({ smtpUser: e.target.value })} />
           </div>
           <div>
-            <label className="mb-1.5 flex items-center justify-between text-xs font-medium text-zinc-700">
-              Password
-              {s.smtpPassSet && <span className="text-[10px] font-normal text-emerald-700">{t('admin.auto.already_set')}</span>}
+            <label className="mb-1.5 flex items-center justify-between text-xs font-medium text-zinc-700">{adminText(" Password ")}{s.smtpPassSet && <span className="text-[10px] font-normal text-emerald-700">{t('admin.auto.already_set')}</span>}
             </label>
             <input
               type="password"
               className={inputCls}
               value={pass}
               onChange={(e) => setPass(e.target.value)}
-              placeholder={s.smtpPassSet ? 'Leave blank to keep current' : 'SMTP password'}
+              placeholder={adminText(s.smtpPassSet ? 'Leave blank to keep current' : 'SMTP password')}
             />
           </div>
           <div className="md:col-span-2">
@@ -242,7 +245,7 @@ function SettingsTab() {
       </div>
 
       <div className="mb-6 rounded-xl border border-zinc-200 bg-white p-5">
-        <h2 className="mb-4 text-sm font-semibold text-zinc-900">{t('admin.auto.email_types')}</h2>
+        <h2 className="mb-4 text-sm font-semibold text-zinc-900">{headingLabel(t('admin.auto.email_types'))}</h2>
         <div className="space-y-2">
           {TYPES.map((t) => (
             <label
@@ -250,8 +253,8 @@ function SettingsTab() {
               className="flex cursor-pointer items-center justify-between gap-4 rounded-lg border border-zinc-100 px-4 py-3 transition-colors hover:bg-zinc-50"
             >
               <div>
-                <div className="text-sm font-medium text-zinc-900">{t.label}</div>
-                <div className="mt-0.5 text-xs text-zinc-500">{t.desc}</div>
+                <div className="text-sm font-medium text-zinc-900">{adminText(t.label)}</div>
+                <div className="mt-0.5 text-xs text-zinc-500">{adminText(t.desc)}</div>
               </div>
               <input
                 type="checkbox"
@@ -266,15 +269,13 @@ function SettingsTab() {
 
       <div className="rounded-xl border border-zinc-200 bg-white">
         <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-3">
-          <h2 className="text-sm font-semibold text-zinc-900">{t('admin.auto.recent_sends')}</h2>
+          <h2 className="text-sm font-semibold text-zinc-900">{headingLabel(t('admin.auto.recent_sends'))}</h2>
           <button
             onClick={loadLog}
             disabled={loadingLog}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:opacity-50"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loadingLog ? 'animate-spin' : ''}`} />
-            Refresh
-          </button>
+            <RefreshCw className={`h-3.5 w-3.5 ${loadingLog ? 'animate-spin' : ''}`} />{actionLabel(adminText(" Refresh "))}</button>
         </div>
         {log.length === 0 ? (
           <div className="px-5 py-12 text-center">
@@ -287,7 +288,7 @@ function SettingsTab() {
               <thead className="border-b border-zinc-200 bg-zinc-50/60 text-start text-xs font-medium uppercase tracking-wide text-zinc-500">
                 <tr>
                   <th className="px-4 py-2.5">{t('admin.auto.status')}</th>
-                  <th className="px-4 py-2.5">To</th>
+                  <th className="px-4 py-2.5">{adminText("To")}</th>
                   <th className="px-4 py-2.5">{t('admin.auto.subject')}</th>
                   <th className="px-4 py-2.5">{t('admin.auto.type')}</th>
                   <th className="px-4 py-2.5 text-end">{t('admin.auto.sent')}</th>
@@ -299,12 +300,10 @@ function SettingsTab() {
                     <td className="px-4 py-2.5">
                       {row.status === 'sent' ? (
                         <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
-                          <CheckCircle2 className="h-3.5 w-3.5" /> Sent
-                        </span>
+                          <CheckCircle2 className="h-3.5 w-3.5" />{adminText(" Sent ")}</span>
                       ) : row.status === 'failed' ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-rose-700" title={row.error || ''}>
-                          <XCircle className="h-3.5 w-3.5" /> Failed
-                        </span>
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-rose-700" title={adminText(row.error || '')}>
+                          <XCircle className="h-3.5 w-3.5" />{adminText(" Failed ")}</span>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500">
                           <AlertTriangle className="h-3.5 w-3.5" />{t('admin.auto.skipped')}</span>
@@ -312,7 +311,7 @@ function SettingsTab() {
                     </td>
                     <td className="px-4 py-2.5 text-xs text-zinc-700">{row.to_email}</td>
                     <td className="max-w-xs truncate px-4 py-2.5 text-xs text-zinc-700">{row.subject}</td>
-                    <td className="px-4 py-2.5 text-xs text-zinc-500">{row.type}</td>
+                    <td className="px-4 py-2.5 text-xs text-zinc-500">{adminText(row.type)}</td>
                     <td className="px-4 py-2.5 text-end text-xs tabular-nums text-zinc-400">
                       {new Date(row.sent_at).toLocaleString()}
                     </td>
@@ -331,6 +330,8 @@ function SettingsTab() {
 // TEMPLATES TAB
 // ═══════════════════════════════════════════════════
 function TemplatesTab() {
+  useAdminText();
+
   const { t } = useLocale();
   const [list, setList] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -354,7 +355,7 @@ function TemplatesTab() {
         setSelectedType(arr[0].type);
       }
     } catch {
-      toast.error('Failed to load templates');
+      toast.error(adminText('Failed to load templates'));
     } finally {
       setLoading(false);
     }
@@ -370,7 +371,7 @@ function TemplatesTab() {
       setEnabled(!!r.data.enabled);
       setPreview(null);
     } catch {
-      toast.error('Failed to load template');
+      toast.error(adminText('Failed to load template'));
     } finally {
       setLoadingTpl(false);
     }
@@ -387,10 +388,10 @@ function TemplatesTab() {
         subject, htmlBody, enabled,
       });
       setTpl(r.data.template);
-      toast.success('Template saved');
+      toast.success(adminText('Template saved'));
       loadList();
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Save failed');
+      toast.error(adminText(e.response?.data?.error || 'Save failed'));
     } finally {
       setSaving(false);
     }
@@ -398,17 +399,17 @@ function TemplatesTab() {
 
   const reset = async () => {
     if (!tpl) return;
-    if (!confirm('Reset this template to the default design?')) return;
+    if (!confirm(adminText('Reset this template to the default design?'))) return;
     try {
       const r = await api.post(`/admin/email/templates/${tpl.type}/reset`);
       setTpl(r.data.template);
       setSubject(r.data.template.subject);
       setHtmlBody(r.data.template.htmlBody);
       setEnabled(true);
-      toast.success('Template reset');
+      toast.success(adminText('Template reset'));
       loadList();
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Reset failed');
+      toast.error(adminText(e.response?.data?.error || 'Reset failed'));
     }
   };
 
@@ -421,14 +422,14 @@ function TemplatesTab() {
       });
       setPreview(r.data);
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Preview failed');
+      toast.error(adminText(e.response?.data?.error || 'Preview failed'));
     } finally {
       setPreviewing(false);
     }
   };
 
   if (loading) {
-    return <div className="py-12 text-center text-sm text-zinc-400">Loading templates…</div>;
+    return <div className="py-12 text-center text-sm text-zinc-400">{adminText("Loading templates…")}</div>;
   }
 
   const inputCls = "h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm text-zinc-900 placeholder:text-zinc-400 transition-colors focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20";
@@ -450,7 +451,7 @@ function TemplatesTab() {
           >
             <span className="text-sm font-medium">{t.type.replace(/_/g, ' ')}</span>
             <span className="text-[11px] text-zinc-500">
-              {t.enabled ? 'Enabled' : 'Disabled'} · {t.subject.slice(0, 30)}
+              {t.enabled ? adminText('Enabled') : adminText('Disabled')} · {t.subject.slice(0, 30)}
             </span>
           </button>
         ))}
@@ -459,9 +460,7 @@ function TemplatesTab() {
       {/* Editor */}
       <div>
         {loadingTpl || !tpl ? (
-          <div className="rounded-xl border border-zinc-200 bg-white p-12 text-center text-sm text-zinc-400">
-            Loading…
-          </div>
+          <div className="rounded-xl border border-zinc-200 bg-white p-12 text-center text-sm text-zinc-400">{adminText(" Loading… ")}</div>
         ) : (
           <>
             {/* Toolbar */}
@@ -474,8 +473,7 @@ function TemplatesTab() {
                     onChange={(e) => setEnabled(e.target.checked)}
                     className="h-4 w-4 cursor-pointer accent-emerald-600"
                   />{t('admin.auto.enabled')}</label>
-                <span className="text-[11px] text-zinc-400">
-                  Last updated: {new Date(tpl.updatedAt).toLocaleString()}
+                <span className="text-[11px] text-zinc-400">{adminText(" Last updated: ")}{new Date(tpl.updatedAt).toLocaleString()}
                 </span>
               </div>
               <div className="flex items-center gap-2">
@@ -484,22 +482,18 @@ function TemplatesTab() {
                   disabled={previewing}
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:opacity-50"
                 >
-                  {previewing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Eye className="h-3.5 w-3.5" />}
-                  Preview
-                </button>
+                  {actionLabel(previewing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Eye className="h-3.5 w-3.5" />)}{actionLabel(adminText(" Preview "))}</button>
                 <button
                   onClick={reset}
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />{t('admin.auto.reset')}</button>
+                  <RotateCcw className="h-3.5 w-3.5" />{actionLabel(t('admin.auto.reset'))}</button>
                 <button
                   onClick={save}
                   disabled={saving}
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-emerald-700 disabled:opacity-50"
                 >
-                  {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
-                  Save
-                </button>
+                  {actionLabel(saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />)}{actionLabel(adminText(" Save "))}</button>
               </div>
             </div>
 
@@ -517,11 +511,11 @@ function TemplatesTab() {
                     {tpl.availableVars.map((v) => (
                       <button
                         key={v.name}
-                        onClick={() => { navigator.clipboard.writeText(`{${v.name}}`); toast.success(`Copied {${v.name}}`); }}
-                        title={v.desc}
+                        onClick={() => { navigator.clipboard.writeText(`{${v.name}}`); toast.success(adminText(`Copied {${v.name}}`)); }}
+                        title={adminText(v.desc)}
                         className="inline-flex cursor-pointer items-center rounded-md border border-amber-300 bg-white px-2 py-1 font-mono text-[11px] text-amber-800 transition-colors hover:bg-amber-100"
                       >
-                        {`{${v.name}}`}
+                        {actionLabel(`{${v.name}}`)}
                       </button>
                     ))}
                   </div>
@@ -547,15 +541,13 @@ function TemplatesTab() {
                     <button
                       onClick={() => setPreview(null)}
                       className="text-xs text-zinc-500 hover:text-zinc-700"
-                    >
-                      Close
-                    </button>
+                    >{actionLabel(adminText(" Close "))}</button>
                   </div>
                   <div className="mb-2 rounded-lg bg-zinc-50 px-3 py-2 text-xs text-zinc-700">
                     <strong>{t('admin.auto.subject')}</strong> {preview.subject}
                   </div>
                   <iframe
-                    title={t('admin.auto.email_preview')}
+                    title={adminText(t('admin.auto.email_preview'))}
                     srcDoc={preview.html}
                     className="h-[600px] w-full rounded-lg border border-zinc-200 bg-white"
                     sandbox=""

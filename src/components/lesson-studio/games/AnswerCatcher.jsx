@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../../i18n/adminText";
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { makeGame } from '../gameKit.jsx';
 import {
@@ -29,6 +30,8 @@ const T = {
 };
 
 function Inner({ props, onAnswer, locked, replay }) {
+  useAdminText();
+
   const mode = props?.mode === 'adventure' ? 'adventure' : 'lesson';
   const isAdventure = mode === 'adventure';
 
@@ -389,10 +392,10 @@ function Inner({ props, onAnswer, locked, replay }) {
               </div>
               <button onClick={() => setPhase('paused')}
                 className="w-8 h-8 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 flex items-center justify-center text-sm"
-                aria-label={T.paused}>{'\u23F8'}</button>
+                aria-label={adminText(T.paused)}>{'\u23F8'}</button>
               <button onClick={() => setMuted((m) => !m)}
                 className="w-8 h-8 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 flex items-center justify-center text-sm"
-                aria-label={T.title}>{muted ? '\u{1F507}' : '\u{1F50A}'}</button>
+                aria-label={adminText(T.title)}>{muted ? '\u{1F507}' : '\u{1F50A}'}</button>
             </div>
           </div>
         )}
@@ -460,12 +463,12 @@ function Inner({ props, onAnswer, locked, replay }) {
             className="w-14 h-14 rounded-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 shadow text-2xl"
             onTouchStart={(e) => { e.preventDefault(); sRef.current.keys.left = true; }}
             onTouchEnd={(e) => { e.preventDefault(); sRef.current.keys.left = false; }}
-            aria-label="left">{'\u2190'}</button>
+            aria-label={adminText("left")}>{'\u2190'}</button>
           <button
             className="w-14 h-14 rounded-full bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 shadow text-2xl"
             onTouchStart={(e) => { e.preventDefault(); sRef.current.keys.right = true; }}
             onTouchEnd={(e) => { e.preventDefault(); sRef.current.keys.right = false; }}
-            aria-label="right">{'\u2192'}</button>
+            aria-label={adminText("right")}>{'\u2192'}</button>
         </div>
       )}
     </div>

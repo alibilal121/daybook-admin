@@ -8,8 +8,8 @@ export const ROUTE_FEATURES = [
 
   // Learning — order matters, more-specific prefixes first
   { prefix: '/learning/learners',      feature: 'learners' },
-  { prefix: '/learning/achievements',  feature: 'learners' },
-  { prefix: '/learning/speaking',      feature: 'learners' },
+  { prefix: '/learning/achievements',  feature: 'gamification' },
+  { prefix: '/learning/speaking',      feature: 'learning' },
   { prefix: '/learners',               feature: 'learners' },
   { prefix: '/learning',               feature: 'learning' },
 
@@ -54,7 +54,7 @@ export const ROUTE_FEATURES = [
   { prefix: '/admin-activity',         feature: 'system' },
   { prefix: '/health',                 feature: 'system' },
   { prefix: '/agents',                 feature: 'system' },
-  { prefix: '/security',               feature: 'system' },
+
   { prefix: '/settings',               feature: 'system' },
 
   // Docs

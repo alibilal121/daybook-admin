@@ -1,3 +1,5 @@
+import { groupCourses, courseLevelLabel } from '../../lib/courseGroups';
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import {
@@ -8,7 +10,9 @@ import { useLocale } from '../../contexts/LocaleContext';
 import api from '../../api/client';
 
 export default function StudioHome({ onSelect, onNewCourse, onImport, onMedia, refreshKey = 0 }) {
-  const { t } = useLocale();
+  useAdminText();
+
+  const { t, lang } = useLocale();
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -17,14 +21,14 @@ export default function StudioHome({ onSelect, onNewCourse, onImport, onMedia, r
     setLoading(true);
     api.get('/admin/learning/courses')
       .then(r => setCourses(r.data || []))
-      .catch(() => toast.error(t('admin.studio.loadingCourses')))
+      .catch(() => toast.error(adminText(t('admin.studio.loadingCourses'))))
       .finally(() => setLoading(false));
   }, [refreshKey, t]);
 
   const filtered = courses.filter(c => {
     if (!search) return true;
     const q = search.toLowerCase();
-    return (c.name || '').toLowerCase().includes(q)
+    return (c.name || '').toLowerCase().includes(q) || (c.name_ar || '').toLowerCase().includes(q) || adminText(c.name || '').toLowerCase().includes(q) || (c.name_ar || '').toLowerCase().includes(q)
       || (c.language || '').toLowerCase().includes(q)
       || (c.level || '').toLowerCase().includes(q);
   });
@@ -39,9 +43,7 @@ export default function StudioHome({ onSelect, onNewCourse, onImport, onMedia, r
               <BookOpen size={20} className="text-emerald-600" />
               {t('admin.studio.yourCourses')}
             </h1>
-            <p className="text-xs text-zinc-500 mt-1">
-              {t('admin.studio.homeSubtitle')}
-            </p>
+
           </div>
           <div className="flex items-center gap-2">
             <div className="relative">
@@ -49,7 +51,7 @@ export default function StudioHome({ onSelect, onNewCourse, onImport, onMedia, r
               <input
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                placeholder={t('admin.studio.search')}
+                placeholder={adminText(t('admin.studio.search'))}
                 className="h-9 ps-8 pe-3 w-48 border border-zinc-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-200"
               />
             </div>
@@ -94,15 +96,18 @@ export default function StudioHome({ onSelect, onNewCourse, onImport, onMedia, r
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {filtered.map(c => (
+          <div className="space-y-6">
+            {groupCourses(filtered,lang).map(group => <section key={group.key}>
+              <h2 className="mb-3 flex items-center gap-3 text-base font-semibold text-zinc-800"><span className="text-2xl" aria-hidden="true">{group.icon || '📘'}</span>{lang === 'ar' ? (group.language_ar || (group.key === 'multi' ? 'لغات متعددة' : adminText(group.language))) : group.language}<span className="text-xs font-normal text-zinc-400">{group.courses.length} {lang === 'ar' ? 'مستوى' : 'levels'}</span></h2>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {group.courses.map(c => (
               <button
                 key={c.id}
                 onClick={() => onSelect({ type: 'course', id: c.id, data: c })}
                 className="group text-start bg-white rounded-xl border border-zinc-200 p-4 hover:border-emerald-300 hover:bg-emerald-50/20 transition"
               >
                 <div className="flex items-start justify-between gap-2 mb-2">
-                  <div className="text-3xl">{c.icon || '📘'}</div>
+                  <span className="rounded-lg bg-zinc-50 px-2 py-1 text-sm font-semibold text-emerald-800">{courseLevelLabel(c.level,lang) || adminText('Level')}</span>
                   <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium ${
                     c.is_published
                       ? 'bg-emerald-50 text-emerald-700'
@@ -112,10 +117,8 @@ export default function StudioHome({ onSelect, onNewCourse, onImport, onMedia, r
                     {c.is_published ? t('admin.studio.published') : t('admin.studio.draft')}
                   </span>
                 </div>
-                <div className="font-semibold text-zinc-800 truncate">{c.name}</div>
-                <div className="text-xs text-zinc-500 mt-0.5">
-                  {c.language || 'Language'} · {c.level || 'Level'}
-                </div>
+                <div className="font-semibold text-zinc-800 truncate">{lang === 'ar' ? (c.name_ar || adminText(c.name)) : c.name}</div>
+
                 <div className="flex items-center gap-3 mt-3 text-[11px] text-zinc-400">
                   <span className="inline-flex items-center gap-1">
                     <Layers size={10} /> {t('admin.studio.unitsCount', { n: c.unit_count ?? 0 })}
@@ -126,6 +129,8 @@ export default function StudioHome({ onSelect, onNewCourse, onImport, onMedia, r
                 </div>
               </button>
             ))}
+              </div>
+            </section>)}
           </div>
         )}
 

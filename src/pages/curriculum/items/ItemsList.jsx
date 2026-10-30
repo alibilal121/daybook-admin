@@ -1,3 +1,6 @@
+import PageTitle from "../../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../../components/ui/labels";
+import { adminText, useAdminText } from "../../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { Link, useNavigate } from 'react-router-dom';
@@ -5,7 +8,9 @@ import { toast } from 'react-toastify';
 import api from '../../../api/client';
 
 export default function ItemsList() {
-  const { t } = useLocale();
+  useAdminText();
+
+  const { t, lang } = useLocale();
   const nav = useNavigate();
   const [rows, setRows] = useState([]);
   const [templates, setTemplates] = useState([]);
@@ -15,13 +20,13 @@ export default function ItemsList() {
   const load = async () => {
     setLoading(true);
     try {
-      const params = {};
+      const params = { lang };
       if (filters.template_id) params.template_id = filters.template_id;
       if (filters.status)      params.status = filters.status;
       const r = await api.get('/admin/curriculum/items', { params });
       setRows(r.data);
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Load failed');
+      toast.error(adminText(e.response?.data?.error || 'Load failed'));
     } finally {
       setLoading(false);
     }
@@ -33,16 +38,16 @@ export default function ItemsList() {
       .catch(() => {});
   }, []);
 
-  useEffect(() => { load(); }, [filters.template_id, filters.status]);
+  useEffect(() => { load(); }, [filters.template_id, filters.status, lang]);
 
   const remove = async (id) => {
-    if (!confirm('Delete this item?')) return;
+    if (!confirm(adminText('Delete this item?'))) return;
     try {
       await api.delete(`/admin/curriculum/items/${id}`);
-      toast.success('Deleted');
+      toast.success(adminText('Deleted'));
       load();
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Delete failed');
+      toast.error(adminText(e.response?.data?.error || 'Delete failed'));
     }
   };
 
@@ -50,15 +55,13 @@ export default function ItemsList() {
     <div className="p-8">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-extrabold text-ink">{t('admin.auto.item_bank')}</h1>
-          <p className="text-slate mt-1">{t('admin.auto.questions_across_all_templates_mcq_fill_blank_matching_sorti')}</p>
+          <PageTitle as="h1" className="text-2xl font-extrabold text-ink">{headingLabel(t('admin.auto.item_bank'))}</PageTitle>
+          
         </div>
         <button
           onClick={() => nav('/curriculum/items/new')}
           className="h-10 px-5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700"
-        >
-          + New Item
-        </button>
+        >{actionLabel(adminText(" + New Item "))}</button>
       </div>
 
       <div className="flex flex-wrap gap-3 mb-6">
@@ -67,9 +70,9 @@ export default function ItemsList() {
           onChange={e => setFilters({ ...filters, template_id: e.target.value })}
           className="h-10 px-3 rounded-xl border border-line bg-white"
         >
-          <option value="">{t('admin.auto.all_templates')}</option>
+          <option value="">{adminText(t('admin.auto.all_templates'))}</option>
           {templates.map(t => (
-            <option key={t.id} value={t.id}>{t.name_en} ({t.genre})</option>
+            <option key={t.id} value={t.id}>{lang === 'ar' ? (t.name_ar || adminText(t.name_en)) : (t.name_en || t.name_ar)} ({adminText(t.genre)})</option>
           ))}
         </select>
         <select
@@ -77,23 +80,23 @@ export default function ItemsList() {
           onChange={e => setFilters({ ...filters, status: e.target.value })}
           className="h-10 px-3 rounded-xl border border-line bg-white"
         >
-          <option value="">{t('admin.auto.all_statuses')}</option>
-          <option value="draft">{t('admin.auto.draft')}</option>
-          <option value="in_review">{t('admin.auto.in_review')}</option>
-          <option value="approved">{t('admin.auto.approved')}</option>
-          <option value="published">{t('admin.auto.published')}</option>
-          <option value="archived">{t('admin.auto.archived')}</option>
+          <option value="">{adminText(t('admin.auto.all_statuses'))}</option>
+          <option value="draft">{adminText(t('admin.auto.draft'))}</option>
+          <option value="in_review">{adminText(t('admin.auto.in_review'))}</option>
+          <option value="approved">{adminText(t('admin.auto.approved'))}</option>
+          <option value="published">{adminText(t('admin.auto.published'))}</option>
+          <option value="archived">{adminText(t('admin.auto.archived'))}</option>
         </select>
-        <div className="text-sm text-slate self-center ml-auto">
-          {rows.length} item{rows.length === 1 ? '' : 's'}
+        <div className="text-sm text-slate self-center ms-auto">
+          {rows.length} {lang === 'ar' ? 'سؤال' : rows.length === 1 ? 'item' : 'items'}
         </div>
       </div>
 
       <div className="bg-white rounded-2xl border border-line overflow-hidden">
         {loading ? (
-          <div className="p-8 text-slate">Loading…</div>
+          <div className="p-8 text-slate">{adminText("Loading…")}</div>
         ) : rows.length === 0 ? (
-          <div className="p-8 text-slate">No items yet. Click <strong>+ New Item</strong> to create one.</div>
+          <div className="p-8 text-slate">{adminText("No items yet. Click ")}<strong>{adminText("+ New Item")}</strong>{adminText(" to create one.")}</div>
         ) : (
           <table className="w-full">
             <thead className="bg-zinc-50 text-xs uppercase text-slate">
@@ -110,11 +113,11 @@ export default function ItemsList() {
             <tbody>
               {rows.map(r => (
                 <tr key={r.id} className="border-t border-line hover:bg-zinc-50">
-                  <td className="px-4 py-3 text-xs font-mono text-slate">{r.code || r.id.slice(0, 8)}</td>
-                  <td className="px-4 py-3 text-sm text-ink max-w-md truncate">{r.preview || '—'}</td>
+                  <td className="px-4 py-3 text-xs font-mono text-slate"><bdi dir="ltr">{r.code || r.id.slice(0, 8)}</bdi></td>
+                  <td className="px-4 py-3 text-sm text-ink max-w-md truncate"><bdi dir="auto">{r.preview || '—'}</bdi></td>
                   <td className="px-4 py-3 text-xs">
-                    <span className="bg-zinc-100 px-2 py-0.5 rounded font-mono">{r.template_code}</span>
-                    <span className="text-slate ml-2">{r.genre}</span>
+                    <span className="bg-zinc-100 px-2 py-0.5 rounded">{(() => { const template = templates.find(t => t.id === r.template_id || t.code === r.template_code); return lang === 'ar' ? (template?.name_ar || adminText(r.template_code)) : (template?.name_en || r.template_name || r.template_code); })()}</span>
+                    <span className="text-slate ms-2">{adminText(r.genre)}</span>
                   </td>
                   <td className="px-4 py-3 text-xs text-slate">{r.difficulty}</td>
                   <td className="px-4 py-3 text-xs">
@@ -128,15 +131,11 @@ export default function ItemsList() {
                       : r.status === 'approved' ? 'bg-sky-100 text-sky-800'
                       : r.status === 'in_review' ? 'bg-amber-100 text-amber-800'
                       : 'bg-zinc-100 text-zinc-700'
-                    }`}>{r.status}</span>
+                    }`}>{adminText(r.status)}</span>
                   </td>
                   <td className="px-4 py-3 text-end whitespace-nowrap">
-                    <Link to={`/curriculum/items/${r.id}`} className="text-emerald-700 hover:underline text-sm font-medium mr-3">
-                      Edit
-                    </Link>
-                    <button onClick={() => remove(r.id)} className="text-red-600 hover:underline text-sm font-medium">
-                      Delete
-                    </button>
+                    <Link to={`/curriculum/items/${r.id}`} className="text-emerald-700 hover:underline text-sm font-medium me-3">{adminText(" Edit ")}</Link>
+                    <button onClick={() => remove(r.id)} className="text-red-600 hover:underline text-sm font-medium">{actionLabel(adminText(" Delete "))}</button>
                   </td>
                 </tr>
               ))}

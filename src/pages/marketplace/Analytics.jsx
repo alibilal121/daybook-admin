@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -16,21 +19,25 @@ const RANGE_OPTIONS = [
 ];
 
 function StatCard({ icon: Icon, label, value, sub, color }) {
+  useAdminText();
+
   return (
     <div className="bg-white rounded-xl border border-zinc-200 p-5">
       <div className="flex items-center gap-3 mb-3">
         <div className={`w-10 h-10 rounded-lg ${color} flex items-center justify-center`}>
           <Icon size={20} />
         </div>
-        <div className="text-xs font-semibold tracking-wider uppercase text-zinc-500">{label}</div>
+        <div className="text-xs font-semibold tracking-wider uppercase text-zinc-500">{adminText(label)}</div>
       </div>
       <div className="text-3xl font-bold tracking-tight tabular-nums">{value}</div>
-      {sub && <div className="text-xs text-zinc-500 mt-1">{sub}</div>}
+      {sub && <div className="text-xs text-zinc-500 mt-1">{adminText(sub)}</div>}
     </div>
   );
 }
 
 export default function Analytics() {
+  useAdminText();
+
   const { t } = useLocale();
   const [overview, setOverview] = useState(null);
   const [series, setSeries] = useState([]);
@@ -45,7 +52,7 @@ export default function Analytics() {
     ]).then(([ov, bs]) => {
       setOverview(ov);
       setBooks(bs);
-    }).catch(() => toast.error('Failed to load'))
+    }).catch(() => toast.error(adminText('Failed to load')))
       .finally(() => setLoading(false));
   }, []);
 
@@ -53,7 +60,7 @@ export default function Analytics() {
     getAnalyticsTimeseries(days).then(setSeries).catch(() => setSeries([]));
   }, [days]);
 
-  if (loading) return <div className="p-8 text-zinc-400">Loading analytics…</div>;
+  if (loading) return <div className="p-8 text-zinc-400">{adminText("Loading analytics…")}</div>;
   if (!overview) return <div className="p-8 text-rose-600">{t('admin.auto.couldn_t_load_analytics')}</div>;
 
   // Fill missing days with 0 for a smooth chart
@@ -78,18 +85,18 @@ export default function Analytics() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.my_analytics')}</h2>
-          <p className="text-sm text-zinc-500 mt-1">{t('admin.auto.how_your_books_are_performing_on_the_marketplace')}</p>
+          <PageTitle as="h2" className="text-2xl font-extrabold tracking-tight">{headingLabel(t('admin.auto.my_analytics'))}</PageTitle>
+          
         </div>
       </div>
 
       {/* Stat cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
-        <StatCard icon={DollarSign} label={t('admin.auto.total_net')} value={Number(earn.net || 0).toLocaleString()} sub={`${Number(earn.commission || 0).toLocaleString()} commission`} color="bg-emerald-50 text-emerald-600" />
-        <StatCard icon={ShoppingBag} label={t('admin.auto.sales')} value={overview.purchase_count} sub="all-time purchases" color="bg-sky-50 text-sky-600" />
-        <StatCard icon={Eye} label={t('admin.auto.views')} value={overview.views} sub="across all books" color="bg-violet-50 text-violet-600" />
-        <StatCard icon={Star} label={t('admin.auto.rating')} value={Number(overview.avg_rating).toFixed(2)} sub={`${overview.rating_count} reviews`} color="bg-amber-50 text-amber-600" />
-        <StatCard icon={Heart} label={t('admin.auto.wishlisted')} value={overview.wishlist_count} sub="saved by students" color="bg-rose-50 text-rose-600" />
+        <StatCard icon={DollarSign} label={adminText(t('admin.auto.total_net'))} value={Number(earn.net || 0).toLocaleString()} sub={adminText(`${Number(earn.commission || 0).toLocaleString()} commission`)} color="bg-emerald-50 text-emerald-600" />
+        <StatCard icon={ShoppingBag} label={adminText(t('admin.auto.sales'))} value={overview.purchase_count} sub={adminText("all-time purchases")} color="bg-sky-50 text-sky-600" />
+        <StatCard icon={Eye} label={adminText(t('admin.auto.views'))} value={overview.views} sub={adminText("across all books")} color="bg-violet-50 text-violet-600" />
+        <StatCard icon={Star} label={adminText(t('admin.auto.rating'))} value={Number(overview.avg_rating).toFixed(2)} sub={adminText(`${overview.rating_count} reviews`)} color="bg-amber-50 text-amber-600" />
+        <StatCard icon={Heart} label={adminText(t('admin.auto.wishlisted'))} value={overview.wishlist_count} sub={adminText("saved by students")} color="bg-rose-50 text-rose-600" />
       </div>
 
       {/* Range picker */}
@@ -99,14 +106,14 @@ export default function Analytics() {
             className={`px-3 py-1.5 rounded-lg text-sm border transition ${
               days === r.id ? 'bg-blue-600 text-white border-blue-600' : 'bg-white border-zinc-200 hover:border-zinc-300'
             }`}>
-            {r.label}
+            {actionLabel(adminText(r.label))}
           </button>
         ))}
       </div>
 
       {/* Revenue chart */}
       <div className="bg-white rounded-xl border border-zinc-200 p-5 mb-6">
-        <h3 className="font-semibold mb-4 inline-flex items-center gap-2"><TrendingUp size={16} className="text-emerald-600" /> Revenue — last {days} days</h3>
+        <h3 className="font-semibold mb-4 inline-flex items-center gap-2"><TrendingUp size={16} className="text-emerald-600" />{adminText(" Revenue — last ")}{days}{adminText(" days")}</h3>
         {filled.every(d => d.gross === 0) ? (
           <div className="text-sm text-zinc-400 py-12 text-center">{t('admin.auto.no_sales_in_this_period_yet')}</div>
         ) : (
@@ -128,7 +135,7 @@ export default function Analytics() {
 
       {/* Orders chart */}
       <div className="bg-white rounded-xl border border-zinc-200 p-5 mb-6">
-        <h3 className="font-semibold mb-4">Orders — last {days} days</h3>
+        <h3 className="font-semibold mb-4">{adminText("Orders — last ")}{days}{adminText(" days")}</h3>
         {filled.every(d => d.orders === 0) ? (
           <div className="text-sm text-zinc-400 py-12 text-center">{t('admin.auto.no_orders_in_this_period_yet')}</div>
         ) : (
@@ -150,7 +157,7 @@ export default function Analytics() {
       <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden">
         <div className="px-5 py-4 border-b border-zinc-100">
           <h3 className="font-semibold inline-flex items-center gap-2"><BookOpen size={16} />{t('admin.auto.book_performance')}</h3>
-          <p className="text-xs text-zinc-500 mt-0.5">{books.length} book{books.length === 1 ? '' : 's'}</p>
+          <p className="text-xs text-zinc-500 mt-0.5">{books.length}{adminText(" book")}{books.length === 1 ? '' : 's'}</p>
         </div>
         {books.length === 0 ? (
           <div className="text-sm text-zinc-400 py-12 text-center">{t('admin.auto.no_books_yet')}</div>
@@ -162,7 +169,7 @@ export default function Analytics() {
                 <th className="px-4 py-3">{t('admin.auto.status')}</th>
                 <th className="px-4 py-3 text-end">{t('admin.auto.views')}</th>
                 <th className="px-4 py-3 text-end">{t('admin.auto.sales')}</th>
-                <th className="px-4 py-3 text-end">Net</th>
+                <th className="px-4 py-3 text-end">{adminText("Net")}</th>
                 <th className="px-4 py-3 text-end">{t('admin.auto.rating')}</th>
                 <th className="px-4 py-3 text-end"></th>
               </tr>
@@ -180,7 +187,7 @@ export default function Analytics() {
                       b.status === 'pending'   ? 'border-amber-200 bg-amber-50 text-amber-900' :
                       b.status === 'rejected'  ? 'border-rose-200 bg-rose-50 text-rose-800' :
                       'border-zinc-200 bg-zinc-50 text-zinc-600'
-                    }`}>{b.status}</span>
+                    }`}>{adminText(b.status)}</span>
                   </td>
                   <td className="px-4 py-3 text-end tabular-nums">{b.view_count}</td>
                   <td className="px-4 py-3 text-end tabular-nums">{b.purchase_count}</td>
@@ -191,7 +198,7 @@ export default function Analytics() {
                       : <span className="text-xs text-zinc-400 italic">—</span>}
                   </td>
                   <td className="px-4 py-3 text-end">
-                    <Link to={`/marketplace/analytics/books/${b.id}`} className="text-xs text-blue-600 hover:underline font-medium">Details →</Link>
+                    <Link to={`/marketplace/analytics/books/${b.id}`} className="text-xs text-blue-600 hover:underline font-medium">{adminText("Details →")}</Link>
                   </td>
                 </tr>
               ))}

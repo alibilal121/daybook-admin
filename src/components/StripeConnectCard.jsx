@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../contexts/LocaleContext';
 import { useSearchParams } from 'react-router-dom';
@@ -9,6 +10,8 @@ import { getConnectStatus, startConnect, getConnectDashLink } from '../api/marke
 import { toast } from 'react-toastify';
 
 export default function StripeConnectCard() {
+  useAdminText();
+
   const { t } = useLocale();
   const [params, setParams] = useSearchParams();
   const [status, setStatus] = useState(null);
@@ -25,13 +28,13 @@ export default function StripeConnectCard() {
   useEffect(() => {
     const stripeParam = params.get('stripe');
     if (stripeParam === 'done') {
-      toast.info('Verifying your Stripe onboarding…');
+      toast.info(adminText('Verifying your Stripe onboarding…'));
       setTimeout(load, 1500);
       const next = new URLSearchParams(params);
       next.delete('stripe');
       setParams(next, { replace: true });
     } else if (stripeParam === 'refresh') {
-      toast.warn('Onboarding session expired — start again');
+      toast.warn(adminText('Onboarding session expired — start again'));
       const next = new URLSearchParams(params);
       next.delete('stripe');
       setParams(next, { replace: true });
@@ -43,9 +46,9 @@ export default function StripeConnectCard() {
     try {
       const r = await startConnect('IQ');
       if (r.url) window.location.href = r.url;
-      else toast.error('No onboarding URL returned');
+      else toast.error(adminText('No onboarding URL returned'));
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Failed to start onboarding');
+      toast.error(adminText(e.response?.data?.error || 'Failed to start onboarding'));
     } finally { setBusy(false); }
   };
 
@@ -54,15 +57,14 @@ export default function StripeConnectCard() {
     try {
       const r = await getConnectDashLink();
       if (r.url) window.open(r.url, '_blank', 'noopener,noreferrer');
-      else toast.error('No dashboard link');
-    } catch (e) { toast.error(e.response?.data?.error || 'Failed'); }
+      else toast.error(adminText('No dashboard link'));
+    } catch (e) { toast.error(adminText(e.response?.data?.error || 'Failed')); }
     finally { setBusy(false); }
   };
 
   if (loading) return (
     <div className="bg-white rounded-xl border border-zinc-200 p-6 mb-6 flex items-center gap-3 text-zinc-400 text-sm">
-      <Loader2 size={16} className="animate-spin" /> Checking Stripe status…
-    </div>
+      <Loader2 size={16} className="animate-spin" />{adminText(" Checking Stripe status… ")}</div>
   );
 
   // Not connected — show CTA
@@ -75,17 +77,15 @@ export default function StripeConnectCard() {
           </div>
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold">{t('admin.auto.get_paid_automatically_with_stripe')}</h3>
-            <p className="text-sm text-zinc-600 mt-1.5 leading-relaxed">
-              Connect a Stripe account to receive your earnings directly. Payouts land in your bank automatically — no waiting for manual transfers.
-            </p>
+            <p className="text-sm text-zinc-600 mt-1.5 leading-relaxed">{adminText(" Connect a Stripe account to receive your earnings directly. Payouts land in your bank automatically — no waiting for manual transfers. ")}</p>
             <div className="mt-3 text-xs text-zinc-500 space-y-1">
-              <div>· Takes 3–5 minutes to set up</div>
-              <div>· Stripe handles secure KYC + bank details</div>
-              <div>· You'll get paid on the 1st of every month</div>
+              <div>{adminText("· Takes 3–5 minutes to set up")}</div>
+              <div>{adminText("· Stripe handles secure KYC + bank details")}</div>
+              <div>{adminText("· You'll get paid on the 1st of every month")}</div>
             </div>
             <button onClick={onboard} disabled={busy}
               className="mt-4 px-5 py-2.5 rounded-lg bg-violet-600 text-white font-medium hover:bg-violet-700 disabled:opacity-50 inline-flex items-center gap-2">
-              {busy ? <><Loader2 size={16} className="animate-spin" /> Opening…</> : <>Connect with Stripe <ArrowRight size={16} /></>}
+              {busy ? <><Loader2 size={16} className="animate-spin" />{adminText(" Opening…")}</> : <>{adminText("Connect with Stripe ")}<ArrowRight size={16} /></>}
             </button>
           </div>
         </div>
@@ -105,13 +105,13 @@ export default function StripeConnectCard() {
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="font-semibold flex items-center gap-2 flex-wrap">
-            {ready ? 'Stripe connected' : (inProgress ? 'Onboarding in progress' : 'Complete your setup')}
+            {ready ? adminText('Stripe connected') : (inProgress ? adminText('Onboarding in progress') : adminText('Complete your setup'))}
             {status.country && <span className="text-xs font-normal text-zinc-500">· {status.country}</span>}
           </h3>
           <p className="text-sm text-zinc-700 mt-1.5 leading-relaxed">
-            {ready && 'Automatic payouts are active. Every sale transfers to your Stripe account within 24–48 hours.'}
-            {inProgress && 'Stripe is still reviewing your information. Usually takes a few hours to a day.'}
-            {!ready && !inProgress && 'Some information is still missing. Finish onboarding to enable payouts.'}
+            {ready && adminText('Automatic payouts are active. Every sale transfers to your Stripe account within 24–48 hours.')}
+            {inProgress && adminText('Stripe is still reviewing your information. Usually takes a few hours to a day.')}
+            {!ready && !inProgress && adminText('Some information is still missing. Finish onboarding to enable payouts.')}
           </p>
 
           <div className="grid grid-cols-3 gap-4 mt-4 text-xs">
@@ -122,13 +122,13 @@ export default function StripeConnectCard() {
             <div>
               <div className="text-zinc-500">{t('admin.auto.payouts')}</div>
               <div className={status.payouts_enabled ? 'text-emerald-700 font-medium' : 'text-amber-700 font-medium'}>
-                {status.payouts_enabled ? 'Enabled' : 'Pending'}
+                {status.payouts_enabled ? adminText('Enabled') : adminText('Pending')}
               </div>
             </div>
             <div>
               <div className="text-zinc-500">{t('admin.auto.charges')}</div>
               <div className={status.charges_enabled ? 'text-emerald-700 font-medium' : 'text-amber-700 font-medium'}>
-                {status.charges_enabled ? 'Enabled' : 'Pending'}
+                {status.charges_enabled ? adminText('Enabled') : adminText('Pending')}
               </div>
             </div>
           </div>
@@ -141,16 +141,14 @@ export default function StripeConnectCard() {
             ) : (
               <button onClick={onboard} disabled={busy}
                 className="px-4 py-2 rounded-lg bg-amber-600 text-white text-sm font-medium hover:bg-amber-700 disabled:opacity-50 inline-flex items-center gap-2">
-                {busy ? <Loader2 size={14} className="animate-spin" /> : <ArrowRight size={14} />}
-                Continue onboarding
-              </button>
+                {busy ? <Loader2 size={14} className="animate-spin" /> : <ArrowRight size={14} />}{adminText(" Continue onboarding ")}</button>
             )}
             <button onClick={load} disabled={busy} className="px-4 py-2 rounded-lg border border-zinc-300 text-sm font-medium hover:bg-zinc-50">{t('admin.auto.refresh_status')}</button>
           </div>
 
           {status.onboarded_at && (
             <div className="text-[11px] text-zinc-500 mt-3 inline-flex items-center gap-1">
-              <Clock size={11} /> Onboarded {new Date(status.onboarded_at).toLocaleDateString()}
+              <Clock size={11} />{adminText(" Onboarded ")}{new Date(status.onboarded_at).toLocaleDateString()}
             </div>
           )}
         </div>

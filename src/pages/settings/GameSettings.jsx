@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { toast } from 'react-toastify';
@@ -9,7 +12,7 @@ const DEFAULTS = {
   hearts_refill_amount: 1,
   hearts_refill_cost_xp: 0,
   adventure_cross_book_wave: 5,
-  free_daily_lessons: 0,
+  free_daily_lessons: 1,
   pro_grace_days: 3,
   daily_reset_utc_offset: 3,
 };
@@ -48,7 +51,7 @@ const FIELDS = [
   {
     key: 'free_daily_lessons',
     label: 'Free plan - new lessons per day',
-    hint: 'How many NEW lessons a free learner can open each day. 0 = no limit (nothing changes). A lesson opened today stays open all day. Pro members, staff and purchased courses are never limited.',
+    hint: 'One shared daily allowance across School and language lessons. Default: 1 NEW lesson for Free. Reopen today’s lesson or previously completed lessons anytime. Pro members, staff and purchased content are unlimited. 0 = disable the limit.',
     min: 0, max: 50, unit: 'lessons',
   },
   {
@@ -85,6 +88,8 @@ const PRESETS = [
 ];
 
 export default function GameSettings() {
+  useAdminText();
+
   const { t } = useLocale();
   const [settings, setSettings] = useState(DEFAULTS);
   const [loading, setLoading] = useState(true);
@@ -94,7 +99,7 @@ export default function GameSettings() {
   useEffect(() => {
     api.get('/settings/game')
       .then((r) => setSettings({ ...DEFAULTS, ...(r.data || {}) }))
-      .catch(() => toast.error('Failed to load settings'))
+      .catch(() => toast.error(adminText('Failed to load settings')))
       .finally(() => setLoading(false));
   }, []);
 
@@ -109,9 +114,9 @@ export default function GameSettings() {
       const r = await api.put('/settings/game', settings);
       setSettings({ ...DEFAULTS, ...(r.data || {}) });
       setDirty(false);
-      toast.success('Saved — live for every client');
+      toast.success(adminText('Saved — live for every client'));
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Save failed');
+      toast.error(adminText(e.response?.data?.error || 'Save failed'));
     } finally {
       setSaving(false);
     }
@@ -134,21 +139,20 @@ export default function GameSettings() {
     return `Learners regain ${hearts_refill_amount} heart(s) every ${hearts_refill_minutes} min, up to ${hearts_max}.${paid}`;
   }, [settings]);
 
-  if (loading) return <div className="p-8 text-slate">Loading…</div>;
+  if (loading) return <div className="p-8 text-slate">{adminText("Loading…")}</div>;
 
   return (
     <div className="p-8 max-w-2xl">
-      <h1 className="text-2xl font-extrabold text-ink mb-1">{t('admin.auto.game_settings')}</h1>
-      <p className="text-slate mb-6">
-        Control how hearts and refills work for all learners. Changes apply
-        immediately to every client (web and mobile).
-      </p>
+      <PageTitle as="h1" className="text-2xl font-extrabold text-ink mb-1">{headingLabel(t('admin.auto.game_settings'))}</PageTitle>
+      <p className="text-slate mb-6">{adminText(" Control how hearts and refills work for all learners. Changes apply immediately to every client (web and mobile). ")}</p>
 
       <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 mb-6">
         <div className="text-xs font-bold text-emerald-700 uppercase mb-1">{t('admin.auto.current_rule')}</div>
         <div className="text-sm text-emerald-900">{summary}</div>
       </div>
 
+      <div className="border border-amber-200 bg-amber-50 rounded-2xl p-4 mb-5 text-sm text-amber-950">
+        <div className="font-bold mb-1">{adminText("School and language lesson access")}</div>{adminText(" Free learners can start ")}{settings.free_daily_lessons === 0 ? adminText('unlimited') : settings.free_daily_lessons}{adminText(" new lesson(s) per learner-day, shared across School and languages. Pro members have unlimited new lessons, no heart loss, and offline School download access. Daily reset follows the configured UTC offset. ")}</div>
       <div className="bg-white rounded-2xl border border-line p-6 space-y-6">
         {FIELDS.map((f) => (
           <Field
@@ -166,11 +170,11 @@ export default function GameSettings() {
               <button
                 key={p.label}
                 type="button"
-                onClick={() => { setSettings(p.values); setDirty(true); }}
+                onClick={() => { setSettings(current => ({ ...current, ...p.values })); setDirty(true); }}
                 className="px-3 h-9 rounded-lg border border-line text-xs font-semibold
                            text-ink hover:bg-zinc-50 transition"
               >
-                {p.label}
+                {actionLabel(adminText(p.label))}
               </button>
             ))}
           </div>
@@ -183,14 +187,14 @@ export default function GameSettings() {
             className="h-12 px-8 rounded-xl bg-emerald-600 text-white font-extrabold
                        hover:bg-emerald-700 disabled:opacity-50 transition"
           >
-            {saving ? 'Saving…' : dirty ? 'Save settings' : 'Saved'}
+            {actionLabel(saving ? adminText('Saving…') : dirty ? adminText('Save settings') : adminText('Saved'))}
           </button>
           <button
             onClick={reset}
             disabled={saving}
             className="h-12 px-6 rounded-xl border border-line font-bold text-ink
                        hover:bg-zinc-50 transition"
-          >{t('admin.auto.reset_to_defaults')}</button>
+          >{actionLabel(t('admin.auto.reset_to_defaults'))}</button>
         </div>
       </div>
     </div>
@@ -198,11 +202,13 @@ export default function GameSettings() {
 }
 
 function Field({ label, hint, value, onChange, min, max, unit }) {
+  useAdminText();
+
   const invalid = value === '' || value < min || value > max;
   return (
     <div>
-      <label className="block text-sm font-bold text-ink mb-1">{label}</label>
-      <p className="text-xs text-slate mb-2">{hint}</p>
+      <label className="block text-sm font-bold text-ink mb-1">{adminText(label)}</label>
+      <p className="text-xs text-slate mb-2">{adminText(hint)}</p>
       <div className="flex items-center gap-3">
         <input
           type="number"
@@ -222,8 +228,7 @@ function Field({ label, hint, value, onChange, min, max, unit }) {
         <span className="text-xs text-slate">({min}–{max})</span>
       </div>
       {invalid && (
-        <p className="text-xs text-red-600 mt-1">
-          Value must be between {min} and {max}.
+        <p className="text-xs text-red-600 mt-1">{adminText(" Value must be between ")}{min}{adminText(" and ")}{max}.
         </p>
       )}
     </div>

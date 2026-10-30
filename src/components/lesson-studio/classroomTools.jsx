@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 import React, { useMemo, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import {
@@ -7,6 +8,8 @@ import {
 } from './gameKit';
 
 export const SpinWheelBlock = makeGame(function SpinWheel({ props, locked, replay }) {
+  useAdminText();
+
   const { t } = useLocale();
   const type = 'custom.spinWheel'; const theme = themeOf(type);
   const segs = arr(props.segments).filter(nonEmpty);
@@ -17,7 +20,7 @@ export const SpinWheelBlock = makeGame(function SpinWheel({ props, locked, repla
   const [picked, setPicked] = useState(null);
   const timers = useTimers();
   const active = useMemo(() => segs.map((s, i) => ({ s, i })).filter(x => !removed.has(x.i)), [segs, removed]);
-  if (segs.length < 2) return <Empty type={type} text="Add 2+ segments." />;
+  if (segs.length < 2) return <Empty type={type} text={adminText("Add 2+ segments.")} />;
 
   const spin = () => {
     if (spinning || locked || !active.length) return;
@@ -46,7 +49,7 @@ export const SpinWheelBlock = makeGame(function SpinWheel({ props, locked, repla
   };
 
   return (
-    <GameShell type={type} title={props.title} onRetry={replay}>
+    <GameShell type={type} title={adminText(props.title)} onRetry={replay}>
       <div className="flex flex-col items-center gap-5">
         <div className="relative" style={{ width: size, height: size }}>
           <svg viewBox={`0 0 ${size} ${size}`} className="absolute inset-0"
@@ -70,7 +73,7 @@ export const SpinWheelBlock = makeGame(function SpinWheel({ props, locked, repla
           </div>
         ) : (
           <PrimaryBtn theme={theme} onClick={spin} disabled={spinning || locked || !active.length}>
-            {spinning ? 'Spinning…' : active.length ? 'Spin' : 'Done'}
+            {spinning ? adminText('Spinning…') : active.length ? adminText('Spin') : adminText('Done')}
           </PrimaryBtn>
         )}
       </div>
@@ -79,6 +82,8 @@ export const SpinWheelBlock = makeGame(function SpinWheel({ props, locked, repla
 }, 'SpinWheelBlock');
 
 export const MysteryBoxesBlock = makeGame(function MysteryBoxes({ props, locked, replay }) {
+  useAdminText();
+
   const { t } = useLocale();
   const type = 'custom.mysteryBoxes'; const theme = themeOf(type);
   // Support both plain strings AND {label, reveal} objects
@@ -90,7 +95,7 @@ export const MysteryBoxesBlock = makeGame(function MysteryBoxes({ props, locked,
   });
   const [opened, setOpened] = useState(new Set());
   const [cur, setCur] = useState(null);
-  if (!boxes.length) return <Empty type={type} text="Add 1+ box contents." />;
+  if (!boxes.length) return <Empty type={type} text={adminText("Add 1+ box contents.")} />;
   const open = (i) => {
     if (locked || opened.has(i)) return;
     sfx('pop');
@@ -100,8 +105,8 @@ export const MysteryBoxesBlock = makeGame(function MysteryBoxes({ props, locked,
   const labelOf = (b) => (typeof b === 'string' ? null : (b.label || null));
   const revealOf = (b) => (typeof b === 'string' ? b : (b.reveal || ''));
   return (
-    <GameShell type={type} title={props.title} onRetry={replay}
-      stats={<Stat label={t('admin.auto.opened')}>{opened.size}/{boxes.length}</Stat>}>
+    <GameShell type={type} title={adminText(props.title)} onRetry={replay}
+      stats={<Stat label={adminText(t('admin.auto.opened'))}>{opened.size}/{boxes.length}</Stat>}>
       <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
         {boxes.map((c, i) => {
           const o = opened.has(i);
@@ -117,7 +122,7 @@ export const MysteryBoxesBlock = makeGame(function MysteryBoxes({ props, locked,
       {cur != null && (
         <div className="gb-pop mt-5 rounded-2xl border-2 border-violet-200 bg-violet-50 p-5">
           <div className="text-xs font-bold uppercase tracking-wider text-violet-600">
-            {labelOf(boxes[cur]) || `Box #${cur + 1}`}
+            {labelOf(boxes[cur]) || `${adminText("Box #")}${cur + 1}`}
           </div>
           <div className="mt-2 text-xl font-semibold text-violet-900" dir="auto">
             {isImageUrl(revealOf(boxes[cur]))

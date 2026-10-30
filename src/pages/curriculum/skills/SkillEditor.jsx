@@ -1,3 +1,6 @@
+import PageTitle from "../../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../../components/ui/labels";
+import { adminText, useAdminText } from "../../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { useParams, useNavigate, Link } from 'react-router-dom';
@@ -14,6 +17,8 @@ const EDGE_TYPES = [
 ];
 
 export default function SkillEditor() {
+  useAdminText();
+
   const { t } = useLocale();
   const { id } = useParams();
   const nav = useNavigate();
@@ -77,7 +82,7 @@ export default function SkillEditor() {
       const pr = await api.get(`/admin/curriculum/skills/${id}/prerequisites`);
       setPrereqs(pr.data || []);
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Load failed');
+      toast.error(adminText(e.response?.data?.error || 'Load failed'));
     } finally {
       setLoading(false);
     }
@@ -90,79 +95,73 @@ export default function SkillEditor() {
     try {
       if (isNew) {
         const r = await api.post('/admin/curriculum/skills', form);
-        toast.success('Skill created');
+        toast.success(adminText('Skill created'));
         nav(`/curriculum/skills/${r.data.id}`);
       } else {
         await api.put(`/admin/curriculum/skills/${id}`, form);
-        toast.success('Saved');
+        toast.success(adminText('Saved'));
       }
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Save failed');
+      toast.error(adminText(e.response?.data?.error || 'Save failed'));
     } finally {
       setSaving(false);
     }
   };
 
   const addPrereq = async () => {
-    if (!newPrereq.prerequisite_id) return toast.error('Pick a prerequisite');
+    if (!newPrereq.prerequisite_id) return toast.error(adminText('Pick a prerequisite'));
     try {
       await api.post(`/admin/curriculum/skills/${id}/prerequisites`, newPrereq);
-      toast.success('Prerequisite added');
+      toast.success(adminText('Prerequisite added'));
       setNewPrereq({ prerequisite_id: '', edge_type: 'requires' });
       const pr = await api.get(`/admin/curriculum/skills/${id}/prerequisites`);
       setPrereqs(pr.data || []);
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Failed to add');
+      toast.error(adminText(e.response?.data?.error || 'Failed to add'));
     }
   };
 
   const removePrereq = async (edgeId) => {
-    if (!confirm('Remove this prerequisite?')) return;
+    if (!confirm(adminText('Remove this prerequisite?'))) return;
     try {
       await api.delete(`/admin/curriculum/skills/${id}/prerequisites/${edgeId}`);
-      toast.success('Removed');
+      toast.success(adminText('Removed'));
       const pr = await api.get(`/admin/curriculum/skills/${id}/prerequisites`);
       setPrereqs(pr.data || []);
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Failed to remove');
+      toast.error(adminText(e.response?.data?.error || 'Failed to remove'));
     }
   };
 
-  if (loading) return <div className="p-8 text-slate">Loading…</div>;
+  if (loading) return <div className="p-8 text-slate">{adminText("Loading…")}</div>;
 
   return (
     <div className="p-8 max-w-3xl">
-      <div className="text-sm text-slate mb-4">
-        <Link to="/curriculum/skills" className="hover:text-emerald-600">{t('admin.auto.skills')}</Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink font-mono">{isNew ? 'new' : form.code || form.id}</span>
-      </div>
+      
 
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-extrabold text-ink">
-          {isNew ? 'New Skill' : 'Edit Skill'}
-        </h1>
+        <PageTitle contextual as="h1" className="text-2xl font-extrabold text-ink">
+          {headingLabel(isNew ? adminText('New Skill') : adminText('Edit Skill'))}
+        </PageTitle>
         <div className="flex gap-2">
           {!isNew && (
             <Link
               to={`/curriculum/skills/${id}/graph`}
               className="h-10 px-5 rounded-xl border border-line font-bold text-ink hover:bg-zinc-50 flex items-center"
-            >
-              🕸 View graph
-            </Link>
+            >{adminText(" 🕸 View graph ")}</Link>
           )}
           <button
             onClick={save}
             disabled={saving}
             className="h-10 px-5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 disabled:opacity-50"
           >
-            {saving ? 'Saving…' : 'Save'}
+            {actionLabel(saving ? adminText('Saving…') : adminText('Save'))}
           </button>
         </div>
       </div>
 
       <div className="bg-white rounded-2xl border border-line p-6 mb-6">
-        <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{t('admin.auto.identity')}</h2>
+        <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{headingLabel(t('admin.auto.identity'))}</h2>
 
         {isNew && (
           <div className="mb-4">
@@ -171,19 +170,19 @@ export default function SkillEditor() {
               type="text"
               value={form.id}
               onChange={e => setForm({ ...form, id: e.target.value })}
-              placeholder="e.g. skill-g9-math-linear-1v"
+              placeholder={adminText("e.g. skill-g9-math-linear-1v")}
               className="w-full h-10 px-3 rounded-xl border border-line text-sm font-mono"
             />
           </div>
         )}
 
         <div className="mb-4">
-          <label className="block text-sm font-bold mb-1">Code <span className="text-rose-600">*</span></label>
+          <label className="block text-sm font-bold mb-1">{adminText("Code ")}<span className="text-rose-600">*</span></label>
           <input
             type="text"
             value={form.code}
             onChange={e => setForm({ ...form, code: e.target.value })}
-            placeholder="e.g. g9.math.linear.onevar"
+            placeholder={adminText("e.g. g9.math.linear.onevar")}
             className="w-full h-10 px-3 rounded-xl border border-line text-sm font-mono"
           />
           <p className="text-xs text-slate mt-1">{t('admin.auto.immutable_used_as_the_translation_key_changing_this_breaks_e')}</p>
@@ -198,7 +197,7 @@ export default function SkillEditor() {
               className="w-full h-10 px-3 rounded-xl border border-line"
             >
               <option value="">—</option>
-              {grades.map(g => <option key={g.id} value={g.id}>{g.name || g.code}</option>)}
+              {grades.map(g => <option key={g.id} value={g.id}>{adminText(g.name || g.code)}</option>)}
             </select>
           </div>
           <div>
@@ -209,14 +208,14 @@ export default function SkillEditor() {
               className="w-full h-10 px-3 rounded-xl border border-line"
             >
               <option value="">—</option>
-              {subjects.map(s => <option key={s.id} value={s.id}>{s.name || s.code}</option>)}
+              {subjects.map(s => <option key={s.id} value={s.id}>{adminText(s.name || s.code)}</option>)}
             </select>
           </div>
         </div>
 
         <div className="grid grid-cols-3 gap-4">
           <div>
-            <label className="block text-sm font-bold mb-1">Difficulty (1–5)</label>
+            <label className="block text-sm font-bold mb-1">{adminText("Difficulty (1–5)")}</label>
             <input
               type="number" min={1} max={5}
               value={form.difficulty}
@@ -233,7 +232,7 @@ export default function SkillEditor() {
             >
               <option value="">—</option>
               {['remember','understand','apply','analyze','evaluate','create'].map(b => (
-                <option key={b} value={b}>{b}</option>
+                <option key={b} value={b}>{adminText(b)}</option>
               ))}
             </select>
           </div>
@@ -250,16 +249,16 @@ export default function SkillEditor() {
       </div>
 
       <div className="bg-white rounded-2xl border border-line p-6 mb-6">
-        <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{t('admin.auto.content_per_language')}</h2>
+        <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{headingLabel(t('admin.auto.content_per_language'))}</h2>
 
         <TranslationsField
-          label="Title *"
+          label={adminText("Title *")}
           fieldKey="title"
           value={form.translations.title}
           onChange={(next) => setForm({ ...form, translations: { ...form.translations, title: next } })}
         />
         <TranslationsField
-          label={t('admin.auto.description')}
+          label={adminText(t('admin.auto.description'))}
           fieldKey="description"
           value={form.translations.description}
           onChange={(next) => setForm({ ...form, translations: { ...form.translations, description: next } })}
@@ -269,8 +268,7 @@ export default function SkillEditor() {
 
       {!isNew && (
         <div className="bg-white rounded-2xl border border-line p-6">
-          <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">
-            Prerequisites ({prereqs.length})
+          <h2 className="text-sm font-bold text-slate uppercase tracking-wide mb-4">{headingLabel(adminText(" Prerequisites ("))}{headingLabel(prereqs.length)})
           </h2>
 
           {prereqs.length > 0 ? (
@@ -288,9 +286,7 @@ export default function SkillEditor() {
                     <button
                       onClick={() => removePrereq(p.id)}
                       className="text-red-600 hover:underline text-sm"
-                    >
-                      Remove
-                    </button>
+                    >{actionLabel(adminText(" Remove "))}</button>
                   </div>
                 </li>
               ))}
@@ -307,24 +303,22 @@ export default function SkillEditor() {
                 onChange={e => setNewPrereq({ ...newPrereq, prerequisite_id: e.target.value })}
                 className="flex-1 h-10 px-3 rounded-xl border border-line text-sm"
               >
-                <option value="">Pick a skill…</option>
+                <option value="">{adminText("Pick a skill…")}</option>
                 {allSkills
                   .filter(s => s.id !== id)
-                  .map(s => <option key={s.id} value={s.id}>{s.title} ({s.code})</option>)}
+                  .map(s => <option key={s.id} value={s.id}>{adminText(s.title)} ({adminText(s.code)})</option>)}
               </select>
               <select
                 value={newPrereq.edge_type}
                 onChange={e => setNewPrereq({ ...newPrereq, edge_type: e.target.value })}
                 className="h-10 px-3 rounded-xl border border-line text-sm"
               >
-                {EDGE_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+                {EDGE_TYPES.map(t => <option key={t.value} value={t.value}>{adminText(t.label)}</option>)}
               </select>
               <button
                 onClick={addPrereq}
                 className="h-10 px-5 rounded-xl bg-sky-600 text-white font-bold hover:bg-sky-700"
-              >
-                Add
-              </button>
+              >{actionLabel(adminText(" Add "))}</button>
             </div>
           </div>
         </div>

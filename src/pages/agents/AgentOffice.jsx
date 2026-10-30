@@ -1,3 +1,7 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
+import {cookieMode,socketAuth} from '../../browserSession';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
 import { Volume2, VolumeX, X, Moon, Radio, FlaskConical, RotateCcw } from 'lucide-react';
@@ -51,6 +55,8 @@ function useSound(enabled) {
 const fmtTime = (t) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
 export default function AgentOffice({ registry, onGoto }) {
+  useAdminText();
+
   const [mode, setMode] = useState('loading'); // loading | live | demo
   const [note, setNote] = useState('');
   const [liveAgents, setLiveAgents] = useState([]); // GET /state agents (health, last_event, budget)
@@ -128,7 +134,8 @@ export default function AgentOffice({ registry, onGoto }) {
     try {
       socket = io(API_ORIGIN, {
         path: '/api/chat/socket',
-        auth: { token: localStorage.getItem('admin_token') },
+        auth: cb=>{socketAuth(localStorage.getItem('admin_token')).then(cb).catch(()=>cb({}));},
+        withCredentials:cookieMode,
         transports: ['websocket', 'polling'],
       });
       socket.on('connect', () => setSocketOn(true));
@@ -190,7 +197,7 @@ export default function AgentOffice({ registry, onGoto }) {
   const day = useMemo(() => (showDay ? summarize(events, agents, dayStart, now) : null), [showDay, events, agents, dayStart, now]);
 
   if (mode === 'loading') {
-    return <div className="p-8 text-slate">Opening the office…</div>;
+    return <div className="p-8 text-slate">{adminText("Opening the office…")}</div>;
   }
 
   const active = agents.length - (counts.offline || 0);
@@ -200,16 +207,14 @@ export default function AgentOffice({ registry, onGoto }) {
       <div className="flex flex-wrap items-center gap-3">
         {mode === 'live' ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 text-xs font-semibold">
-            <Radio size={12} /> Live{socketOn ? '' : ' (polling)'}
+            <Radio size={12} />{adminText(" Live")}{socketOn ? '' : adminText(' (polling)')}
           </span>
         ) : (
           <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 text-xs font-semibold">
-            <FlaskConical size={12} /> Demo
-          </span>
+            <FlaskConical size={12} />{adminText(" Demo ")}</span>
         )}
         {replayAt != null && (
-          <span className="rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 text-xs font-semibold">
-            Replay · {fmtTime(replayAt)}
+          <span className="rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 text-xs font-semibold">{adminText(" Replay · ")}{fmtTime(replayAt)}
           </span>
         )}
         <div className="ms-auto flex flex-wrap items-center gap-2">
@@ -217,51 +222,45 @@ export default function AgentOffice({ registry, onGoto }) {
             value={tier}
             onChange={(e) => setTier(e.target.value)}
             className="rounded-lg border border-line bg-white px-2 py-1.5 text-sm"
-            aria-label="Group"
+            aria-label={adminText("Group")}
           >
-            <option value="">All groups</option>
-            {Object.entries(TIERS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            <option value="">{adminText("All groups")}</option>
+            {Object.entries(TIERS).map(([k, v]) => <option key={k} value={k}>{adminText(v)}</option>)}
           </select>
           <label className="inline-flex items-center gap-1.5 text-sm">
-            <input type="checkbox" checked={onlyActive} onChange={(e) => setOnlyActive(e.target.checked)} /> At work only
-          </label>
+            <input type="checkbox" checked={onlyActive} onChange={(e) => setOnlyActive(e.target.checked)} />{adminText(" At work only ")}</label>
           <select
             value={room}
             onChange={(e) => setRoom(e.target.value)}
             className="rounded-lg border border-line bg-white px-2 py-1.5 text-sm"
-            aria-label="Room"
+            aria-label={adminText("Room")}
           >
-            <option value="">All rooms</option>
-            {rooms.map((r) => <option key={r} value={r}>{r}</option>)}
+            <option value="">{adminText("All rooms")}</option>
+            {rooms.map((r) => <option key={r} value={r}>{adminText(r)}</option>)}
           </select>
           <button
             type="button"
             onClick={() => setSound((s) => !s)}
             className="rounded-lg border border-line bg-white p-2"
-            title={sound ? 'Sound on' : 'Sound off'}
-            aria-label={sound ? 'Turn sound off' : 'Turn sound on'}
+            title={adminText(sound ? 'Sound on' : 'Sound off')}
+            aria-label={adminText(sound ? 'Turn sound off' : 'Turn sound on')}
           >
-            {sound ? <Volume2 size={16} /> : <VolumeX size={16} />}
+            {actionLabel(sound ? <Volume2 size={16} /> : <VolumeX size={16} />)}
           </button>
           <button
             type="button"
             onClick={() => setShowDay(true)}
             className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-medium"
           >
-            <Moon size={14} /> End of day
-          </button>
+            <Moon size={14} />{actionLabel(adminText(" End of day "))}</button>
           {mode === 'live' ? (
-            <button type="button" onClick={() => startDemo('Demo switched on by hand.')} className="rounded-lg border border-line bg-white px-3 py-1.5 text-sm">
-              Demo
-            </button>
+            <button type="button" onClick={() => startDemo('Demo switched on by hand.')} className="rounded-lg border border-line bg-white px-3 py-1.5 text-sm">{actionLabel(adminText(" Demo "))}</button>
           ) : (
             <button
               type="button"
               onClick={() => { setMode('loading'); loadLive().then(() => { setNote(''); setMode('live'); }).catch(() => startDemo('Still no Agent Office API — staying in demo.')); }}
               className="rounded-lg border border-line bg-white px-3 py-1.5 text-sm"
-            >
-              Try live
-            </button>
+            >{actionLabel(adminText(" Try live "))}</button>
           )}
         </div>
       </div>
@@ -270,18 +269,18 @@ export default function AgentOffice({ registry, onGoto }) {
 
       {/* stats */}
       <div className="flex flex-wrap gap-2 text-xs">
-        <Stat label="At work" value={`${active}/${agents.length}`} />
-        <Stat label="Set up" value={`${setupDone}/${agents.length}`} color="#16a34a" />
-        {pausedN > 0 && <Stat label="Paused" value={pausedN} color="#d97706" />}
+        <Stat label={adminText("At work")} value={`${active}/${agents.length}`} />
+        <Stat label={adminText("Set up")} value={`${setupDone}/${agents.length}`} color="#16a34a" />
+        {pausedN > 0 && <Stat label={adminText("Paused")} value={pausedN} color="#d97706" />}
         {['typing', 'reading', 'running', 'waiting', 'blocked', 'helper', 'review', 'shipped', 'idle'].map((s) => (
-          counts[s] ? <Stat key={s} label={STATES[s].label} value={counts[s]} color={STATES[s].color} /> : null
+          counts[s] ? <Stat key={s} label={adminText(STATES[s].label)} value={counts[s]} color={STATES[s].color} /> : null
         ))}
       </div>
 
       {/* feed */}
       <div className="rounded-xl border border-line bg-white px-3 py-2 overflow-x-auto">
         <div className="flex gap-4 whitespace-nowrap text-sm">
-          {feed.length === 0 && <span className="text-slate">No activity yet today.</span>}
+          {feed.length === 0 && <span className="text-slate">{adminText("No activity yet today.")}</span>}
           {feed.map((e) => {
             const a = byName[e.agent];
             return (
@@ -318,13 +317,12 @@ export default function AgentOffice({ registry, onGoto }) {
                 setReplayAt(v >= now - 60_000 ? null : v);
               }}
               className="flex-1 accent-teal-700"
-              aria-label="Replay the day"
+              aria-label={adminText("Replay the day")}
             />
-            <span className="text-xs text-slate w-12 text-end">now</span>
+            <span className="text-xs text-slate w-12 text-end">{adminText("now")}</span>
             {replayAt != null && (
               <button type="button" onClick={() => setReplayAt(null)} className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700">
-                <RotateCcw size={12} /> Live
-              </button>
+                <RotateCcw size={12} />{actionLabel(adminText(" Live "))}</button>
             )}
           </div>
           <Legend />
@@ -338,30 +336,30 @@ export default function AgentOffice({ registry, onGoto }) {
                 <div className="font-semibold">{sel.title}</div>
                 <div className="text-xs text-slate">{sel.room} · <code dir="ltr">{sel.agent}</code></div>
               </div>
-              <button type="button" onClick={() => setSelected(null)} aria-label="Close" className="p-1 text-slate"><X size={16} /></button>
+              <button type="button" onClick={() => setSelected(null)} aria-label={adminText("Close")} className="p-1 text-slate"><X size={16} /></button>
             </div>
             <div className="flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full" style={{ background: sel.paused ? '#d97706' : STATES[effectiveState(sel)].color }} />
-              <span className="font-medium">{sel.paused ? 'Paused' : STATES[effectiveState(sel)].label}</span>
-              <span className="ms-auto text-xs text-slate" title={CLASS_HELP[sel.klass]}>Class {sel.klass}</span>
+              <span className="font-medium">{sel.paused ? adminText('Paused') : STATES[effectiveState(sel)].label}</span>
+              <span className="ms-auto text-xs text-slate" title={adminText(CLASS_HELP[sel.klass])}>{adminText("Class ")}{sel.klass}</span>
             </div>
             {sel.budget && (
               <div className="space-y-1 text-sm">
-                <div className="flex items-center justify-between"><span className="text-slate text-xs">Tasks today</span><Bar value={sel.budget.tasks_used} max={sel.budget.tasks_cap} over={sel.budget.tasks_used > sel.budget.tasks_cap} /></div>
-                <div className="flex items-center justify-between"><span className="text-slate text-xs">Setup</span><Bar value={stageOf(sel.setup).done} max={stageOf(sel.setup).total} color="#d97706" label={stageOf(sel.setup).label} /></div>
-                <div className="flex items-center justify-between"><span className="text-slate text-xs">Account</span><span className="text-xs">{sel.github_login || 'not created'}</span></div>
+                <div className="flex items-center justify-between"><span className="text-slate text-xs">{adminText("Tasks today")}</span><Bar value={sel.budget.tasks_used} max={sel.budget.tasks_cap} over={sel.budget.tasks_used > sel.budget.tasks_cap} /></div>
+                <div className="flex items-center justify-between"><span className="text-slate text-xs">{adminText("Setup")}</span><Bar value={stageOf(sel.setup).done} max={stageOf(sel.setup).total} color="#d97706" label={adminText(stageOf(sel.setup).label)} /></div>
+                <div className="flex items-center justify-between"><span className="text-slate text-xs">{adminText("Account")}</span><span className="text-xs">{sel.github_login || adminText('not created')}</span></div>
               </div>
             )}
             {onGoto && (
               <div className="flex flex-wrap gap-1.5">
-                <button type="button" onClick={() => onGoto('roster', sel.agent)} className="rounded-lg border border-line px-2 py-1 text-xs font-medium hover:bg-stone-50">Details</button>
-                <button type="button" onClick={() => onGoto('tasks', sel.agent)} className="rounded-lg border border-line px-2 py-1 text-xs font-medium hover:bg-stone-50">New task</button>
-                <button type="button" onClick={() => onGoto('prompts', sel.agent)} className="rounded-lg border border-line px-2 py-1 text-xs font-medium hover:bg-stone-50">Prompts</button>
-                {sel.prompt && <CopyButton text={sel.prompt} label="Copy prompt" className="!px-2 !py-1 !text-xs" />}
+                <button type="button" onClick={() => onGoto('roster', sel.agent)} className="rounded-lg border border-line px-2 py-1 text-xs font-medium hover:bg-stone-50">{actionLabel(adminText("Details"))}</button>
+                <button type="button" onClick={() => onGoto('tasks', sel.agent)} className="rounded-lg border border-line px-2 py-1 text-xs font-medium hover:bg-stone-50">{actionLabel(adminText("New task"))}</button>
+                <button type="button" onClick={() => onGoto('prompts', sel.agent)} className="rounded-lg border border-line px-2 py-1 text-xs font-medium hover:bg-stone-50">{actionLabel(adminText("Prompts"))}</button>
+                {sel.prompt && <CopyButton text={adminText(sel.prompt)} label={adminText("Copy prompt")} className="!px-2 !py-1 !text-xs" />}
               </div>
             )}
             <div className="text-sm">
-              <div className="text-slate text-xs mb-0.5">Last</div>
+              <div className="text-slate text-xs mb-0.5">{adminText("Last")}</div>
               {sel.last_event ? (
                 <div>
                   {describe(sel.last_event)} <span className="text-slate text-xs">· {ago(sel.last_event.created_at, t)}</span>
@@ -369,25 +367,25 @@ export default function AgentOffice({ registry, onGoto }) {
                     <div className="text-xs text-slate mt-0.5">{sel.last_event.repo}{sel.last_event.branch ? ` @ ${sel.last_event.branch}` : ''}</div>
                   )}
                 </div>
-              ) : <div className="text-slate">Nothing yet.</div>}
+              ) : <div className="text-slate">{adminText("Nothing yet.")}</div>}
             </div>
             <div className="grid grid-cols-3 gap-2 text-center">
-              <Mini label="Events" value={sel.today.events} />
-              <Mini label="PRs" value={sel.today.prs} />
-              <Mini label="Shipped" value={sel.today.shipped} />
+              <Mini label={adminText("Events")} value={sel.today.events} />
+              <Mini label={adminText("PRs")} value={sel.today.prs} />
+              <Mini label={adminText("Shipped")} value={sel.today.shipped} />
             </div>
             {sel.feature && (
               <div className="text-sm">
-                <div className="text-slate text-xs mb-0.5">Health ({sel.feature}, from FEATURES.md)</div>
+                <div className="text-slate text-xs mb-0.5">{adminText("Health (")}{sel.feature}{adminText(", from FEATURES.md)")}</div>
                 {sel.health
                   ? <div>🔴 {sel.health.red} · 🟠 {sel.health.orange} · 🟡 {sel.health.yellow}</div>
-                  : <div className="text-slate">No health report yet.</div>}
+                  : <div className="text-slate">{adminText("No health report yet.")}</div>}
               </div>
             )}
             <div>
-              <div className="text-slate text-xs mb-1">Recent</div>
+              <div className="text-slate text-xs mb-1">{adminText("Recent")}</div>
               <ul className="space-y-1 text-sm max-h-64 overflow-y-auto">
-                {selEvents.length === 0 && <li className="text-slate">No events today.</li>}
+                {selEvents.length === 0 && <li className="text-slate">{adminText("No events today.")}</li>}
                 {selEvents.map((e) => (
                   <li key={`${e.id}-${e.created_at}`} className="flex gap-2">
                     <span className="text-xs text-slate w-11 shrink-0">{fmtTime(e.created_at)}</span>
@@ -404,40 +402,40 @@ export default function AgentOffice({ registry, onGoto }) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setShowDay(false)}>
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-semibold">🌙 End of day · {new Date(now).toLocaleDateString()}</h2>
-              <button type="button" onClick={() => setShowDay(false)} aria-label="Close" className="p-1 text-slate"><X size={18} /></button>
+              <PageTitle as="h2" className="text-xl font-semibold">{headingLabel(adminText("🌙 End of day · "))}{headingLabel(new Date(now).toLocaleDateString())}</PageTitle>
+              <button type="button" onClick={() => setShowDay(false)} aria-label={adminText("Close")} className="p-1 text-slate"><X size={18} /></button>
             </div>
             <div className="grid grid-cols-3 gap-2 text-center mb-4">
-              <Mini label="Agents at work" value={day.active} />
-              <Mini label="Events" value={day.events} />
-              <Mini label="Files edited" value={day.files} />
-              <Mini label="PRs opened" value={day.prsOpened} />
-              <Mini label="Shipped" value={day.shipped} />
-              <Mini label="Blocked" value={day.blocked} />
+              <Mini label={adminText("Agents at work")} value={day.active} />
+              <Mini label={adminText("Events")} value={day.events} />
+              <Mini label={adminText("Files edited")} value={day.files} />
+              <Mini label={adminText("PRs opened")} value={day.prsOpened} />
+              <Mini label={adminText("Shipped")} value={day.shipped} />
+              <Mini label={adminText("Blocked")} value={day.blocked} />
             </div>
             {day.top.length > 0 && (
               <div className="mb-3">
-                <div className="text-xs text-slate mb-1">Busiest</div>
+                <div className="text-xs text-slate mb-1">{adminText("Busiest")}</div>
                 {day.top.map(({ agent, n }) => (
-                  <div key={agent.agent} className="text-sm">{agent.emoji} {agent.title} — {n} events</div>
+                  <div key={agent.agent} className="text-sm">{agent.emoji} {agent.title} — {n}{adminText(" events")}</div>
                 ))}
               </div>
             )}
             {day.shippedList.length > 0 && (
               <div className="mb-3">
-                <div className="text-xs text-slate mb-1">Shipped</div>
+                <div className="text-xs text-slate mb-1">{adminText("Shipped")}</div>
                 {day.shippedList.slice(-6).map((e) => (
-                  <div key={`${e.id}-${e.created_at}`} className="text-sm">🚀 {byName[e.agent]?.emoji} PR #{e.pr_number} {e.repo ? `in ${e.repo}` : ''}</div>
+                  <div key={`${e.id}-${e.created_at}`} className="text-sm">🚀 {byName[e.agent]?.emoji}{adminText(" PR #")}{e.pr_number} {e.repo ? `${adminText("in ")}${e.repo}` : ''}</div>
                 ))}
               </div>
             )}
             {day.blockedAgents.length > 0 && (
               <div className="mb-3">
-                <div className="text-xs text-slate mb-1">Were blocked today</div>
+                <div className="text-xs text-slate mb-1">{adminText("Were blocked today")}</div>
                 <div className="text-sm">{day.blockedAgents.map((a) => `${a.emoji} ${a.title}`).join(', ')}</div>
               </div>
             )}
-            <div className="text-xs text-slate">{day.waits} times an agent waited for you · {day.helpers} helpers called</div>
+            <div className="text-xs text-slate">{day.waits}{adminText(" times an agent waited for you · ")}{day.helpers}{adminText(" helpers called")}</div>
           </div>
         </div>
       )}
@@ -446,30 +444,36 @@ export default function AgentOffice({ registry, onGoto }) {
 }
 
 function Stat({ label, value, color }) {
+  useAdminText();
+
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-2.5 py-1">
       {color && <span className="h-2 w-2 rounded-full" style={{ background: color }} />}
-      <span className="text-slate">{label}</span>
+      <span className="text-slate">{adminText(label)}</span>
       <span className="font-semibold">{value}</span>
     </span>
   );
 }
 
 function Mini({ label, value }) {
+  useAdminText();
+
   return (
     <div className="rounded-lg bg-stone-50 border border-line py-2">
       <div className="text-lg font-bold">{value}</div>
-      <div className="text-[11px] text-slate">{label}</div>
+      <div className="text-[11px] text-slate">{adminText(label)}</div>
     </div>
   );
 }
 
 function Legend() {
+  useAdminText();
+
   return (
     <div className="flex flex-wrap gap-x-4 gap-y-1 px-2 pt-2 pb-1 text-[11px] text-slate">
-      <span>⌨️ typing</span><span>📖 reading</span><span>🏃 running a command</span><span>❓ waiting for you</span>
-      <span>❗ blocked</span><span>👾 helper</span><span>PR in review</span><span>🎉 shipped</span><span>💤 idle</span>
-      <span>💡 lamp = feature health (red 🔴 / orange 🟠 / green / grey = no report)</span>
+      <span>{adminText("⌨️ typing")}</span><span>{adminText("📖 reading")}</span><span>{adminText("🏃 running a command")}</span><span>{adminText("❓ waiting for you")}</span>
+      <span>{adminText("❗ blocked")}</span><span>{adminText("👾 helper")}</span><span>{adminText("PR in review")}</span><span>{adminText("🎉 shipped")}</span><span>{adminText("💤 idle")}</span>
+      <span>{adminText("💡 lamp = feature health (red 🔴 / orange 🟠 / green / grey = no report)")}</span>
     </div>
   );
 }

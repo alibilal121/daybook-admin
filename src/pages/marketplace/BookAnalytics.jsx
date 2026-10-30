@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useParams, Link } from 'react-router-dom';
@@ -16,19 +19,23 @@ const RANGE_OPTIONS = [
 ];
 
 function StatCard({ icon: Icon, label, value, sub, color }) {
+  useAdminText();
+
   return (
     <div className="bg-white rounded-xl border border-zinc-200 p-4">
       <div className="flex items-center gap-2 mb-2">
         <Icon size={16} className={color.split(' ')[1]} />
-        <div className="text-[11px] font-semibold tracking-wider uppercase text-zinc-500">{label}</div>
+        <div className="text-[11px] font-semibold tracking-wider uppercase text-zinc-500">{adminText(label)}</div>
       </div>
       <div className="text-2xl font-bold tracking-tight tabular-nums">{value}</div>
-      {sub && <div className="text-xs text-zinc-500 mt-0.5">{sub}</div>}
+      {sub && <div className="text-xs text-zinc-500 mt-0.5">{adminText(sub)}</div>}
     </div>
   );
 }
 
 export default function BookAnalytics() {
+  useAdminText();
+
   const { t } = useLocale();
   const { id } = useParams();
   const [data, setData] = useState(null);
@@ -37,13 +44,13 @@ export default function BookAnalytics() {
 
   useEffect(() => {
     setLoading(true);
-    getBookAnalytics(id, days).then(setData).catch(() => { toast.error('Failed'); setData(null); }).finally(() => setLoading(false));
+    getBookAnalytics(id, days).then(setData).catch(() => { toast.error(adminText('Failed')); setData(null); }).finally(() => setLoading(false));
   }, [id, days]);
 
-  if (loading) return <div className="p-8 text-zinc-400">Loading…</div>;
+  if (loading) return <div className="p-8 text-zinc-400">{adminText("Loading…")}</div>;
   if (!data) return (
     <div className="p-8">
-      <Link to="/marketplace/analytics" className="text-sm text-zinc-500 hover:text-zinc-900 inline-flex items-center gap-1"><ArrowLeft size={14}/> Analytics</Link>
+      <Link to="/marketplace/analytics" className="text-sm text-zinc-500 hover:text-zinc-900 inline-flex items-center gap-1"><ArrowLeft size={14}/>{adminText(" Analytics")}</Link>
       <div className="mt-6 text-rose-600">{t('admin.auto.book_not_found_or_not_yours')}</div>
     </div>
   );
@@ -72,15 +79,14 @@ export default function BookAnalytics() {
   return (
     <div>
       <Link to="/marketplace/analytics" className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900 mb-4">
-        <ArrowLeft size={14} /> Analytics
-      </Link>
+        <ArrowLeft size={14} />{adminText(" Analytics ")}</Link>
 
       <div className="flex items-start gap-4 mb-6">
         <div className="w-16 h-24 rounded-lg bg-gradient-to-br from-emerald-50 to-sky-50 border border-zinc-200 flex items-center justify-center text-3xl shrink-0 overflow-hidden">
           {data.book.cover_url ? <img src={data.book.cover_url} alt="" className="w-full h-full object-cover" /> : '📚'}
         </div>
         <div className="min-w-0 flex-1">
-          <h2 className="text-2xl font-extrabold tracking-tight">{data.book.title_ar || data.book.title_en}</h2>
+          <PageTitle contextual as="h2" className="text-2xl font-extrabold tracking-tight">{headingLabel(data.book.title_ar || data.book.title_en)}</PageTitle>
           {data.book.title_en && data.book.title_ar && <div className="text-zinc-500">{data.book.title_en}</div>}
           <div className="mt-2 flex items-center gap-3 text-xs">
             <span className={`inline-block px-2 py-0.5 rounded-full border ${
@@ -88,8 +94,8 @@ export default function BookAnalytics() {
               data.book.status === 'pending' ? 'border-amber-200 bg-amber-50 text-amber-900' :
               data.book.status === 'rejected' ? 'border-rose-200 bg-rose-50 text-rose-800' :
               'border-zinc-200 bg-zinc-50 text-zinc-600'
-            }`}>{data.book.status}</span>
-            <span className="text-zinc-500">{data.book.is_free ? 'Free' : `${Number(data.book.price).toLocaleString()} ${data.book.currency}`}</span>
+            }`}>{adminText(data.book.status)}</span>
+            <span className="text-zinc-500">{data.book.is_free ? adminText('Free') : Number(data.book.price) <= 0 ? adminText('Pro-only') : `${Number(data.book.price).toLocaleString()} ${data.book.currency}`}</span>
           </div>
         </div>
         <Link to={`/marketplace/books/${id}/edit`} className="text-xs px-3 py-2 rounded-lg border hover:bg-zinc-50">{t('admin.auto.edit_book')}</Link>
@@ -97,11 +103,11 @@ export default function BookAnalytics() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-8">
-        <StatCard icon={Eye} label={t('admin.auto.views')} value={data.views_total} color="bg-violet-50 text-violet-600" />
-        <StatCard icon={ShoppingBag} label={t('admin.auto.sales')} value={data.purchase_count} color="bg-sky-50 text-sky-600" />
-        <StatCard icon={DollarSign} label={t('admin.auto.net_earned')} value={Number(data.earned.net).toLocaleString()} sub={`${Number(data.earned.gross).toLocaleString()} gross`} color="bg-emerald-50 text-emerald-600" />
-        <StatCard icon={Star} label={t('admin.auto.rating')} value={Number(data.rating_avg).toFixed(2)} sub={`${data.rating_count} reviews`} color="bg-amber-50 text-amber-600" />
-        <StatCard icon={Heart} label={t('admin.auto.wishlisted')} value={data.wishlist_count} color="bg-rose-50 text-rose-600" />
+        <StatCard icon={Eye} label={adminText(t('admin.auto.views'))} value={data.views_total} color="bg-violet-50 text-violet-600" />
+        <StatCard icon={ShoppingBag} label={adminText(t('admin.auto.sales'))} value={data.purchase_count} color="bg-sky-50 text-sky-600" />
+        <StatCard icon={DollarSign} label={adminText(t('admin.auto.net_earned'))} value={Number(data.earned.net).toLocaleString()} sub={adminText(`${Number(data.earned.gross).toLocaleString()} gross`)} color="bg-emerald-50 text-emerald-600" />
+        <StatCard icon={Star} label={adminText(t('admin.auto.rating'))} value={Number(data.rating_avg).toFixed(2)} sub={adminText(`${data.rating_count} reviews`)} color="bg-amber-50 text-amber-600" />
+        <StatCard icon={Heart} label={adminText(t('admin.auto.wishlisted'))} value={data.wishlist_count} color="bg-rose-50 text-rose-600" />
       </div>
 
       {/* Range */}
@@ -111,14 +117,14 @@ export default function BookAnalytics() {
             className={`px-3 py-1.5 rounded-lg text-sm border transition ${
               days === r.id ? 'bg-blue-600 text-white border-blue-600' : 'bg-white border-zinc-200 hover:border-zinc-300'
             }`}>
-            {r.label}
+            {actionLabel(adminText(r.label))}
           </button>
         ))}
       </div>
 
       {/* Views chart */}
       <div className="bg-white rounded-xl border border-zinc-200 p-5 mb-6">
-        <h3 className="font-semibold mb-4">Views — last {days} days</h3>
+        <h3 className="font-semibold mb-4">{adminText("Views — last ")}{days}{adminText(" days")}</h3>
         {filled.every(d => d.views === 0) ? (
           <div className="text-sm text-zinc-400 py-12 text-center">{t('admin.auto.no_views_yet')}</div>
         ) : (
@@ -139,7 +145,7 @@ export default function BookAnalytics() {
       {/* Sales + rating breakdown side by side */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white rounded-xl border border-zinc-200 p-5">
-          <h3 className="font-semibold mb-4">Sales — last {days} days</h3>
+          <h3 className="font-semibold mb-4">{adminText("Sales — last ")}{days}{adminText(" days")}</h3>
           {filled.every(d => d.orders === 0) ? (
             <div className="text-sm text-zinc-400 py-12 text-center">{t('admin.auto.no_sales_yet')}</div>
           ) : (

@@ -1,3 +1,6 @@
+import PageTitle from "../../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../../components/ui/labels";
+import { adminText, useAdminText } from "../../../i18n/adminText";
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -24,6 +27,8 @@ const EMPTY = {
 };
 
 export default function QuestsAdmin() {
+  useAdminText();
+
   const { t } = useLocale();
   const [quests, setQuests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -33,7 +38,7 @@ export default function QuestsAdmin() {
 
   const load = async () => {
     try { setQuests(await adventureApi.listQuests()); }
-    catch (e) { toast.error(e.response?.data?.error || 'Failed to load'); }
+    catch (e) { toast.error(adminText(e.response?.data?.error || 'Failed to load')); }
     finally { setLoading(false); }
   };
 
@@ -51,16 +56,16 @@ export default function QuestsAdmin() {
       const f = editing.form;
       if (editing.isNew) await adventureApi.createQuest(f);
       else               await adventureApi.updateQuest(f.id, f);
-      toast.success(editing.isNew ? 'Quest created' : 'Quest updated');
+      toast.success(adminText(editing.isNew ? 'Quest created' : 'Quest updated'));
       setEditing(null);
       load();
-    } catch (e) { toast.error(e.response?.data?.error || 'Failed'); }
+    } catch (e) { toast.error(adminText(e.response?.data?.error || 'Failed')); }
   };
 
   const remove = async (id) => {
-    if (!confirm(`Delete ${id}?`)) return;
-    try { await adventureApi.deleteQuest(id); toast.success('Deleted'); load(); }
-    catch { toast.error('Failed'); }
+    if (!confirm(adminText(`Delete ${id}?`))) return;
+    try { await adventureApi.deleteQuest(id); toast.success(adminText('Deleted')); load(); }
+    catch { toast.error(adminText('Failed')); }
   };
 
   const setF = (patch) => setEditing(ed => ({ ...ed, form: { ...ed.form, ...patch } }));
@@ -75,18 +80,14 @@ export default function QuestsAdmin() {
 
   return (
     <div>
-      <div className="text-sm text-slate mb-4">
-        <Link to="/adventure" className="hover:text-blue-600">{t('admin.auto.adventure')}</Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">{t('admin.auto.quests')}</span>
-      </div>
+      
 
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.adventure_quests')}<span className="ml-3 text-sm font-normal text-slate">({quests.length} total)</span>
-        </h2>
+        <PageTitle as="h2" className="text-2xl font-extrabold tracking-tight">{headingLabel(t('admin.auto.adventure_quests'))}<span className="ml-3 text-sm font-normal text-slate">({quests.length}{adminText(" total)")}</span>
+        </PageTitle>
         <div className="flex gap-2">
           <input
-            placeholder="Filter by chain group…"
+            placeholder={adminText("Filter by chain group…")}
             value={filter}
             onChange={e => setFilter(e.target.value)}
             className="px-3 py-2 border rounded-lg text-sm"
@@ -94,39 +95,37 @@ export default function QuestsAdmin() {
           <button
             onClick={() => setEditing({ isNew: true, form: { ...EMPTY } })}
             className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
-          >
-            + New Quest
-          </button>
+          >{actionLabel(adminText(" + New Quest "))}</button>
         </div>
       </div>
 
       {editing && (
         <div className="bg-white rounded-2xl border border-line p-6 mb-6">
-          <h3 className="font-semibold mb-4">{editing.isNew ? 'Create Quest' : 'Edit Quest'}</h3>
+          <h3 className="font-semibold mb-4">{editing.isNew ? adminText('Create Quest') : adminText('Edit Quest')}</h3>
           <form onSubmit={save} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <input required placeholder={t('admin.auto.id_e_g_q_babylon_visitor')} value={editing.form.id}
+            <input required placeholder={adminText(t('admin.auto.id_e_g_q_babylon_visitor'))} value={editing.form.id}
               disabled={!editing.isNew}
               onChange={e => setF({ id: e.target.value })}
               className="px-3 py-2 border rounded-lg disabled:bg-zinc-100" />
-            <input required placeholder="Code (e.g. babylon_visitor)" value={editing.form.code}
+            <input required placeholder={adminText("Code (e.g. babylon_visitor)")} value={editing.form.code}
               onChange={e => setF({ code: e.target.value })}
               className="px-3 py-2 border rounded-lg" />
-            <input required placeholder={t('admin.auto.title_english')} value={editing.form.title_en}
+            <input required placeholder={adminText(t('admin.auto.title_english'))} value={editing.form.title_en}
               onChange={e => setF({ title_en: e.target.value })}
               className="px-3 py-2 border rounded-lg" />
-            <input placeholder={t('admin.auto.title_arabic')} value={editing.form.title_ar}
+            <input placeholder={adminText(t('admin.auto.title_arabic'))} value={editing.form.title_ar}
               onChange={e => setF({ title_ar: e.target.value })}
               className="px-3 py-2 border rounded-lg" dir="rtl" />
-            <textarea placeholder={t('admin.auto.description_arabic')} value={editing.form.description_ar}
+            <textarea placeholder={adminText(t('admin.auto.description_arabic'))} value={editing.form.description_ar}
               onChange={e => setF({ description_ar: e.target.value })}
               className="px-3 py-2 border rounded-lg md:col-span-2" rows={2} dir="rtl" />
-            <input placeholder={t('admin.auto.location_id_e_g_loc_babylon')} value={editing.form.location_id}
+            <input placeholder={adminText(t('admin.auto.location_id_e_g_loc_babylon'))} value={editing.form.location_id}
               onChange={e => setF({ location_id: e.target.value })}
               className="px-3 py-2 border rounded-lg" />
             <select value={editing.form.requirement_json.type}
               onChange={e => setReq({ type: e.target.value })}
               className="px-3 py-2 border rounded-lg">
-              {REQ_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+              {REQ_TYPES.map(t => <option key={t.value} value={t.value}>{adminText(t.label)}</option>)}
             </select>
             {editing.form.requirement_json.type === 'complete_gates_in_book' && (
               <>
@@ -135,70 +134,70 @@ export default function QuestsAdmin() {
                   onChange={e => setReq({ book_id: e.target.value })}
                   className="px-3 py-2 border rounded-lg md:col-span-2"
                 >
-                  <option value="">— Select book —</option>
+                  <option value="">{adminText("— Select book —")}</option>
                   {books.map(b => (
-                    <option key={b.id} value={b.id}>{b.title_ar || b.title_en || b.id}</option>
+                    <option key={b.id} value={b.id}>{adminText(b.title_ar || b.title_en || b.id)}</option>
                   ))}
                 </select>
-                <input type="number" placeholder={t('admin.auto.how_many_gates_to_pass')} min="1"
+                <input type="number" placeholder={adminText(t('admin.auto.how_many_gates_to_pass'))} min="1"
                   value={editing.form.requirement_json.count || 1}
                   onChange={e => setReq({ count: +e.target.value })}
                   className="px-3 py-2 border rounded-lg" />
               </>
             )}
             {editing.form.requirement_json.type === 'complete_gates' && (
-              <input type="number" placeholder={t('admin.auto.how_many_gates_to_pass_any_book')} min="1"
+              <input type="number" placeholder={adminText(t('admin.auto.how_many_gates_to_pass_any_book'))} min="1"
                 value={editing.form.requirement_json.count || 1}
                 onChange={e => setReq({ count: +e.target.value })}
                 className="px-3 py-2 border rounded-lg" />
             )}
             {editing.form.requirement_json.type === 'unlock_location' && (
-              <input placeholder="Required location_id" value={editing.form.requirement_json.location_id || ''}
+              <input placeholder={adminText("Required location_id")} value={editing.form.requirement_json.location_id || ''}
                 onChange={e => setReq({ location_id: e.target.value })}
                 className="px-3 py-2 border rounded-lg" />
             )}
             {['complete_lessons_in_location','complete_lessons','earn_xp'].includes(editing.form.requirement_json.type) && (
-              <input type="number" placeholder={t('admin.auto.count')} value={editing.form.requirement_json.count || ''}
+              <input type="number" placeholder={adminText(t('admin.auto.count'))} value={editing.form.requirement_json.count || ''}
                 onChange={e => setReq({ count: +e.target.value })}
                 className="px-3 py-2 border rounded-lg" />
             )}
-            <input type="number" placeholder={t('admin.auto.reward_xp')} value={editing.form.reward_xp}
+            <input type="number" placeholder={adminText(t('admin.auto.reward_xp'))} value={editing.form.reward_xp}
               onChange={e => setF({ reward_xp: +e.target.value })}
               className="px-3 py-2 border rounded-lg" />
-            <input type="number" placeholder={t('admin.auto.reward_gems')} value={editing.form.reward_gems}
+            <input type="number" placeholder={adminText(t('admin.auto.reward_gems'))} value={editing.form.reward_gems}
               onChange={e => setF({ reward_gems: +e.target.value })}
               className="px-3 py-2 border rounded-lg" />
-            <input placeholder={t('admin.auto.reward_item_id_optional')} value={editing.form.reward_item_id}
+            <input placeholder={adminText(t('admin.auto.reward_item_id_optional'))} value={editing.form.reward_item_id}
               onChange={e => setF({ reward_item_id: e.target.value })}
               className="px-3 py-2 border rounded-lg" />
-            <input placeholder="Chain group (main, tutorial, …)" value={editing.form.chain_group}
+            <input placeholder={adminText("Chain group (main, tutorial, …)")} value={editing.form.chain_group}
               onChange={e => setF({ chain_group: e.target.value })}
               className="px-3 py-2 border rounded-lg" />
-            <input type="number" placeholder={t('admin.auto.chain_order')} value={editing.form.chain_order}
+            <input type="number" placeholder={adminText(t('admin.auto.chain_order'))} value={editing.form.chain_order}
               onChange={e => setF({ chain_order: +e.target.value })}
               className="px-3 py-2 border rounded-lg" />
             <select value={editing.form.status}
               onChange={e => setF({ status: e.target.value })}
               className="px-3 py-2 border rounded-lg">
-              {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
+              {STATUSES.map(s => <option key={s} value={s}>{adminText(s)}</option>)}
             </select>
             <div className="md:col-span-2 flex gap-2">
               <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
-                {editing.isNew ? 'Create' : 'Save'}
+                {actionLabel(editing.isNew ? adminText('Create') : adminText('Save'))}
               </button>
               <button type="button" onClick={() => setEditing(null)}
-                className="px-4 py-2 rounded-lg bg-zinc-100 hover:bg-gray-200">{t('admin.auto.cancel')}</button>
+                className="px-4 py-2 rounded-lg bg-zinc-100 hover:bg-gray-200">{actionLabel(t('admin.auto.cancel'))}</button>
             </div>
           </form>
         </div>
       )}
 
-      {loading ? <div>Loading…</div> : (
+      {loading ? <div>{adminText("Loading…")}</div> : (
         <div className="bg-white rounded-2xl border border-line overflow-hidden">
           <table className="w-full text-sm">
             <thead className="bg-zinc-50 text-slate text-start">
               <tr>
-                <th className="px-4 py-3">ID</th>
+                <th className="px-4 py-3">{adminText("ID")}</th>
                 <th className="px-4 py-3">{t('admin.auto.title_en')}</th>
                 <th className="px-4 py-3">{t('admin.auto.title_ar')}</th>
                 <th className="px-4 py-3">{t('admin.auto.chain')}</th>
@@ -217,7 +216,7 @@ export default function QuestsAdmin() {
                     {q.chain_group} #{q.chain_order}
                   </td>
                   <td className="px-4 py-3 text-end">
-                    <span className="text-purple-700">+{q.reward_xp} XP</span>
+                    <span className="text-purple-700">+{q.reward_xp}{adminText(" XP")}</span>
                     <span className="ml-2 text-blue-700">+{q.reward_gems} 💎</span>
                   </td>
                   <td className="px-4 py-3">
@@ -225,13 +224,13 @@ export default function QuestsAdmin() {
                       q.status === 'published' ? 'bg-green-100 text-green-800'
                       : q.status === 'archived' ? 'bg-zinc-100 text-slate'
                       : 'bg-amber-100 text-amber-800'
-                    }`}>{q.status}</span>
+                    }`}>{adminText(q.status)}</span>
                   </td>
                   <td className="px-4 py-3 text-end">
                     <button onClick={() => setEditing({ isNew: false, form: { ...q } })}
-                      className="text-blue-600 hover:underline text-xs mr-3">{t('admin.auto.edit')}</button>
+                      className="text-blue-600 hover:underline text-xs mr-3">{actionLabel(t('admin.auto.edit'))}</button>
                     <button onClick={() => remove(q.id)}
-                      className="text-red-600 hover:underline text-xs">{t('admin.auto.delete')}</button>
+                      className="text-red-600 hover:underline text-xs">{actionLabel(t('admin.auto.delete'))}</button>
                   </td>
                 </tr>
               ))}

@@ -282,3 +282,42 @@
   .lesson-custom-scope .ph-hero.ph-hero-split .ph-title { font-size: 2.2rem; }
   .lesson-custom-scope .ph-hero.ph-hero-split .ph-sub   { font-size: 1.1rem; }
 }
+
+
+/* ═══════════════════════════════════════════════════════════════
+   STYLE PRESET: islamic-gold  (deep emerald + gold + parchment)
+   ═══════════════════════════════════════════════════════════════ */
+.lesson-custom-scope [data-style="islamic-gold"]{--ink:#0B2A22;--muted:#5B4B36;--teal:#0B3D2E;--teald:#082A1F;--mint:#C9A961;--amber:#E4C878;--amberd:#8B6F2E;--violet:#7A5A38;--paper:#FBF6E9;--card:#FFFFFF;--line:#E5D4A3;font-family:"Amiri","Noto Naskh Arabic","IBM Plex Arabic",Tahoma,Arial,sans-serif;background:var(--paper);color:var(--ink);font-size:18px;line-height:2;direction:rtl}
+.lesson-custom-scope [data-style="islamic-gold"] .ph-hero{background:radial-gradient(ellipse at 20% 10%,rgba(232,196,106,.32),transparent 45%),radial-gradient(ellipse at 85% 90%,rgba(139,111,46,.28),transparent 45%),linear-gradient(140deg,#0B2A22 0%,#0B3D2E 55%,#145A3A 100%);border-radius:1.5rem;padding:2.4rem 1.6rem 2rem}
+.lesson-custom-scope [data-style="islamic-gold"] .ph-title{font-size:2.6rem;font-weight:700;color:#F8E7B0;line-height:1.4;text-shadow:0 2px 22px rgba(0,0,0,.4)}
+.lesson-custom-scope [data-style="islamic-gold"] .ph-sub{font-size:1.15rem;color:#E8C46A;max-width:32rem;margin:0 auto .9rem}
+.lesson-custom-scope [data-style="islamic-gold"] .ph-badge{background:rgba(232,196,106,.18);border:1px solid rgba(232,196,106,.55);color:#F8E7B0;font-size:.82rem;padding:.3rem 1rem}
+.lesson-custom-scope [data-style="islamic-gold"] .ph-meta span{background:rgba(232,196,106,.12);border:1px solid rgba(232,196,106,.35);color:#F8E7B0;border-radius:.6rem;padding:.3rem .9rem}
+.lesson-custom-scope [data-style="islamic-gold"] .ph-objectives,.lesson-custom-scope [data-style="islamic-gold"] .ph-slot{background:var(--card);border:1px solid var(--line);border-radius:.9rem;padding:1.15rem 1.3rem;margin:1rem 0;box-shadow:0 2px 14px rgba(11,61,46,.05)}
+.lesson-custom-scope [data-style="islamic-gold"] .ph-eyebrow{color:#8B6F2E;font-size:.9rem;font-weight:700;letter-spacing:.3px}
+.lesson-custom-scope [data-style="islamic-gold"] .ph-obj li::before{background:radial-gradient(circle at 35% 30%,#F8E7B0,#C9A961)}
+.lesson-custom-scope [data-style="islamic-gold"] .ph-slot p{font-size:1.08rem;line-height:2.05;color:var(--ink);white-space:pre-wrap}
+.lesson-custom-scope [data-style="islamic-gold"] .ph-num{background:linear-gradient(135deg,#8B6F2E,#0B3D2E);border-radius:.85rem;color:#F8E7B0}
+.lesson-custom-scope [data-style="islamic-gold"] .ph-h2{font-size:1.5rem;font-weight:700;color:var(--teal);line-height:1.6}
+.lesson-custom-scope [data-style="islamic-gold"] .ph-tag.book{background:rgba(11,61,46,.12);color:#0B3D2E}
+.lesson-custom-scope [data-style="islamic-gold"] .ph-tag.extra{background:rgba(201,169,97,.22);color:#8B6F2E}
+.lesson-custom-scope [data-style="islamic-gold"] .lab{background:var(--card);border:1px solid var(--line);border-radius:.9rem;padding:1.15rem 1.3rem;margin:1rem 0}
+.lesson-custom-scope [data-style="islamic-gold"] .lab-head{color:#8B6F2E}
+.lesson-custom-scope [data-style="islamic-gold"] .lab-q{color:var(--ink);font-weight:600}
+.lesson-custom-scope [data-style="islamic-gold"] .ph-det{background:var(--card);border:1px solid var(--line);border-radius:.8rem;overflow:hidden}
+.lesson-custom-scope [data-style="islamic-gold"] .ph-det.ok{border-color:#0B3D2E;background:rgba(11,61,46,.05)}
+.lesson-custom-scope [data-style="islamic-gold"] .ph-det.no{border-color:#C4B287}
+.lesson-custom-scope [data-style="islamic-gold"] .pt{border-radius:.8rem}
+.lesson-custom-scope [data-style="islamic-gold"] .pt[open] summary{background:linear-gradient(135deg,#0B3D2E,#082A1F);color:#F8E7B0}
+.lesson-custom-scope [data-style="islamic-gold"] .ph-practice,.lesson-custom-scope [data-style="islamic-gold"] .ph-closing{background:linear-gradient(120deg,#0B2A22,#0B3D2E 55%,#8B6F2E);border-radius:1.3rem;color:#F8E7B0}
+.lesson-custom-scope [data-style="islamic-gold"] .ph-closing b{color:#F8E7B0}
+.lesson-custom-scope [data-style="islamic-gold"] .ph-closing span{color:#E8C46A}
+.lesson-custom-scope [data-style="islamic-gold"] .quran-table-wrap{overflow-x:auto;border-radius:.7rem;border:2px solid #1A1208;background:#FFFFFF;box-shadow:5px 5px 0 rgba(26,18,8,.85),0 8px 28px rgba(0,0,0,.3);margin-top:.7rem}
+.lesson-custom-scope [data-style="islamic-gold"] .quran-table{width:100%;border-collapse:collapse;font-size:.85rem;min-width:640px}
+.lesson-custom-scope [data-style="islamic-gold"] .quran-table thead th{background:linear-gradient(180deg,#FFD75E 0%,#F59E0B 100%);color:#1A1208;padding:.7rem .8rem;text-align:start;font-weight:800;font-size:.85rem;border-bottom:2.5px solid #1A1208;border-inline-end:1.5px solid #1A1208;position:sticky;top:0}
+.lesson-custom-scope [data-style="islamic-gold"] .quran-table thead th:last-child{border-inline-end:none}
+.lesson-custom-scope [data-style="islamic-gold"] .quran-table td{padding:.55rem .8rem;border-bottom:1.5px solid #E5D4A3;border-inline-end:1.5px solid #E5D4A3;font-family:"Amiri","Scheherazade New","Traditional Arabic",serif;font-size:.98rem;color:#1A1208;background:#FFFFFF}
+.lesson-custom-scope [data-style="islamic-gold"] .quran-table td:last-child{border-inline-end:none}
+.lesson-custom-scope [data-style="islamic-gold"] .quran-table tbody tr:nth-child(even) td{background:#FFF8DC}
+.lesson-custom-scope [data-style="islamic-gold"] .quran-table tbody tr:hover td{background:#FFE9A8}
+.lesson-custom-scope [data-style="islamic-gold"] .quran-table tbody tr:last-child td{border-bottom:none}

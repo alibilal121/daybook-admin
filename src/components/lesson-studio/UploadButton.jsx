@@ -1,3 +1,4 @@
+import { adminText, useAdminText } from "../../i18n/adminText";
 // UploadButton.jsx — file picker that posts to /api/uploads and
 // calls onUploaded({ url, filename, size, mimetype }).
 
@@ -6,6 +7,8 @@ import { toast } from 'react-toastify';
 import api from '../../api/client';
 
 export default function UploadButton({ accept = 'image/*', label = 'Upload', onUploaded }) {
+  useAdminText();
+
   const inputRef = useRef(null);
   const [busy, setBusy] = useState(false);
   const [dragOver, setDragOver] = useState(false);
@@ -14,7 +17,7 @@ export default function UploadButton({ accept = 'image/*', label = 'Upload', onU
     if (!file) return;
     // Size guard — 200MB matches backend limit
     if (file.size > 200 * 1024 * 1024) {
-      toast.error('File too large (max 200MB)');
+      toast.error(adminText('File too large (max 200MB)'));
       return;
     }
     setBusy(true);
@@ -28,13 +31,13 @@ export default function UploadButton({ accept = 'image/*', label = 'Upload', onU
         },
       });
       if (r.data?.success && r.data.url) {
-        toast.success(`Uploaded (${(file.size / 1024 / 1024).toFixed(1)} MB)`);
+        toast.success(adminText(`Uploaded (${(file.size / 1024 / 1024).toFixed(1)} MB)`));
         onUploaded?.(r.data);
       } else {
-        toast.error(r.data?.error || 'Upload failed');
+        toast.error(adminText(r.data?.error || 'Upload failed'));
       }
     } catch (e) {
-      toast.error(e.response?.data?.error || e.message || 'Upload failed');
+      toast.error(adminText(e.response?.data?.error || e.message || 'Upload failed'));
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = '';
@@ -66,10 +69,10 @@ export default function UploadButton({ accept = 'image/*', label = 'Upload', onU
         onClick={() => inputRef.current?.click()}
         className="px-3 py-1.5 rounded-md bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 disabled:opacity-50"
       >
-        {busy ? 'Uploading…' : label}
+        {busy ? adminText('Uploading…') : label}
       </button>
       <span className="text-xs">
-        {dragOver ? 'Drop file here' : 'or drop file / paste URL below'}
+        {dragOver ? adminText('Drop file here') : adminText('or drop file / paste URL below')}
       </span>
       <input
         ref={inputRef}

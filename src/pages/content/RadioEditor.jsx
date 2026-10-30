@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { useParams, useNavigate, Link } from 'react-router-dom';
@@ -27,6 +30,8 @@ const EMPTY_LINE = {
 };
 
 export default function RadioEditor() {
+  useAdminText();
+
   const { t } = useLocale();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -68,7 +73,7 @@ export default function RadioEditor() {
           });
           setLines(res.data.lines.length ? res.data.lines : [{ ...EMPTY_LINE }]);
         })
-        .catch(() => toast.error('Failed to load'))
+        .catch(() => toast.error(adminText('Failed to load')))
         .finally(() => setLoading(false));
     }
   }, [id, isNew]);
@@ -92,9 +97,9 @@ export default function RadioEditor() {
 
   const handleSave = async (e) => {
     e.preventDefault();
-    if (!episode.title.trim()) return toast.error('Title required');
-    if (isNew && !episode.id.trim()) return toast.error('ID required');
-    if (lines.some((l) => !l.text.trim())) return toast.error('Every line needs text');
+    if (!episode.title.trim()) return toast.error(adminText('Title required'));
+    if (isNew && !episode.id.trim()) return toast.error(adminText('ID required'));
+    if (lines.some((l) => !l.text.trim())) return toast.error(adminText('Every line needs text'));
 
     setSaving(true);
     try {
@@ -104,45 +109,41 @@ export default function RadioEditor() {
       } else {
         await api.put(`/admin/radio/episodes/${id}`, payload);
       }
-      toast.success('Saved');
+      toast.success(adminText('Saved'));
       navigate('/content/radio');
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Failed to save');
+      toast.error(adminText(err.response?.data?.error || 'Failed to save'));
     } finally {
       setSaving(false);
     }
   };
 
   if (loading) {
-    return <div className="text-center py-12 text-zinc-400">Loading…</div>;
+    return <div className="text-center py-12 text-zinc-400">{adminText("Loading…")}</div>;
   }
 
   return (
     <div>
-      <div className="text-sm text-slate mb-4">
-        <Link to="/content/radio" className="hover:text-violet-600">{t('admin.auto.radio')}</Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">{isNew ? 'New' : 'Edit'}</span>
-      </div>
+      
 
-      <h1 className="text-2xl font-extrabold tracking-tight text-ink mb-6">
-        {isNew ? 'New Episode' : 'Edit Episode'}
-      </h1>
+      <PageTitle contextual as="h1" className="text-2xl font-extrabold tracking-tight text-ink mb-6">
+        {headingLabel(isNew ? adminText('New Episode') : adminText('Edit Episode'))}
+      </PageTitle>
 
       <form onSubmit={handleSave} className="space-y-5">
         {/* Episode metadata */}
         <div className="bg-white rounded-2xl border border-line p-6 space-y-4">
-          <h2 className="text-sm font-semibold text-slate uppercase tracking-wider">{t('admin.auto.episode_details')}</h2>
+          <h2 className="text-sm font-semibold text-slate uppercase tracking-wider">{headingLabel(t('admin.auto.episode_details'))}</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium mb-1">ID</label>
+              <label className="block text-sm font-medium mb-1">{adminText("ID")}</label>
               <input
                 type="text"
                 value={episode.id}
                 onChange={(e) => setEp('id', e.target.value)}
                 disabled={!isNew}
-                placeholder="radio-ep-4"
+                placeholder={adminText("radio-ep-4")}
                 className="w-full px-3 py-2 border rounded-lg text-sm font-mono disabled:bg-zinc-100"
               />
             </div>
@@ -154,7 +155,7 @@ export default function RadioEditor() {
                 className="w-full px-3 py-2 border rounded-lg text-sm"
               >
                 {courses.map((c) => (
-                  <option key={c.id} value={c.id}>{c.name}</option>
+                  <option key={c.id} value={c.id}>{adminText(c.name)}</option>
                 ))}
               </select>
             </div>
@@ -164,7 +165,7 @@ export default function RadioEditor() {
                 type="text"
                 value={episode.title}
                 onChange={(e) => setEp('title', e.target.value)}
-                placeholder="At the Market"
+                placeholder={adminText("At the Market")}
                 className="w-full px-3 py-2 border rounded-lg text-sm"
               />
             </div>
@@ -183,7 +184,7 @@ export default function RadioEditor() {
                 type="text"
                 value={episode.coverImageUrl}
                 onChange={(e) => setEp('coverImageUrl', e.target.value)}
-                placeholder="/media/images/my-cover.svg"
+                placeholder={adminText("/media/images/my-cover.svg")}
                 className="w-full px-3 py-2 border rounded-lg text-sm font-mono"
               />
             </div>
@@ -229,16 +230,13 @@ export default function RadioEditor() {
         {/* Lines */}
         <div className="bg-white rounded-2xl border border-line p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-semibold text-slate uppercase tracking-wider">
-              Dialogue lines ({lines.length})
+            <h2 className="text-sm font-semibold text-slate uppercase tracking-wider">{headingLabel(adminText(" Dialogue lines ("))}{headingLabel(lines.length)})
             </h2>
             <button
               type="button"
               onClick={addLine}
               className="bg-violet-100 text-violet-700 hover:bg-violet-200 px-3 py-1 rounded-md text-sm font-semibold"
-            >
-              + Add line
-            </button>
+            >{actionLabel(adminText(" + Add line "))}</button>
           </div>
 
           <div className="space-y-4">
@@ -248,8 +246,7 @@ export default function RadioEditor() {
                 className="border border-line rounded-lg p-4 bg-zinc-50"
               >
                 <div className="flex items-center justify-between mb-3">
-                  <div className="text-xs font-bold text-slate">
-                    LINE {i + 1}
+                  <div className="text-xs font-bold text-slate">{adminText(" LINE ")}{i + 1}
                   </div>
                   <div className="flex gap-1">
                     <button
@@ -285,7 +282,7 @@ export default function RadioEditor() {
                       type="text"
                       value={line.speaker || ''}
                       onChange={(e) => setLine(i, 'speaker', e.target.value)}
-                      placeholder="Anna"
+                      placeholder={adminText("Anna")}
                       className="w-full px-2 py-1.5 border rounded text-sm"
                     />
                   </div>
@@ -303,14 +300,12 @@ export default function RadioEditor() {
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <label className="block text-xs text-slate mb-1">
-                      Audio URL (optional)
-                    </label>
+                    <label className="block text-xs text-slate mb-1">{adminText(" Audio URL (optional) ")}</label>
                     <input
                       type="text"
                       value={line.audioUrl || ''}
                       onChange={(e) => setLine(i, 'audioUrl', e.target.value)}
-                      placeholder="/media/audio/my-line.mp3"
+                      placeholder={adminText("/media/audio/my-line.mp3")}
                       className="w-full px-2 py-1.5 border rounded text-sm font-mono"
                     />
                   </div>
@@ -325,14 +320,12 @@ export default function RadioEditor() {
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <label className="block text-xs text-slate mb-1">
-                      Translation
-                    </label>
+                    <label className="block text-xs text-slate mb-1">{adminText(" Translation ")}</label>
                     <textarea
                       value={line.translation || ''}
                       onChange={(e) => setLine(i, 'translation', e.target.value)}
                       rows={2}
-                      placeholder={t('admin.auto.good_morning')}
+                      placeholder={adminText(t('admin.auto.good_morning'))}
                       className="w-full px-2 py-1.5 border rounded text-sm"
                     />
                   </div>
@@ -348,15 +341,13 @@ export default function RadioEditor() {
             disabled={saving}
             className="bg-violet-500 hover:bg-violet-600 text-white px-6 py-2 rounded-lg font-semibold disabled:opacity-50"
           >
-            {saving ? 'Saving…' : 'Save Episode'}
+            {actionLabel(saving ? adminText('Saving…') : adminText('Save Episode'))}
           </button>
           <button
             type="button"
             onClick={() => navigate('/content/radio')}
             className="bg-zinc-100 hover:bg-slate-200 px-6 py-2 rounded-lg font-semibold"
-          >
-            Cancel
-          </button>
+          >{actionLabel(adminText(" Cancel "))}</button>
         </div>
       </form>
     </div>

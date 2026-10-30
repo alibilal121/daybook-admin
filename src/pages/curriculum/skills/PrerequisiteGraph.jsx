@@ -1,3 +1,6 @@
+import PageTitle from "../../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../../components/ui/labels";
+import { adminText, useAdminText } from "../../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { useParams, Link } from 'react-router-dom';
@@ -16,6 +19,8 @@ const EDGE_COLORS = {
 const DEPTH_COLORS = ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444', '#64748b'];
 
 export default function PrerequisiteGraph() {
+  useAdminText();
+
   const { t } = useLocale();
   const { id } = useParams();
   const [nodes, setNodes] = useState([]);
@@ -51,7 +56,7 @@ export default function PrerequisiteGraph() {
                   <div style={{ textAlign: 'left', minWidth: 160 }}>
                     <div style={{ fontWeight: 700, fontSize: 13 }}>{n.title}</div>
                     <div style={{ fontSize: 10, color: '#94a3b8', fontFamily: 'monospace' }}>{n.code}</div>
-                    <div style={{ fontSize: 10, color: '#94a3b8' }}>Difficulty {n.difficulty} · Depth {n.depth}</div>
+                    <div style={{ fontSize: 10, color: '#94a3b8' }}>{adminText("Difficulty ")}{n.difficulty}{adminText(" · Depth ")}{n.depth}</div>
                   </div>
                 ),
               },
@@ -79,27 +84,21 @@ export default function PrerequisiteGraph() {
         }));
         setEdges(flowEdges);
       })
-      .catch(e => toast.error(e.response?.data?.error || 'Load failed'))
+      .catch(e => toast.error(adminText(e.response?.data?.error || 'Load failed')))
       .finally(() => setLoading(false));
   }, [id]);
 
-  if (loading) return <div className="p-8 text-slate">Loading graph…</div>;
+  if (loading) return <div className="p-8 text-slate">{adminText("Loading graph…")}</div>;
 
   return (
     <div className="p-8">
-      <div className="text-sm text-slate mb-4">
-        <Link to="/curriculum/skills" className="hover:text-emerald-600">{t('admin.auto.skills')}</Link>
-        <span className="mx-2">/</span>
-        <Link to={`/curriculum/skills/${id}`} className="hover:text-emerald-600 font-mono">{root?.nodes[0]?.code || id}</Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">{t('admin.auto.prerequisite_graph')}</span>
-      </div>
+      
 
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-ink">{t('admin.auto.prerequisite_graph')}</h1>
+          <PageTitle as="h1" className="text-2xl font-extrabold text-ink">{headingLabel(t('admin.auto.prerequisite_graph'))}</PageTitle>
           <p className="text-slate mt-1">
-            {nodes.length} node{nodes.length === 1 ? '' : 's'} · {edges.length} edge{edges.length === 1 ? '' : 's'} ·
+            {nodes.length}{adminText(" node")}{nodes.length === 1 ? '' : 's'} · {edges.length}{adminText(" edge")}{edges.length === 1 ? '' : 's'} ·
             {' '}<span className="font-mono text-xs text-slate">{root?.nodes[0]?.title}</span>
           </p>
         </div>

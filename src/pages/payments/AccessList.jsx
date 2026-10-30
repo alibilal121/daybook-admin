@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -5,6 +8,8 @@ import api from '../../api/client';
 import { toast } from 'react-toastify';
 
 export default function AccessList() {
+  useAdminText();
+
   const { t } = useLocale();
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -15,19 +20,19 @@ export default function AccessList() {
     try {
       const res = await api.get('/payments/admin/access', { params: { search } });
       setRows(res.data);
-    } catch { toast.error('Failed to load'); }
+    } catch { toast.error(adminText('Failed to load')); }
     finally { setLoading(false); }
   };
 
   useEffect(() => { load(); }, [search]);
 
   const revoke = async (user_id, course_id) => {
-    if (!confirm('Revoke access?')) return;
+    if (!confirm(adminText('Revoke access?'))) return;
     try {
       await api.post('/payments/admin/revoke-access', { user_id, course_id });
-      toast.success('Revoked');
+      toast.success(adminText('Revoked'));
       load();
-    } catch { toast.error('Failed'); }
+    } catch { toast.error(adminText('Failed')); }
   };
 
   const typeColor = {
@@ -39,19 +44,15 @@ export default function AccessList() {
 
   return (
     <div>
-      <div className="text-sm text-slate mb-4">
-        <Link to="/payments" className="hover:text-blue-600">{t('admin.auto.payments')}</Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">{t('admin.auto.access_grants')}</span>
-      </div>
+      
 
-      <h2 className="text-2xl font-extrabold tracking-tight mb-6">{t('admin.auto.access_grants')}</h2>
+      <PageTitle as="h2" className="text-2xl font-extrabold tracking-tight mb-6">{headingLabel(t('admin.auto.access_grants'))}</PageTitle>
 
-      <input placeholder="Search by user or email…"
+      <input placeholder={adminText("Search by user or email…")}
         value={search} onChange={e => setSearch(e.target.value)}
         className="w-full md:w-80 px-3 py-2 border rounded-lg mb-4" />
 
-      {loading ? <div>Loading…</div> : (
+      {loading ? <div>{adminText("Loading…")}</div> : (
         <div className="bg-white rounded-2xl border border-line overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-zinc-50 text-start text-xs text-slate uppercase">
@@ -83,7 +84,7 @@ export default function AccessList() {
                   </td>
                   <td className="px-4 py-3 text-end">
                     <button onClick={() => revoke(r.user_id, r.course_id)}
-                      className="text-xs text-red-600 hover:text-red-800">{t('admin.auto.revoke')}</button>
+                      className="text-xs text-red-600 hover:text-red-800">{actionLabel(t('admin.auto.revoke'))}</button>
                   </td>
                 </tr>
               ))}

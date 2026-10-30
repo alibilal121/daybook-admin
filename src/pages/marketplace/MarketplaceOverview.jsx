@@ -1,7 +1,11 @@
+import PageTitle from '../../components/ui/PageTitle';
+import { HeroCard, SmallCard } from '../../components/ui/DashboardCards';
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useEffect, useState } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingBag, Clock, CheckCircle, DollarSign, Plus, FileText, Send } from 'lucide-react';
+import { ShoppingBag, Clock, CheckCircle, DollarSign, Plus, FileText, Send, Users, Wallet } from 'lucide-react';
 import { getPending, getBooks, getEarnings, getCreators, getMyBooks, createMyBook } from '../../api/marketplace';
 import { useAuth } from '../../contexts/AuthContext';
 import { toast } from 'react-toastify';
@@ -15,6 +19,8 @@ const STATUS_BADGE = {
 };
 
 export default function MarketplaceOverview() {
+  useAdminText();
+
   const { user } = useAuth();
   const nav = useNavigate();
   const isTeacher = user && user.role === 'teacher';
@@ -28,6 +34,8 @@ export default function MarketplaceOverview() {
  *  ADMIN — full overview
  * ═══════════════════════════════════════════════════════════════════ */
 function AdminOverview() {
+  useAdminText();
+
   const { t } = useLocale();
   const [pending, setPending] = useState([]);
   const [published, setPublished] = useState([]);
@@ -43,7 +51,7 @@ function AdminOverview() {
       getCreators().catch(() => []),
     ]).then(([p, pub, e, c]) => {
       setPending(p); setPublished(pub); setEarnings(e); setCreators(c);
-    }).catch(() => toast.error('Failed to load'))
+    }).catch(() => toast.error(adminText('Failed to load')))
       .finally(() => setLoading(false));
   }, []);
 
@@ -52,40 +60,28 @@ function AdminOverview() {
   const totalCommission = earnings.reduce((s, r) => s + Number(r.commission || 0), 0);
   const unpaidNet = earnings.filter(r => !r.paid_at).reduce((s, r) => s + Number(r.net || 0), 0);
 
-  const StatCard = ({ icon: Icon, label, value, sub, color }) => (
-    <div className="bg-white rounded-xl border border-zinc-200 p-5">
-      <div className="flex items-center gap-3 mb-3">
-        <div className={`w-10 h-10 rounded-lg ${color} flex items-center justify-center`}>
-          <Icon size={20} />
-        </div>
-        <div className="text-xs font-semibold tracking-wider uppercase text-zinc-500">{label}</div>
-      </div>
-      <div className="text-3xl font-bold tracking-tight tabular-nums">{value}</div>
-      {sub && <div className="text-xs text-zinc-500 mt-1">{sub}</div>}
-    </div>
-  );
-
-  if (loading) return <div className="p-8 text-zinc-400">Loading…</div>;
+  if (loading) return <div className="p-8 text-zinc-400">{adminText("Loading…")}</div>;
 
   return (
-    <div>
+    <div className="max-w-6xl mx-auto">
       <div className="mb-6">
-        <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.marketplace')}</h2>
-        <p className="text-sm text-zinc-500 mt-1">{t('admin.auto.teacher_authored_books_sold_to_students')}</p>
+        <PageTitle as="h1">{t('admin.auto.marketplace')}</PageTitle>
+        
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-        <StatCard icon={Clock} label={t('admin.auto.pending')} value={pending.length} sub="awaiting review" color="bg-amber-50 text-amber-600" />
-        <StatCard icon={CheckCircle} label={t('admin.auto.published')} value={published.length} sub="live in store" color="bg-emerald-50 text-emerald-600" />
-        <StatCard icon={ShoppingBag} label={t('admin.auto.creators')} value={creators.length} sub="teachers + devs" color="bg-sky-50 text-sky-600" />
-        <StatCard icon={DollarSign} label={t('admin.auto.revenue')} value={totalGross.toLocaleString()} sub={`commission ${totalCommission.toLocaleString()}`} color="bg-violet-50 text-violet-600" />
+      <div className="grid grid-cols-1 md:grid-cols-6 auto-rows-fr gap-3 mb-8">
+        <HeroCard to="/marketplace/revenue" icon={DollarSign} label={t('admin.auto.revenue')} value={totalGross} />
+        <SmallCard to="/marketplace/pending" icon={Clock} label={t('admin.auto.pending')} value={pending.length} />
+        <SmallCard to="/marketplace/books" icon={CheckCircle} label={t('admin.auto.published')} value={published.length} />
+        <SmallCard to="/marketplace/creators" icon={Users} label={t('admin.auto.creators')} value={creators.length} />
+        <SmallCard to="/marketplace/earnings" icon={Wallet} label={t('admin.auto.unpaid')} value={unpaidNet} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <div className="bg-white rounded-xl border border-zinc-200 p-5">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold">{t('admin.auto.pending_review')}</h3>
-            <Link to="/marketplace/pending" className="text-xs text-blue-600 hover:underline">View all →</Link>
+            <h3 className="text-sm font-semibold text-zinc-800">{t('admin.auto.pending_review')}</h3>
+            <Link to="/marketplace/pending" className="text-xs text-emerald-700 hover:underline">{adminText("View all →")}</Link>
           </div>
           {pending.length === 0 ? (
             <div className="text-sm text-zinc-400 py-6 text-center">{t('admin.auto.no_pending_submissions')}</div>
@@ -96,9 +92,9 @@ function AdminOverview() {
                   <Link to={`/marketplace/review/${b.id}`} className="flex items-center justify-between hover:bg-zinc-50 -mx-2 px-2 py-1 rounded">
                     <div>
                       <div className="text-sm font-medium">{b.title_ar}</div>
-                      <div className="text-xs text-zinc-500">by {b.creator_name} · {b.grade_name || 'no grade'}</div>
+                      <div className="text-xs text-zinc-500">{adminText("by ")}{b.creator_name} · {b.grade_name || adminText('no grade')}</div>
                     </div>
-                    <span className="text-xs text-amber-600 font-medium">Review →</span>
+                    <span className="text-xs text-amber-600 font-medium">{adminText("Review →")}</span>
                   </Link>
                 </li>
               ))}
@@ -108,8 +104,8 @@ function AdminOverview() {
 
         <div className="bg-white rounded-xl border border-zinc-200 p-5">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold">{t('admin.auto.payout_summary')}</h3>
-            <Link to="/marketplace/earnings" className="text-xs text-blue-600 hover:underline">View all →</Link>
+            <h3 className="text-sm font-semibold text-zinc-800">{t('admin.auto.payout_summary')}</h3>
+            <Link to="/marketplace/earnings" className="text-xs text-emerald-700 hover:underline">{adminText("View all →")}</Link>
           </div>
           <div className="space-y-3 text-sm">
             <div className="flex justify-between"><span className="text-zinc-500">{t('admin.auto.gross')}</span><span className="font-medium tabular-nums">{totalGross.toLocaleString()}</span></div>
@@ -127,6 +123,8 @@ function AdminOverview() {
  *  TEACHER — my books
  * ═══════════════════════════════════════════════════════════════════ */
 function TeacherDashboard() {
+  useAdminText();
+
   const { t } = useLocale();
   const nav = useNavigate();
   const [books, setBooks] = useState([]);
@@ -137,44 +135,43 @@ function TeacherDashboard() {
 
   const load = () => {
     setLoading(true);
-    getMyBooks().then(setBooks).catch(() => toast.error('Failed to load')).finally(() => setLoading(false));
+    getMyBooks().then(setBooks).catch(() => toast.error(adminText('Failed to load'))).finally(() => setLoading(false));
   };
   useEffect(load, []);
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!form.title_ar.trim()) return toast.error('Arabic title required');
+    if (!form.title_ar.trim()) return toast.error(adminText('Arabic title required'));
     setBusy(true);
     try {
       const r = await createMyBook(form);
-      toast.success('Book created');
+      toast.success(adminText('Book created'));
       setShowNew(false);
       setForm({ title_ar: '', title_en: '', description_ar: '', price: 0, is_free: 1, currency: 'IQD' });
       nav(`/marketplace/books/${r.id}/edit`);
-    } catch (e) { toast.error(e.response?.data?.error || 'Failed'); }
+    } catch (e) { toast.error(adminText(e.response?.data?.error || 'Failed')); }
     finally { setBusy(false); }
   };
 
   return (
-    <div>
+    <div className="max-w-6xl mx-auto">
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight">{t('admin.auto.my_books')}</h2>
-          <p className="text-sm text-zinc-500 mt-1">{t('admin.auto.create_and_manage_the_books_you_sell_on_the_marketplace')}</p>
+          <PageTitle as="h1">{t('admin.auto.my_books')}</PageTitle>
+          
         </div>
-        <button onClick={() => setShowNew(true)} className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 inline-flex items-center gap-2">
-          <Plus size={16} /> New book
-        </button>
+        <button onClick={() => setShowNew(true)} className="px-4 py-2 rounded-lg bg-emerald-700 text-white hover:bg-emerald-800 inline-flex items-center gap-2">
+          <Plus size={16} />{actionLabel(adminText(" New book "))}</button>
       </div>
 
-      {loading ? <div className="p-8 text-zinc-400">Loading…</div> :
+      {loading ? <div className="p-8 text-zinc-400">{adminText("Loading…")}</div> :
        books.length === 0 ? (
         <div className="bg-white rounded-xl border border-zinc-200 p-12 text-center">
           <FileText size={40} className="mx-auto text-zinc-300 mb-4" />
           <div className="text-zinc-500 font-medium mb-1">{t('admin.auto.you_haven_t_created_any_books_yet')}</div>
           <div className="text-sm text-zinc-400 mb-5">{t('admin.auto.start_with_a_title_and_a_price_add_lessons_next')}</div>
-          <button onClick={() => setShowNew(true)} className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 inline-flex items-center gap-2">
-            <Plus size={16} />{t('admin.auto.create_your_first_book')}</button>
+          <button onClick={() => setShowNew(true)} className="px-4 py-2 rounded-lg bg-emerald-700 text-white hover:bg-emerald-800 inline-flex items-center gap-2">
+            <Plus size={16} />{actionLabel(t('admin.auto.create_your_first_book'))}</button>
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden">
@@ -200,14 +197,14 @@ function TeacherDashboard() {
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`inline-block text-xs px-2 py-0.5 rounded-full border ${STATUS_BADGE[b.status] || STATUS_BADGE.draft}`}>{b.status}</span>
+                    <span className={`inline-block text-xs px-2 py-0.5 rounded-full border ${STATUS_BADGE[b.status] || STATUS_BADGE.draft}`}>{adminText(b.status)}</span>
                   </td>
-                  <td className="px-4 py-3 tabular-nums">{b.is_free ? <span className="text-emerald-600 font-medium">{t('admin.auto.free')}</span> : `${Number(b.price).toLocaleString()} ${b.currency}`}</td>
+                  <td className="px-4 py-3 tabular-nums">{b.is_free ? <span className="text-emerald-600 font-medium">{t('admin.auto.free')}</span> : Number(b.price) <= 0 ? adminText('Pro-only') : `${Number(b.price).toLocaleString()} ${b.currency}`}</td>
                   <td className="px-4 py-3 tabular-nums">{b.unit_count ?? 0}</td>
                   <td className="px-4 py-3 tabular-nums">{b.published_lesson_count ?? 0} / {b.lesson_count ?? 0}</td>
                   <td className="px-4 py-3 text-end">
-                    <Link to={`/marketplace/books/${b.id}/edit`} className="text-blue-600 text-xs font-medium hover:underline">
-                      {b.status === 'draft' ? 'Edit →' : 'View →'}
+                    <Link to={`/marketplace/books/${b.id}/edit`} className="text-emerald-700 text-xs font-medium hover:underline">
+                      {b.status === 'draft' ? adminText('Edit →') : adminText('View →')}
                     </Link>
                   </td>
                 </tr>
@@ -222,7 +219,7 @@ function TeacherDashboard() {
           <form onSubmit={submit} className="bg-white rounded-xl max-w-lg w-full p-6" onClick={e => e.stopPropagation()}>
             <h3 className="font-semibold text-lg mb-4">{t('admin.auto.new_book')}</h3>
 
-            <label className="block text-xs font-medium text-zinc-600 mb-1">Arabic title *</label>
+            <label className="block text-xs font-medium text-zinc-600 mb-1">{adminText("Arabic title *")}</label>
             <input value={form.title_ar} onChange={e => setForm({...form, title_ar: e.target.value})}
               className="w-full border rounded-lg p-2 text-sm mb-3" required />
 
@@ -244,6 +241,7 @@ function TeacherDashboard() {
               <div className="grid grid-cols-2 gap-3 mb-3">
                 <div>
                   <label className="block text-xs font-medium text-zinc-600 mb-1">{t('admin.auto.price')}</label>
+                  <p className="text-xs text-zinc-500 mb-1">{adminText("Set 0 for Pro-only library access (no separate book price).")}</p>
                   <input type="number" value={form.price}
                     onChange={e => setForm({...form, price: Number(e.target.value) || 0})}
                     className="w-full border rounded-lg p-2 text-sm" />
@@ -257,9 +255,9 @@ function TeacherDashboard() {
             )}
 
             <div className="flex gap-2 justify-end mt-5">
-              <button type="button" onClick={() => setShowNew(false)} className="px-4 py-2 rounded-lg border text-sm">{t('admin.auto.cancel')}</button>
-              <button type="submit" disabled={busy} className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm hover:bg-blue-700 disabled:opacity-50">
-                {busy ? 'Creating…' : 'Create book'}
+              <button type="button" onClick={() => setShowNew(false)} className="px-4 py-2 rounded-lg border text-sm">{actionLabel(t('admin.auto.cancel'))}</button>
+              <button type="submit" disabled={busy} className="px-4 py-2 rounded-lg bg-emerald-700 text-white text-sm hover:bg-emerald-800 disabled:opacity-50">
+                {actionLabel(busy ? adminText('Creating…') : adminText('Create book'))}
               </button>
             </div>
           </form>

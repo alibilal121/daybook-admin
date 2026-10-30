@@ -1,3 +1,7 @@
+import { useLocale } from '../../contexts/LocaleContext';
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
@@ -20,6 +24,9 @@ const CATEGORY_META = {
 const ORDER = ['lesson','exercise','bonus','streak','school','adventure','social','quest','achievement','economy'];
 
 export default function XPRulesEditor() {
+  useAdminText();
+
+  const { lang } = useLocale();
   const [rules, setRules] = useState([]);
   const [loading, setLoading] = useState(true);
   const [edits, setEdits] = useState({});
@@ -29,7 +36,7 @@ export default function XPRulesEditor() {
     try {
       const res = await api.get('/admin/gamification/xp-rules');
       setRules(res.data);
-    } catch { toast.error('Failed to load'); }
+    } catch { toast.error(adminText('Failed to load')); }
     finally { setLoading(false); }
   };
 
@@ -39,19 +46,19 @@ export default function XPRulesEditor() {
 
   const handleSave = async (rule) => {
     const raw = edits[rule.id];
-    const xp_value = parseInt(raw, 10);
-    if (isNaN(xp_value) || xp_value < 0) return toast.error('Enter a non-negative number');
+    const xp_value = raw === '' ? NaN : Number(raw);
+    if (!Number.isSafeInteger(xp_value) || xp_value < 0) return toast.error(adminText('Enter a non-negative number'));
 
     setSaving(rule.id);
     try {
       await api.put(`/admin/gamification/xp-rules/${rule.id}`, { xp_value });
-      toast.success(`${rule.label} → ${xp_value}`);
+      toast.success(adminText(rule.label) + ' → ' + xp_value);
       const next = { ...edits };
       delete next[rule.id];
       setEdits(next);
       load();
     } catch {
-      toast.error('Failed to save');
+      toast.error(adminText('Failed to save'));
     } finally {
       setSaving(null);
     }
@@ -61,7 +68,7 @@ export default function XPRulesEditor() {
     try {
       await api.put(`/admin/gamification/xp-rules/${rule.id}`, { is_active: !rule.is_active });
       load();
-    } catch { toast.error('Failed'); }
+    } catch { toast.error(adminText('Failed')); }
   };
 
   // group rules
@@ -77,26 +84,18 @@ export default function XPRulesEditor() {
     <div className="max-w-4xl mx-auto">
 
       {/* breadcrumb */}
-      <div className="text-sm text-zinc-500 mb-4">
-        <Link to="/gamification" className="hover:text-emerald-600">Economy &amp; Game</Link>
-        <span className="mx-2">/</span>
-        <span className="text-zinc-800">Rewards (master)</span>
-      </div>
+      
 
       {/* header */}
       <div className="mb-6">
-        <h1 className="text-2xl font-extrabold tracking-tight text-zinc-900">Rewards (master)</h1>
-        <p className="text-sm text-zinc-500 mt-1">
-          One screen for every XP and gem amount in the app — language, school, adventure, side quests, roleplay, radio, and speaking.
-          Changes apply immediately across every system.
-        </p>
+        <PageTitle as="h1" className="text-2xl font-extrabold tracking-tight text-zinc-900">{headingLabel(adminText("Rewards (master)"))}</PageTitle>
+        
         <div className="mt-2 text-xs text-zinc-400">
-          {totalActive} of {rules.length} rules active
-        </div>
+          {lang === 'ar' ? totalActive + ' من أصل ' + rules.length + ' قاعدة مفعّلة' : totalActive + ' of ' + rules.length + ' rules active'}</div>
       </div>
 
       {loading ? (
-        <div className="p-8 text-zinc-400 text-sm">Loading…</div>
+        <div className="p-8 text-zinc-400 text-sm">{adminText("Loading…")}</div>
       ) : (
         <div className="space-y-6">
           {ORDER.filter(k => grouped[k]?.length).map(cat => {
@@ -104,17 +103,17 @@ export default function XPRulesEditor() {
             return (
               <section key={cat}>
                 <div className="mb-2">
-                  <h2 className="text-sm font-semibold text-zinc-800">{meta.label}</h2>
-                  {meta.hint && <p className="text-xs text-zinc-500 mt-0.5">{meta.hint}</p>}
+                  <h2 className="text-sm font-semibold text-zinc-800">{headingLabel(adminText(meta.label))}</h2>
+                  
                 </div>
                 <div className="bg-white border border-zinc-200 rounded-xl overflow-hidden">
                   <table className="w-full text-sm">
                     <thead className="bg-zinc-50 text-zinc-500 text-xs uppercase tracking-wide">
                       <tr>
-                        <th className="text-left px-4 py-2 font-medium">Rule</th>
-                        <th className="text-left px-4 py-2 font-medium">Action type</th>
-                        <th className="text-right px-4 py-2 font-medium w-32">XP value</th>
-                        <th className="text-center px-4 py-2 font-medium w-24">Active</th>
+                        <th className="text-start px-4 py-2 font-medium">{adminText("Rule")}</th>
+                        
+                        <th className="text-end px-4 py-2 font-medium w-32">{adminText("XP value")}</th>
+                        <th className="text-center px-4 py-2 font-medium w-24">{adminText("Active")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -124,18 +123,19 @@ export default function XPRulesEditor() {
                         return (
                           <tr key={r.id} className="border-t border-zinc-100">
                             <td className="px-4 py-2">
-                              <div className="font-medium text-zinc-800">{r.label}</div>
-                              {r.description && <div className="text-xs text-zinc-400 mt-0.5">{r.description}</div>}
+                              <div className="font-medium text-zinc-800">{adminText(r.label)}</div>
+                              
                             </td>
-                            <td className="px-4 py-2 font-mono text-xs text-zinc-500">{r.action_type}</td>
-                            <td className="px-4 py-2 text-right">
+                            
+                            <td className="px-4 py-2 text-end">
                               <div className="inline-flex items-center gap-1">
                                 <input
+                                  aria-label={adminText("XP value") + ": " + adminText(r.label)}
                                   type="number"
                                   min="0"
                                   value={pending !== undefined ? pending : r.xp_value}
                                   onChange={(e) => handleChange(r.id, e.target.value)}
-                                  className="w-20 border border-zinc-200 rounded-lg px-2 py-1 text-sm text-right tabular-nums focus:outline-none focus:border-emerald-500"
+                                  className="w-20 border border-zinc-200 rounded-lg px-2 py-1 text-sm text-end tabular-nums focus:outline-none focus:border-emerald-500"
                                 />
                                 {changed && (
                                   <button
@@ -143,18 +143,21 @@ export default function XPRulesEditor() {
                                     disabled={saving === r.id}
                                     className="text-xs px-2 py-1 bg-emerald-600 text-white rounded-md hover:bg-emerald-700 disabled:opacity-50"
                                   >
-                                    {saving === r.id ? '…' : 'Save'}
+                                    {actionLabel(saving === r.id ? '…' : adminText('Save'))}
                                   </button>
                                 )}
                               </div>
                             </td>
                             <td className="px-4 py-2 text-center">
                               <button
+                                role="switch"
+                                aria-checked={!!r.is_active}
+                                aria-label={adminText(r.label)}
                                 onClick={() => handleToggle(r)}
                                 className={`w-9 h-5 rounded-full transition-colors relative ${
                                   r.is_active ? 'bg-emerald-500' : 'bg-zinc-300'
                                 }`}
-                                title={r.is_active ? 'Active — click to disable' : 'Disabled — click to enable'}
+                                title={adminText(r.is_active ? 'Active — click to disable' : 'Disabled — click to enable')}
                               >
                                 <span
                                   className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-all ${

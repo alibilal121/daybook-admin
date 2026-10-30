@@ -5,26 +5,7 @@ import React from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { TriangleAlert } from 'lucide-react';
 
-function LayoutFailedNotice({ error }) {
-  const { t } = useLocale();
-  return (
-    <div className="mx-auto my-4 max-w-2xl rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
-      <div className="flex items-start gap-3">
-        <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
-        <div className="min-w-0">
-          <div className="font-semibold">{t('admin.auto.custom_layout_failed')}</div>
-          <div className="mt-0.5 text-xs opacity-90">{t('admin.auto.the_layout_for_this_lesson_hit_an_error_other_lessons_are_un')}</div>
-          <pre className="mt-2 max-h-32 overflow-auto rounded bg-white/60 p-2 text-[11px] leading-tight text-rose-800">
-            {String(error?.message || error)}
-          </pre>
-          <div className="mt-2 text-xs">{t('admin.auto.showing_default_layout_below')}</div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export default class LayoutErrorBoundary extends React.Component {
+class LayoutErrorBoundaryInner extends React.Component {
   constructor(props) {
     super(props);
     this.state = { error: null };
@@ -44,11 +25,32 @@ export default class LayoutErrorBoundary extends React.Component {
     if (this.state.error) {
       return (
         <>
-          <LayoutFailedNotice error={this.state.error} />
+          <div className="mx-auto my-4 max-w-2xl rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">
+            <div className="flex items-start gap-3">
+              <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+              <div className="min-w-0">
+                <div className="font-semibold">{this.props.t('admin.auto.custom_layout_failed')}</div>
+                <div className="mt-0.5 text-xs opacity-90">{this.props.t('admin.auto.the_layout_for_this_lesson_hit_an_error_other_lessons_are_un')}</div>
+                <pre className="mt-2 max-h-32 overflow-auto rounded bg-white/60 p-2 text-[11px] leading-tight text-rose-800">
+                  {String(this.state.error?.message || this.state.error)}
+                </pre>
+                <div className="mt-2 text-xs">{this.props.t('admin.auto.showing_default_layout_below')}</div>
+              </div>
+            </div>
+          </div>
           {this.props.fallback ? this.props.fallback(this.state.error) : null}
         </>
       );
     }
     return this.props.children;
   }
+}
+
+/* ──────────────────────────────────────────────────────────
+   Functional wrapper so the class can receive a live `t()`
+   from the LocaleContext hook. Keeps the class API identical.
+   ────────────────────────────────────────────────────────── */
+export default function LayoutErrorBoundary(props) {
+  const { t } = useLocale();
+  return <LayoutErrorBoundaryInner {...props} t={t} />;
 }

@@ -1,3 +1,6 @@
+import PageTitle from "../../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../../components/ui/labels";
+import { adminText, useAdminText } from "../../../i18n/adminText";
 import { useState } from 'react';
 import { useLocale } from '../../../contexts/LocaleContext';
 import { Link, useNavigate } from 'react-router-dom';
@@ -20,6 +23,8 @@ const HINT = `Expected CSV headers (only the ones for your template need to be f
 JSON columns use standard JSON syntax. Multi-language: _ar / _ku fall back to _en if missing.`;
 
 export default function ItemImport() {
+  useAdminText();
+
   const { t } = useLocale();
   const nav = useNavigate();
   const [csv, setCsv] = useState('');
@@ -41,9 +46,9 @@ export default function ItemImport() {
     try {
       const r = await importPreview(csv);
       setPreview(r);
-      toast.success(`${r.valid} valid · ${r.invalid} invalid`);
+      toast.success(adminText(`${r.valid} valid · ${r.invalid} invalid`));
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Preview failed');
+      toast.error(adminText(e.response?.data?.error || 'Preview failed'));
     } finally {
       setLoading(false);
     }
@@ -51,15 +56,15 @@ export default function ItemImport() {
 
   const doCommit = async () => {
     if (!preview || preview.invalid > 0) {
-      if (!confirm(`There are ${preview?.invalid || 0} invalid rows. Import only the ${preview?.valid || 0} valid rows?`)) return;
+      if (!confirm(adminText(`There are ${preview?.invalid || 0} invalid rows. Import only the ${preview?.valid || 0} valid rows?`))) return;
     }
     setLoading(true);
     try {
       const r = await importCommit(csv);
       setCommitResult(r);
-      toast.success(`Created ${r.created} items · ${r.failed} failed`);
+      toast.success(adminText(`Created ${r.created} items · ${r.failed} failed`));
     } catch (e) {
-      toast.error(e.response?.data?.error || 'Import failed');
+      toast.error(adminText(e.response?.data?.error || 'Import failed'));
     } finally {
       setLoading(false);
     }
@@ -67,13 +72,9 @@ export default function ItemImport() {
 
   return (
     <div className="p-8 max-w-4xl">
-      <div className="text-sm text-slate mb-4">
-        <Link to="/curriculum/items" className="hover:text-emerald-600">{t('admin.auto.item_bank')}</Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">{t('admin.auto.bulk_import')}</span>
-      </div>
+      
 
-      <h1 className="text-2xl font-extrabold text-ink mb-1">{t('admin.auto.bulk_item_import')}</h1>
+      <PageTitle as="h1" className="text-2xl font-extrabold text-ink mb-1">{headingLabel(t('admin.auto.bulk_item_import'))}</PageTitle>
       <p className="text-slate mb-6">{t('admin.auto.upload_a_csv_file_exported_from_excel_preview_before_committ')}</p>
 
       {!preview && !commitResult && (
@@ -85,7 +86,7 @@ export default function ItemImport() {
             value={csv}
             onChange={e => setCsv(e.target.value)}
             rows={12}
-            placeholder="lesson_id,template_code,code,..."
+            placeholder={adminText("lesson_id,template_code,code,...")}
             className="w-full p-3 rounded-xl border border-line font-mono text-xs mb-4"
           />
           <button
@@ -93,7 +94,7 @@ export default function ItemImport() {
             disabled={!csv.trim() || loading}
             className="h-10 px-5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 disabled:opacity-40"
           >
-            {loading ? 'Validating…' : 'Validate'}
+            {actionLabel(loading ? adminText('Validating…') : adminText('Validate'))}
           </button>
         </div>
       )}
@@ -119,7 +120,7 @@ export default function ItemImport() {
             <table className="w-full text-sm">
               <thead className="bg-zinc-50 text-xs uppercase text-slate">
                 <tr>
-                  <th className="text-start px-4 py-2">Row</th>
+                  <th className="text-start px-4 py-2">{adminText("Row")}</th>
                   <th className="text-start px-4 py-2">{t('admin.auto.code')}</th>
                   <th className="text-start px-4 py-2">{t('admin.auto.status')}</th>
                   <th className="text-start px-4 py-2">{t('admin.auto.details')}</th>
@@ -132,11 +133,11 @@ export default function ItemImport() {
                     <td className="px-4 py-2 font-mono text-xs">{r.code || '—'}</td>
                     <td className="px-4 py-2">
                       {r.ok
-                        ? <span className="bg-emerald-100 text-emerald-800 font-bold text-xs px-2 py-0.5 rounded">OK</span>
+                        ? <span className="bg-emerald-100 text-emerald-800 font-bold text-xs px-2 py-0.5 rounded">{adminText("OK")}</span>
                         : <span className="bg-rose-100 text-rose-800 font-bold text-xs px-2 py-0.5 rounded">{t('admin.auto.error')}</span>}
                     </td>
                     <td className="px-4 py-2 text-xs text-slate">
-                      {r.ok ? 'Validated' : (r.errors || []).join(' · ')}
+                      {r.ok ? adminText('Validated') : (r.errors || []).join(' · ')}
                     </td>
                   </tr>
                 ))}
@@ -148,13 +149,13 @@ export default function ItemImport() {
             <button
               onClick={() => { setPreview(null); setCsv(''); }}
               className="h-10 px-5 rounded-xl border border-line font-bold text-ink hover:bg-zinc-50"
-            >{t('admin.auto.start_over')}</button>
+            >{actionLabel(t('admin.auto.start_over'))}</button>
             <button
               onClick={doCommit}
               disabled={loading || preview.valid === 0}
               className="h-10 px-5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 disabled:opacity-40"
             >
-              {loading ? 'Importing…' : `Import ${preview.valid} items`}
+              {actionLabel(loading ? adminText('Importing…') : `${adminText("Import ")}${preview.valid}${adminText(" items")}`)}
             </button>
           </div>
         </>
@@ -162,7 +163,7 @@ export default function ItemImport() {
 
       {commitResult && (
         <div className="bg-white rounded-2xl border border-line p-6">
-          <h2 className="text-xl font-extrabold mb-4">{t('admin.auto.import_complete')}</h2>
+          <h2 className="text-xl font-extrabold mb-4">{headingLabel(t('admin.auto.import_complete'))}</h2>
           <div className="grid grid-cols-3 gap-4 mb-6">
             <div>
               <div className="text-xs font-bold text-slate uppercase">{t('admin.auto.total')}</div>
@@ -179,9 +180,9 @@ export default function ItemImport() {
           </div>
           <div className="flex gap-3">
             <button onClick={() => { setPreview(null); setCommitResult(null); setCsv(''); }}
-              className="h-10 px-5 rounded-xl border border-line font-bold text-ink hover:bg-zinc-50">{t('admin.auto.import_more')}</button>
+              className="h-10 px-5 rounded-xl border border-line font-bold text-ink hover:bg-zinc-50">{actionLabel(t('admin.auto.import_more'))}</button>
             <button onClick={() => nav('/curriculum/items')}
-              className="h-10 px-5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700">{t('admin.auto.view_item_bank')}</button>
+              className="h-10 px-5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700">{actionLabel(t('admin.auto.view_item_bank'))}</button>
           </div>
         </div>
       )}

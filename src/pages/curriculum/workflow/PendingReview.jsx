@@ -1,103 +1,35 @@
-import { useEffect, useState } from 'react';
-import { useLocale } from '../../../contexts/LocaleContext';
-import { Link } from 'react-router-dom';
-import { toast } from 'react-toastify';
-import { workflowApi } from '../../../api/workflow';
-
-export default function PendingReview() {
-  const { t } = useLocale();
-  const [rows, setRows] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [acting, setActing] = useState(null);
-
-  const load = async () => {
-    setLoading(true);
-    try { setRows(await workflowApi.pending()); }
-    catch { toast.error('Load failed'); }
-    finally { setLoading(false); }
-  };
-
-  useEffect(() => { load(); }, []);
-
-  const act = async (action, id, code) => {
-    let comment = null;
-    if (action === 'reject') {
-      comment = prompt(`Reason for rejecting "${code}"?`);
-      if (comment === null) return;
-    }
-    setActing(id);
-    try {
-      await workflowApi[action]('item', id, comment);
-      toast.success(action === 'approve' ? 'Item approved' : 'Sent back');
-      await load();
-    } catch (e) {
-      toast.error(e.response?.data?.error || 'Action failed');
-    } finally {
-      setActing(null);
-    }
-  };
-
-  return (
-    <div className="p-8 max-w-5xl">
-      <div className="text-sm text-slate mb-4">
-        <Link to="/curriculum/workflow" className="hover:text-emerald-600">{t('admin.auto.workflow')}</Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">{t('admin.auto.pending_review')}</span>
-      </div>
-
-      <h1 className="text-2xl font-extrabold text-ink mb-1">{t('admin.auto.pending_review')}</h1>
-      <p className="text-slate mb-6">{t('admin.auto.items_waiting_for_your_approval')}</p>
-
-      <div className="bg-white rounded-2xl border border-line overflow-hidden">
-        {loading ? (
-          <div className="p-8 text-slate">Loading…</div>
-        ) : rows.length === 0 ? (
-          <div className="p-8 text-center">
-            <div className="text-5xl mb-3">🎉</div>
-            <div className="font-bold text-ink">{t('admin.auto.nothing_waiting')}</div>
-            <p className="text-sm text-slate mt-1">{t('admin.auto.all_items_have_been_reviewed')}</p>
-          </div>
-        ) : (
-          <table className="w-full">
-            <thead className="bg-zinc-50 text-xs uppercase text-slate">
-              <tr>
-                <th className="text-start px-4 py-3 font-bold">{t('admin.auto.code')}</th>
-                <th className="text-start px-4 py-3 font-bold">{t('admin.auto.title')}</th>
-                <th className="text-start px-4 py-3 font-bold">{t('admin.auto.template')}</th>
-                <th className="text-start px-4 py-3 font-bold">{t('admin.auto.skills')}</th>
-                <th className="text-start px-4 py-3 font-bold">{t('admin.auto.submitted')}</th>
-                <th className="w-48"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(r => (
-                <tr key={r.id} className="border-t border-line hover:bg-zinc-50">
-                  <td className="px-4 py-3 text-xs font-mono text-slate">{r.code}</td>
-                  <td className="px-4 py-3 text-sm font-medium text-ink">{r.title || r.code}</td>
-                  <td className="px-4 py-3">
-                    <span className="text-xs font-mono bg-zinc-100 px-2 py-0.5 rounded">{r.template_code}</span>
-                  </td>
-                  <td className="px-4 py-3 text-xs">
-                    <span className="bg-sky-50 text-sky-700 font-bold px-2 py-0.5 rounded">{r.skill_count}</span>
-                  </td>
-                  <td className="px-4 py-3 text-xs text-slate">
-                    {new Date(r.updated_at).toLocaleString()}
-                  </td>
-                  <td className="px-4 py-3 text-end whitespace-nowrap">
-                    <Link to={`/curriculum/items/${r.id}`} className="text-slate hover:text-ink text-sm mr-3">{t('admin.auto.view')}</Link>
-                    <button onClick={() => act('reject', r.id, r.code)} disabled={acting === r.id}
-                      className="text-rose-600 hover:underline text-sm font-medium mr-3 disabled:opacity-40">{t('admin.auto.send_back')}</button>
-                    <button onClick={() => act('approve', r.id, r.code)} disabled={acting === r.id}
-                      className="text-emerald-700 hover:underline text-sm font-bold disabled:opacity-40">
-                      Approve
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
-    </div>
-  );
+import {useEffect,useState} from 'react';
+import {Link,useSearchParams} from 'react-router-dom';
+import {ClipboardCheck,LoaderCircle} from 'lucide-react';
+import {useLocale} from '../../../contexts/LocaleContext';
+import {workflowApi} from '../../../api/workflow';
+import {toast} from 'react-toastify';
+export default function PendingReview(){
+ const {lang}=useLocale(),ar=lang==='ar',tr=(e,a)=>ar?a:e;
+ const [params,setParams]=useSearchParams(),filter=['item','lesson','assessment'].includes(params.get('type'))?params.get('type'):'all';
+ const [rows,setRows]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(false),[acting,setActing]=useState(null),[retry,setRetry]=useState(0);
+ useEffect(()=>{let live=true;setLoading(true);setError(false);workflowApi.pending(lang).then(r=>{if(live)setRows(r)}).catch(()=>{if(live)setError(true)}).finally(()=>{if(live)setLoading(false)});return()=>{live=false}},[lang,retry]);
+ const labels={all:tr('All content','كل المحتوى'),item:tr('Questions','الأسئلة'),lesson:tr('Lessons','الدروس'),assessment:tr('Assessments','الاختبارات')};
+ const path=r=>r.entity_type==='lesson'?'/curriculum/lessons/'+encodeURIComponent(r.id)+'/content':r.entity_type==='assessment'?'/curriculum/assessments/'+encodeURIComponent(r.id):'/curriculum/items/'+encodeURIComponent(r.id);
+ async function act(action,row){
+  let comment=null;
+  if(action==='reject'){comment=window.prompt(tr('Reason for returning this content?','ما سبب إعادة المحتوى للتعديل؟'));if(comment===null)return;if(!comment.trim()){toast.error(tr('Enter a reason.','أدخل سبب الإعادة.'));return}}
+  setActing(row.entity_type+':'+row.id);
+  try{await workflowApi[action](row.entity_type||'item',row.id,comment);toast.success(tr('Review saved.','تم حفظ المراجعة.'));setRetry(x=>x+1)}
+  catch(e){toast.error(e.response?.data?.error||tr('Unable to save review.','تعذّر حفظ المراجعة.'))}
+  finally{setActing(null)}
+ }
+ const visible=rows.filter(r=>filter==='all'||r.entity_type===filter);
+ return <div className="mx-auto max-w-6xl space-y-4">
+  <div className="flex flex-wrap items-center justify-between gap-3">
+   <label className="text-sm text-zinc-600">{tr('Content type','نوع المحتوى')} <select value={filter} onChange={e=>setParams(e.target.value==='all'?{}:{type:e.target.value})} className="ms-2 rounded-lg border border-zinc-200 bg-white px-3 py-2">{Object.entries(labels).map(([v,label])=><option key={v} value={v}>{label}</option>)}</select></label>
+   <Link to="/curriculum/workflow" className="text-sm text-emerald-800 hover:underline">{tr('Back to content status','العودة إلى حالة المحتوى')}</Link>
+  </div>
+  <section className="overflow-x-auto rounded-xl border border-zinc-200 bg-white">
+   {loading?<p role="status" className="p-8 text-sm text-zinc-500">{tr('Loading…','جارٍ التحميل…')}</p>:error?<div role="alert" className="p-6 text-sm text-red-700">{tr('Unable to load review queue.','تعذّر تحميل قائمة المراجعة.')} <button className="ms-3 underline" onClick={()=>setRetry(x=>x+1)}>{tr('Retry','إعادة المحاولة')}</button></div>:!visible.length?<div className="p-12 text-center text-zinc-500"><ClipboardCheck className="mx-auto mb-3 text-emerald-700" size={28}/>{tr('No content awaiting review.','لا يوجد محتوى بانتظار المراجعة.')}</div>:<table className="w-full text-sm"><thead className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500"><tr>{[tr('Type','النوع'),tr('Code','الرمز'),tr('Title','العنوان'),tr('Submitted','تاريخ الإرسال'),tr('Actions','الإجراءات')].map(label=><th key={label} className="p-3 text-start">{label}</th>)}</tr></thead><tbody>{visible.map(r=><tr key={r.entity_type+':'+r.id} className="border-b border-zinc-100 last:border-0">
+    <td className="p-3">{labels[r.entity_type||'item']}</td><td className="p-3 text-xs text-zinc-500"><bdi>{r.code||r.id}</bdi></td><td className="p-3"><Link className="font-medium text-emerald-800 hover:underline" to={path(r)}><bdi>{r.title||r.code}</bdi></Link></td><td className="p-3 text-xs text-zinc-500">{r.updated_at?new Date(r.updated_at).toLocaleString(lang):'—'}</td>
+    <td className="whitespace-nowrap p-3"><button disabled={!!acting} onClick={()=>act('reject',r)} className="me-4 text-red-700 hover:underline disabled:opacity-50">{tr('Return for edits','إعادة للتعديل')}</button><button disabled={!!acting} onClick={()=>act('approve',r)} className="inline-flex items-center gap-2 font-medium text-emerald-800 hover:underline disabled:opacity-50">{acting===r.entity_type+':'+r.id&&<LoaderCircle size={14} className="animate-spin"/>}{tr('Approve','اعتماد')}</button></td>
+   </tr>)}</tbody></table>}
+  </section>
+ </div>
 }

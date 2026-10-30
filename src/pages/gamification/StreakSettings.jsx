@@ -1,3 +1,6 @@
+import PageTitle from "../../components/ui/PageTitle";
+import { actionLabel, headingLabel } from "../../components/ui/labels";
+import { adminText, useAdminText } from "../../i18n/adminText";
 import { useState, useEffect } from 'react';
 import { useLocale } from '../../contexts/LocaleContext';
 import { Link } from 'react-router-dom';
@@ -5,6 +8,8 @@ import api from '../../api/client';
 import { toast } from 'react-toastify';
 
 export default function StreakSettings() {
+  useAdminText();
+
   const { t } = useLocale();
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -13,7 +18,7 @@ export default function StreakSettings() {
   useEffect(() => {
     api.get('/admin/gamification/streak-settings')
       .then(res => setSettings(res.data))
-      .catch(() => toast.error('Failed to load'))
+      .catch(() => toast.error(adminText('Failed to load')))
       .finally(() => setLoading(false));
   }, []);
 
@@ -21,23 +26,19 @@ export default function StreakSettings() {
     setSaving(true);
     try {
       await api.put('/admin/gamification/streak-settings', settings);
-      toast.success('Saved');
-    } catch { toast.error('Failed'); }
+      toast.success(adminText('Saved'));
+    } catch { toast.error(adminText('Failed')); }
     finally { setSaving(false); }
   };
 
-  if (loading) return <div>Loading…</div>;
+  if (loading) return <div>{adminText("Loading…")}</div>;
 
   return (
     <div>
-      <div className="text-sm text-slate mb-4">
-        <Link to="/gamification" className="hover:text-blue-600">{t('admin.auto.gamification')}</Link>
-        <span className="mx-2">/</span>
-        <span className="text-ink">{t('admin.auto.streak_settings')}</span>
-      </div>
+      
 
-      <h2 className="text-2xl font-extrabold tracking-tight mb-2">{t('admin.auto.streak_settings')}</h2>
-      <p className="text-sm text-slate mb-6">{t('admin.auto.control_how_streaks_are_earned_and_saved')}</p>
+      <PageTitle as="h2" className="text-2xl font-extrabold tracking-tight mb-2">{headingLabel(t('admin.auto.streak_settings'))}</PageTitle>
+      
 
       <div className="bg-white rounded-2xl border border-line p-6 max-w-2xl">
         <div className="space-y-5">
@@ -74,7 +75,7 @@ export default function StreakSettings() {
           </div>
           <button onClick={handleSave} disabled={saving}
             className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50">
-            {saving ? 'Saving…' : 'Save Settings'}
+            {actionLabel(saving ? adminText('Saving…') : adminText('Save Settings'))}
           </button>
         </div>
       </div>
