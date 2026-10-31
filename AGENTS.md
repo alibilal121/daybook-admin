@@ -107,3 +107,18 @@ Database changes go in a new dated file in `migrations/` (never edit an old one)
 ## 9. When you are unsure
 
 Stop and ask the owner. A short question costs less than a wrong change on a live site.
+
+
+## 10. Arabic lesson authoring rules for the Erydu Manager
+
+Use these rules when preparing Arabic school lessons for import through this admin panel, especially Grade 12 Chemistry. The book source and the lesson content are authoritative; do not invent facts or silently change the syllabus.
+
+- Keep all student-facing prose in clear Modern Standard Arabic. Retain standard chemical formulas, symbols, units, and equations, and explain them in Arabic.
+- Preserve every required idea, example, calculation skill, and curriculum sequence. Remove only true duplicate explanations; keep spaced review when it checks understanding from a new angle.
+- Organize each lesson around observable learning goals, a short motivating question, stepwise explanations, worked examples, purposeful activities, a concise recap, and recall/application/transfer questions.
+- For calculations, show given values, requested quantity, equation, substitution with units, steps, and a reasonableness check. Verify stoichiometry, balancing, signs, units, significant figures, and arithmetic.
+- Use interactive activities, experiments, diagrams, tables, or video only when they advance a stated learning goal. For experiments, include question, hypothesis, variables, materials, safe procedure, observations, interpretation, and likely sources of error. Clearly label simulated or hypothetical data. Give safety precautions and avoid unsafe demonstrations; use a simulation or data analysis if safety is uncertain.
+- Check every answer key, distractor, and hint. Avoid ambiguous questions, accidental answer clues, contradictory statements, and unsupported claims. Separate teacher answers from student-facing material.
+- Keep terminology consistent and flag source errors or uncertainty in a review note with the affected location and a reasoned proposed correction. Never silently guess.
+- Work one unit at a time. Preserve source files and put revised material in a separate import-ready output. Before calling a book complete, verify coverage of every lesson and report completed files, checks, exceptions, and unresolved questions.
+- Do not publish lessons, modify live records, or deploy the admin site unless the owner separately requests that exact action.
