@@ -8,6 +8,12 @@
 
 > Public release preparation. Features are identified in source code, not certified as fully available or tested. Some require accounts, configuration, permissions or entitlements. **Educational games need substantial further development.**
 
+## Explore Erydu
+
+[Full feature catalog](https://github.com/alibilal121/daybook-app/blob/main/docs/public-release/FEATURE-CATALOG.md) · [Mobile interface gallery](https://github.com/alibilal121/daybook-app/tree/main/docs/public-release/mobile-previews) · [Connected Agent Office](https://github.com/alibilal121/erydu-api/blob/main/docs/public-release/AGENT-OFFICE.md)
+
+Erydu includes a connected agent-management subsystem with a registry of 63 configured agent roles, task and event tracking, and an OpenCode worker bridge. Configured roles are not a live-agent count. The mobile gallery contains actual Flutter widget renders with synthetic fixtures at phone dimensions, not native iOS screenshots.
+
 ## About this component
 
 Restricted user management, lesson and curriculum authoring, assessments, integrations and operations.
@@ -27,7 +33,7 @@ Restricted user management, lesson and curriculum authoring, assessments, integr
 
 ## Project handoff
 
-The original maintainer has decided to discontinue active official development and share the eligible original code for community reuse. The live demonstration may be discontinued. Public release preparation is not complete; the original history remains private.
+The original maintainer has decided to discontinue active official development and share the eligible original code for community reuse. The live demonstration may be discontinued. The repositories are public; historical privacy cleanup and clean-install verification are not complete.
 
 [Installation and AI-assisted setup](docs/public-release/INSTALLATION.md) · [Instructions for AI coding agents](AGENTS.md)
 
