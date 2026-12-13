@@ -1,0 +1,42 @@
+# Erydu — Administration
+
+![Erydu illustrated project banner](docs/public-release/banner.svg)
+
+**Learn by doing.** Erydu brings language learning, school education and hands-on exploration into one platform.
+
+[Live website / demo](https://erydu.com) · [Features and roadmap](docs/public-release/FEATURES-AND-ROADMAP.md) · [MIT license](LICENSE)
+
+> Public release preparation. Features are identified in source code, not certified as fully available or tested. Some require accounts, configuration, permissions or entitlements. **Educational games need substantial further development.**
+
+## About this component
+
+Restricted user management, lesson and curriculum authoring, assessments, integrations and operations.
+
+**Stack:** React, Vite
+
+## Project repositories
+
+| Component | Repository |
+|---|---|
+| Learner website | [daybook-web](https://github.com/alibilal121/daybook-web) |
+| Mobile app | [daybook-app](https://github.com/alibilal121/daybook-app) |
+| Backend API | [erydu-api](https://github.com/alibilal121/erydu-api) |
+| Admin interface | [daybook-admin](https://github.com/alibilal121/daybook-admin) |
+
+![Conceptual architecture](docs/public-release/architecture.svg)
+
+## Local development
+
+Install Node.js, run `npm ci`, inspect `.env.example`, configure a local API and synthetic administrator account, then use development/build scripts in `package.json`.
+
+Never use production credentials or learner data. These are preliminary instructions; a clean end-to-end installation has not yet been verified.
+
+## What's next?
+
+Improve games, language and school coverage, scientific simulations, accessibility and testing. See the [roadmap](docs/public-release/FEATURES-AND-ROADMAP.md) and [publication checklist](docs/public-release/PUBLICATION-CHECKLIST.md).
+
+## Licensing and participation
+
+Original software is intended for free use, modification and redistribution, including commercial use, under the MIT license. Third-party content and trademarks have separate rights; see [Third-party notices](THIRD_PARTY_NOTICES.md). Hosted services and external APIs may have costs. Contributions to games, accessibility, translations, tests and documentation are welcome. Report security concerns privately to the maintainers.
+
+**Website:** https://erydu.com
