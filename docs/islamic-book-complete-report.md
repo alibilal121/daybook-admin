@@ -46,9 +46,9 @@
 
 ## النسخ الاحتياطية
 
-`/home/eryducom/backups/islamic-book-complete-2026-10-14T12-11-35-276Z`
+`/path/to/local/workspace/backups/islamic-book-complete-2026-10-14T12-11-35-276Z`
 
-النسخة السابقة للدروس الخمسة الأولى: `/home/eryducom/backups/islamic-book-first-five-2026-10-14T11-39-26-369Z`. تحتوي النسخ على الصفوف الأصلية وملف استعادة SQL.
+النسخة السابقة للدروس الخمسة الأولى: `/path/to/local/workspace/backups/islamic-book-first-five-2026-10-14T11-39-26-369Z`. تحتوي النسخ على الصفوف الأصلية وملف استعادة SQL.
 
 ## ملاحظات التحرير
 
@@ -58,6 +58,6 @@
 
 اختر الثيم الإسلامي، ثم أضف عناوين وفقرات عادية وحدد دورها: غلاف، قسم، نص، آية، سؤال، ملاحظات أو خلاصة. عدّل النص داخل البلوك. لاستيراد القرآن مع الصوت والتوقيت استخدم أداة القرآن. لا تلصق توقيتًا تقديريًا؛ المقتطف يستلزم صوتًا مطابقًا لحدوده.
 
-ملفات الثيم في `/home/eryducom/daybook-admin/src/lib/islamic-theme.js` و`src/lib/lesson-css/islamic.css`، والحقول في `src/components/lesson-studio/IslamicBlockFields.jsx`. مكون الصوت `QuranRecitation.jsx` وتوقيت الكلمات `quranTiming.js`. يقابلها عرض الطالب في `/home/eryducom/web-deploy/src/components/lesson-renderer/`.
+ملفات الثيم في `/path/to/local/workspace/daybook-admin/src/lib/islamic-theme.js` و`src/lib/lesson-css/islamic.css`، والحقول في `src/components/lesson-studio/IslamicBlockFields.jsx`. مكون الصوت `QuranRecitation.jsx` وتوقيت الكلمات `quranTiming.js`. يقابلها عرض الطالب في `/path/to/local/workspace/web-deploy/src/components/lesson-renderer/`.
 
-الدليل الكامل: `/home/eryducom/daybook-admin/docs/islamic-book-agent-command.md`. مصدر النقل القابل لإعادة الاستخدام: `docs/islamic-book-source/pages.json` و`lesson-map.json`.
+الدليل الكامل: `/path/to/local/workspace/daybook-admin/docs/islamic-book-agent-command.md`. مصدر النقل القابل لإعادة الاستخدام: `docs/islamic-book-source/pages.json` و`lesson-map.json`.

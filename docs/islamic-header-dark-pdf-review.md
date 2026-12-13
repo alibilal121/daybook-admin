@@ -25,15 +25,15 @@ Both final production builds passed. Backend content validation, guarded transac
 ## Files and rollback
 
 Theme CSS:
-`/home/eryducom/daybook-admin/src/lib/lesson-css/islamic.css`
-`/home/eryducom/web-deploy/src/lib/lesson-css/islamic.css`
+`/path/to/local/workspace/daybook-admin/src/lib/lesson-css/islamic.css`
+`/path/to/local/workspace/web-deploy/src/lib/lesson-css/islamic.css`
 
 Admin source/index backup:
-`/home/eryducom/backups/islamic-studio-daybook-admin-20261014-185951`
+`/path/to/local/workspace/backups/islamic-studio-daybook-admin-20261014-185951`
 Student source/index backup:
-`/home/eryducom/backups/islamic-studio-web-deploy-20261014-190015`
+`/path/to/local/workspace/backups/islamic-studio-web-deploy-20261014-190015`
 Database backup and restore.sql:
-`/home/eryducom/backups/islamic-header-dark-2026-10-14T19-00-49-221Z`
+`/path/to/local/workspace/backups/islamic-header-dark-2026-10-14T19-00-49-221Z`
 
 Restore the source backups and the backed-up live/source-dist indexes, then use the database restore.sql through the existing API database connection. Old hashed assets remain present. Back up any newer edits first. The previous release guide explains the reusable Studio fields; review questions now use the existing callout role with a visible label, and narration uses text instead of qaGroup.
 
@@ -41,4 +41,4 @@ Restore the source backups and the backed-up live/source-dist indexes, then use 
 
 The platform's native top/bottom bars used `bg-white/95`, which conflicted with the dark lesson text. A final CSS patch gives only those bars dark backgrounds in dark mode. Verified live bar background rgba(22,43,41,.97) and text rgb(238,228,203); stable cover animation opacity 1. The final screenshot shows the cover and both bars. Original light preference restored again after verification.
 
-Additional source backups: admin `/home/eryducom/backups/islamic-studio-daybook-admin-20261014-190700`, student `/home/eryducom/backups/islamic-studio-web-deploy-20261014-190726`. Additional CSS-only lesson backup: `/home/eryducom/backups/islamic-dark-bars-2026-10-14T19-07-56-007Z`. All 27 draft and published CSS fields read back with SHA256 b2327acbf756a813f663f0b3eb0b379ff1ab450cabb9fe864f18fb59c0806024. To roll back the whole change to the previously approved release, use the first source/index and database backups above.
+Additional source backups: admin `/path/to/local/workspace/backups/islamic-studio-daybook-admin-20261014-190700`, student `/path/to/local/workspace/backups/islamic-studio-web-deploy-20261014-190726`. Additional CSS-only lesson backup: `/path/to/local/workspace/backups/islamic-dark-bars-2026-10-14T19-07-56-007Z`. All 27 draft and published CSS fields read back with SHA256 b2327acbf756a813f663f0b3eb0b379ff1ab450cabb9fe864f18fb59c0806024. To roll back the whole change to the previously approved release, use the first source/index and database backups above.

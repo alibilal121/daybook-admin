@@ -127,7 +127,7 @@ export default function DocsOverview() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <StackCard
             label={t('admin.auto.student_app')}
-            path="/home/eryducom/daybook-web"
+            path="/path/to/local/workspace/daybook-web"
             lines={[
               'Vite + React 18',
               'Tailwind + lucide-react',
@@ -137,7 +137,7 @@ export default function DocsOverview() {
           />
           <StackCard
             label={t('admin.auto.admin')}
-            path="/home/eryducom/daybook-admin"
+            path="/path/to/local/workspace/daybook-admin"
             lines={[
               'Vite + React 18',
               'Tailwind + lucide-react',
@@ -146,7 +146,7 @@ export default function DocsOverview() {
           />
           <StackCard
             label={t('admin.auto.backend')}
-            path="/home/eryducom/realtime.erydu.com/api"
+            path="/path/to/local/workspace/realtime.erydu.com/api"
             lines={[
               'Node.js + Express',
               'MySQL (mysql2)',
@@ -165,21 +165,21 @@ export default function DocsOverview() {
           <div>
             <div className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">{t('admin.auto.student_app')}</div>
             <code className="text-xs font-mono text-zinc-700 break-all">
-              /home/eryducom/realtime.erydu.com/app/
+              /path/to/local/workspace/realtime.erydu.com/app/
             </code>
             <div className="text-xs text-zinc-500 mt-0.5">{t('admin.auto.served_at_https_realtime_erydu_com_app')}</div>
           </div>
           <div>
             <div className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">{t('admin.auto.admin')}</div>
             <code className="text-xs font-mono text-zinc-700 break-all">
-              /home/eryducom/realtime.erydu.com/admin/
+              /path/to/local/workspace/realtime.erydu.com/admin/
             </code>
             <div className="text-xs text-zinc-500 mt-0.5">{t('admin.auto.served_at_https_realtime_erydu_com_admin')}</div>
           </div>
           <div>
             <div className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">API</div>
             <code className="text-xs font-mono text-zinc-700 break-all">
-              /home/eryducom/realtime.erydu.com/api/
+              /path/to/local/workspace/realtime.erydu.com/api/
             </code>
             <div className="text-xs text-zinc-500 mt-0.5">{t('admin.auto.proxied_to_node_on_port_8080_via_htaccess')}</div>
           </div>

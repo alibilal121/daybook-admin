@@ -21,21 +21,21 @@
 
 | الوظيفة | المسار المطلق |
 |---|---|
-| قائمة الأقسام وتوليد قالب HTML | `/home/eryducom/daybook-admin/src/lib/islamic-theme.js` |
-| ألوان وخطوط وزخرفة الثيم | `/home/eryducom/daybook-admin/src/lib/lesson-css/islamic.css` |
-| حقول كل بلوك | `/home/eryducom/daybook-admin/src/components/lesson-studio/IslamicBlockFields.jsx` |
-| استيراد السور ومدى الآيات | `/home/eryducom/daybook-admin/src/components/lesson-studio/QuranImportPanel.jsx` |
-| تحميل الصوت والكلمات والتوقيت | `/home/eryducom/daybook-admin/src/components/lesson-studio/quranImport.js` |
-| مشغل المعاينة | `/home/eryducom/daybook-admin/src/components/lesson-studio/QuranRecitation.jsx` |
-| التحقق من الكلمات والتوقيت | `/home/eryducom/daybook-admin/src/components/lesson-studio/quranTiming.js` |
-| صفحة الاستوديو | `/home/eryducom/daybook-admin/src/pages/curriculum/lessons/LessonStudio.jsx` |
-| محرر النص العادي | `/home/eryducom/daybook-admin/src/components/lesson-studio/BlockEditor.jsx` |
-| تنقية HTML وتركيب البلوكات | `/home/eryducom/daybook-admin/src/components/lesson-studio/LessonLayoutRenderer.jsx` |
-| ربط مشغل الطالب | `/home/eryducom/web-deploy/src/components/lesson-renderer/BlockRenderer.jsx` |
-| مشغل الطالب والتوقيت | `/home/eryducom/web-deploy/src/components/lesson-renderer/QuranRecitation.jsx` و`quranTiming.js` في المجلد نفسه |
-| صفحة الطالب والشريطان | `/home/eryducom/web-deploy/src/pages/school/Lesson.jsx` |
-| حفظ/نشر والتحقق من المحتوى | `/home/eryducom/apps/erydu-api/services/school/curriculumService.js` |
-| هذا الدليل | `/home/eryducom/daybook-admin/docs/islamic-theme.md` |
+| قائمة الأقسام وتوليد قالب HTML | `/path/to/local/workspace/daybook-admin/src/lib/islamic-theme.js` |
+| ألوان وخطوط وزخرفة الثيم | `/path/to/local/workspace/daybook-admin/src/lib/lesson-css/islamic.css` |
+| حقول كل بلوك | `/path/to/local/workspace/daybook-admin/src/components/lesson-studio/IslamicBlockFields.jsx` |
+| استيراد السور ومدى الآيات | `/path/to/local/workspace/daybook-admin/src/components/lesson-studio/QuranImportPanel.jsx` |
+| تحميل الصوت والكلمات والتوقيت | `/path/to/local/workspace/daybook-admin/src/components/lesson-studio/quranImport.js` |
+| مشغل المعاينة | `/path/to/local/workspace/daybook-admin/src/components/lesson-studio/QuranRecitation.jsx` |
+| التحقق من الكلمات والتوقيت | `/path/to/local/workspace/daybook-admin/src/components/lesson-studio/quranTiming.js` |
+| صفحة الاستوديو | `/path/to/local/workspace/daybook-admin/src/pages/curriculum/lessons/LessonStudio.jsx` |
+| محرر النص العادي | `/path/to/local/workspace/daybook-admin/src/components/lesson-studio/BlockEditor.jsx` |
+| تنقية HTML وتركيب البلوكات | `/path/to/local/workspace/daybook-admin/src/components/lesson-studio/LessonLayoutRenderer.jsx` |
+| ربط مشغل الطالب | `/path/to/local/workspace/web-deploy/src/components/lesson-renderer/BlockRenderer.jsx` |
+| مشغل الطالب والتوقيت | `/path/to/local/workspace/web-deploy/src/components/lesson-renderer/QuranRecitation.jsx` و`quranTiming.js` في المجلد نفسه |
+| صفحة الطالب والشريطان | `/path/to/local/workspace/web-deploy/src/pages/school/Lesson.jsx` |
+| حفظ/نشر والتحقق من المحتوى | `/path/to/local/workspace/apps/erydu-api/services/school/curriculumService.js` |
+| هذا الدليل | `/path/to/local/workspace/daybook-admin/docs/islamic-theme.md` |
 
 لا يوجد قالب منفصل مطلوب: `layout.theme = "islamic"` هو القالب القابل لإعادة الاستخدام. `syncIslamicLayout` يعيد توليد HTML/CSS عند تحرير البلوكات. لا تعدّل HTML الناتج مباشرة؛ التعديل التالي قد يعيد توليده.
 
@@ -145,20 +145,20 @@ const content = syncIslamicLayout({version: 1, blocks, layout: {theme: 'islamic'
 
 ## Paths
 
-- Admin template: `/home/eryducom/daybook-admin/src/lib/islamic-theme.js`
-- Admin CSS: `/home/eryducom/daybook-admin/src/lib/lesson-css/islamic.css`
-- Field editor: `/home/eryducom/daybook-admin/src/components/lesson-studio/IslamicBlockFields.jsx`
-- Studio: `/home/eryducom/daybook-admin/src/pages/curriculum/lessons/LessonStudio.jsx`
-- Student fallback template/CSS: `/home/eryducom/web-deploy/src/lib/islamic-theme.js` and `src/lib/lesson-css/islamic.css` (keep synchronized with admin)
-- Student page: `/home/eryducom/web-deploy/src/pages/school/Lesson.jsx`
+- Admin template: `/path/to/local/workspace/daybook-admin/src/lib/islamic-theme.js`
+- Admin CSS: `/path/to/local/workspace/daybook-admin/src/lib/lesson-css/islamic.css`
+- Field editor: `/path/to/local/workspace/daybook-admin/src/components/lesson-studio/IslamicBlockFields.jsx`
+- Studio: `/path/to/local/workspace/daybook-admin/src/pages/curriculum/lessons/LessonStudio.jsx`
+- Student fallback template/CSS: `/path/to/local/workspace/web-deploy/src/lib/islamic-theme.js` and `src/lib/lesson-css/islamic.css` (keep synchronized with admin)
+- Student page: `/path/to/local/workspace/web-deploy/src/pages/school/Lesson.jsx`
 - Quran player/timing files exist in admin `src/components/lesson-studio/` and student `src/components/lesson-renderer/`.
-- Persistent guide: `/home/eryducom/daybook-admin/docs/islamic-theme.md`
-- Agent correction note: `/home/eryducom/daybook-admin/docs/islamic-theme-agent-note.md`
+- Persistent guide: `/path/to/local/workspace/daybook-admin/docs/islamic-theme.md`
+- Agent correction note: `/path/to/local/workspace/daybook-admin/docs/islamic-theme-agent-note.md`
 
 ## This lesson's excerpt
 
 Displayed excerpt: Quran 5:2, words 38–46, beginning «وتعاونوا» and ending «والعدوان».
 
-Source recording: Alafasy `005002.mp3`. Source clip begins at 63,880 ms and lasts 10,795 ms. Provider word segments start at 63,980 ms and end at 74,670 ms. The excerpt recording is `/home/eryducom/web-deploy/public/audio/quran/005002-w38-46-alafasy.mp3`, served from `https://erydu.com/audio/quran/005002-w38-46-alafasy.mp3`. Its nine saved timings are rebased to the clip, with 100 ms of leading silence. Do not apply these excerpt timings to the original full recording.
+Source recording: Alafasy `005002.mp3`. Source clip begins at 63,880 ms and lasts 10,795 ms. Provider word segments start at 63,980 ms and end at 74,670 ms. The excerpt recording is `/path/to/local/workspace/web-deploy/public/audio/quran/005002-w38-46-alafasy.mp3`, served from `https://erydu.com/audio/quran/005002-w38-46-alafasy.mp3`. Its nine saved timings are rebased to the clip, with 100 ms of leading silence. Do not apply these excerpt timings to the original full recording.
 
 Primary provider documentation: https://api-docs.quran.com/docs/content_apis_versioned/4.0.0/list-ayah-recitation/

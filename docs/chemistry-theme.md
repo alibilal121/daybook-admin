@@ -13,9 +13,9 @@
 
 ## الملفات المشتركة
 المصدر المعتمد للتنسيق:
-`/home/eryducom/daybook-admin/src/lib/lesson-css/chemistry.css`
+`/path/to/local/workspace/daybook-admin/src/lib/lesson-css/chemistry.css`
 مولّد التخطيط:
-`/home/eryducom/daybook-admin/src/lib/chemistry-theme.js`
+`/path/to/local/workspace/daybook-admin/src/lib/chemistry-theme.js`
 لوحة المكتبة:
 `src/components/lesson-studio/ChemistryThemePanel.jsx`
 محرر المكونات:
@@ -24,8 +24,8 @@
 `src/components/lesson-studio/ChemistrySourcePageEditor.jsx` و`chemistry-source-editor.js`
 
 نسخة الطالب من CSS والمولد في:
-`/home/eryducom/web-deploy/src/lib/lesson-css/chemistry.css`
-`/home/eryducom/web-deploy/src/lib/chemistry-theme.js`
+`/path/to/local/workspace/web-deploy/src/lib/lesson-css/chemistry.css`
+`/path/to/local/workspace/web-deploy/src/lib/chemistry-theme.js`
 يجب أن تتطابق النسختان، ثم يُبنى المشروعان وتُنشر ملفاتهما بعد حفظ نسخة احتياطية. كل درس يعيد توليد التنسيق من الملف المشترك عند فتحه؛ لا تعدّل layout.css يدوياً في 48 درساً.
 
 الألوان العامة: --chem-accent-1 إلى --chem-accent-4 و--chem-tint-1 إلى --chem-tint-4. المكونات وصفحات المصدر تستخدم --chem-accent و--chem-tint حسب الفصل المحدد. أبقِ CSS داخل .chem-book لكي لا يتأثر باقي التطبيق أو الثيم الإسلامي.
@@ -62,4 +62,4 @@ blocks[].props.chemistryRole = نوع المكوّن
 
 مراجعة PDF التفصيلية غير مكتملة: نتائج المراجعة الآلية مجرد اقتراحات، وبعضها أخطأ في اتجاه الأرقام أو حاول تصحيح خطأ موجود أصلاً في المصدر. يجب مقارنة أي اقتراح بالصورة قبل نشره. توقف مزود المراجعة عند الحد اليومي؛ لا تعتمد على عبارة AUDIT COMPLETE في السجل لحساب التغطية، بل احسب ملفات النتائج الفعلية الناجحة.
 
-النسخ الاحتياطية تحت `/home/eryducom/backups/`: تغييرات العرض تبدأ بـ islamic-studio-daybook-admin وislamic-studio-web-deploy، ولقطات الدروس تبدأ بـ chemistry-dark-theme وchemistry-confirmed-pdf-fixes وchemistry-page167. لاسترجاع تعديل، استخدم اللقطة المناسبة لذلك التعديل فقط، وقارن النسخة الحالية أولاً حتى لا تمسح تعديلات لاحقة. لا تسترجع الكتاب القديم أو الجزء الثاني لإلغاء تعديل تنسيق.
+النسخ الاحتياطية تحت `/path/to/local/workspace/backups/`: تغييرات العرض تبدأ بـ islamic-studio-daybook-admin وislamic-studio-web-deploy، ولقطات الدروس تبدأ بـ chemistry-dark-theme وchemistry-confirmed-pdf-fixes وchemistry-page167. لاسترجاع تعديل، استخدم اللقطة المناسبة لذلك التعديل فقط، وقارن النسخة الحالية أولاً حتى لا تمسح تعديلات لاحقة. لا تسترجع الكتاب القديم أو الجزء الثاني لإلغاء تعديل تنسيق.

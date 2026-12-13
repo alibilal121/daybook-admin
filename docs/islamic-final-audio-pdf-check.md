@@ -25,12 +25,12 @@ This completes the reported functional repairs and book-wide structural/audio ch
 
 ## Source and rollback
 
-Theme CSS in both projects: `src/lib/lesson-css/islamic.css` under `/home/eryducom/daybook-admin` and `/home/eryducom/web-deploy`.
+Theme CSS in both projects: `src/lib/lesson-css/islamic.css` under `/path/to/local/workspace/daybook-admin` and `/path/to/local/workspace/web-deploy`.
 
 Backups:
-- Admin source/index: `/home/eryducom/backups/islamic-studio-daybook-admin-20261014-201011`
-- Student source/index: `/home/eryducom/backups/islamic-studio-web-deploy-20261014-201036`
-- Lesson rows/restore.sql: `/home/eryducom/backups/islamic-final-audio-2026-10-14T20-11-12-823Z`
+- Admin source/index: `/path/to/local/workspace/backups/islamic-studio-daybook-admin-20261014-201011`
+- Student source/index: `/path/to/local/workspace/backups/islamic-studio-web-deploy-20261014-201036`
+- Lesson rows/restore.sql: `/path/to/local/workspace/backups/islamic-final-audio-2026-10-14T20-11-12-823Z`
 
 Rollback restores source/index backups and executes the row restore.sql through the existing API database connection. Old hashed assets retained. Save any subsequent edits before rollback.
 

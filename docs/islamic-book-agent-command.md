@@ -4,11 +4,11 @@ Read docs/islamic-visual-components.md before extending this book. The reusable 
 
 ## حالة التنفيذ — 14 أكتوبر 2026
 
-نُشرت الدروس السبعة والعشرون كاملة. سجل الصفحات يغطي 157 صفحة تعليمية. جميع البلوكات قابلة للتحرير في Studio، وتطابق المسودة النسخة المنشورة. الصوت للآيات فقط. النسخة الاحتياطية للدفعة الأخيرة: `/home/eryducom/backups/islamic-book-complete-2026-10-14T12-11-35-276Z`.
+نُشرت الدروس السبعة والعشرون كاملة. سجل الصفحات يغطي 157 صفحة تعليمية. جميع البلوكات قابلة للتحرير في Studio، وتطابق المسودة النسخة المنشورة. الصوت للآيات فقط. النسخة الاحتياطية للدفعة الأخيرة: `/path/to/local/workspace/backups/islamic-book-complete-2026-10-14T12-11-35-276Z`.
 
 # أمر تنفيذ دروس كتاب التربية الإسلامية
 
-المصدر: `/Users/ali/Downloads/النورانية_التربية_الاسلامية_محمد_الجنائي_السادس_الاعدادي_2026_.pdf`، 166 صفحة PDF.
+المصدر: `/path/to/local/workspace/Downloads/النورانية_التربية_الاسلامية_محمد_الجنائي_السادس_الاعدادي_2026_.pdf`، 166 صفحة PDF.
 
 انقل جميع المحتويات التعليمية إلى الدروس السبعة والعشرين الموجودة للصف السادس الإعدادي، مع الحفاظ على معرفاتها وروابطها ووحداتها وفصليها. استعمل الثيم الإسلامي القابل للتحرير ببلوكات عادية، وليس ملف HTML مغلقًا. اجعل اسم المدرس «الفريق العراقي» في جميع الأغلفة. احتفظ بالنص الفصيح الأصلي، وحوّل الشروح العامية العراقية إلى الفصحى من دون حذف المعنى أو الأسئلة أو الإجابات أو الأمثلة أو معلومات المخططات. لا تنشر استخراج OCR قبل مقارنته بالصفحة الأصلية؛ الخط القرآني والنص الأبيض والجداول تحتاج مراجعة خاصة.
 
@@ -22,11 +22,11 @@ Read docs/islamic-visual-components.md before extending this book. The reusable 
 
 الخادم: `eryducom@nl1-cl8-ats1.a2hosting.com`، منفذ SSH `7822`. لا تكتب بيانات الدخول في الملفات أو السجلات.
 
-- API: `/home/eryducom/apps/erydu-api`، جدول `school_lessons`.
-- Studio: `/home/eryducom/daybook-admin`، الملفات `src/lib/islamic-theme.js`، `src/lib/lesson-css/islamic.css`، `src/components/lesson-studio/IslamicBlockFields.jsx`، `QuranRecitation.jsx`، `quranTiming.js`، `QuranImportPanel.jsx` و`src/pages/curriculum/lessons/LessonStudio.jsx`.
-- React الطالب: `/home/eryducom/web-deploy`، `src/components/lesson-renderer/QuranRecitation.jsx` و`quranTiming.js`، `src/pages/school/Lesson.jsx`، `src/lib/islamic-theme.js` و`src/lib/lesson-css/islamic.css`.
-- الملفات الصوتية المحلية: `web-deploy/public/audio/quran`، والنسخة المنشورة `/home/eryducom/public_html/audio/quran`.
-- الدليل الموجود في الخادم: `/home/eryducom/daybook-admin/docs/islamic-theme.md` و`docs/islamic-theme-agent-note.md`.
+- API: `/path/to/local/workspace/apps/erydu-api`، جدول `school_lessons`.
+- Studio: `/path/to/local/workspace/daybook-admin`، الملفات `src/lib/islamic-theme.js`، `src/lib/lesson-css/islamic.css`، `src/components/lesson-studio/IslamicBlockFields.jsx`، `QuranRecitation.jsx`، `quranTiming.js`، `QuranImportPanel.jsx` و`src/pages/curriculum/lessons/LessonStudio.jsx`.
+- React الطالب: `/path/to/local/workspace/web-deploy`، `src/components/lesson-renderer/QuranRecitation.jsx` و`quranTiming.js`، `src/pages/school/Lesson.jsx`، `src/lib/islamic-theme.js` و`src/lib/lesson-css/islamic.css`.
+- الملفات الصوتية المحلية: `web-deploy/public/audio/quran`، والنسخة المنشورة `/path/to/local/workspace/public_html/audio/quran`.
+- الدليل الموجود في الخادم: `/path/to/local/workspace/daybook-admin/docs/islamic-theme.md` و`docs/islamic-theme-agent-note.md`.
 
 ## استعمال الثيم
 

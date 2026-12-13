@@ -5,13 +5,13 @@ Deployed 14 October 2026 to Studio and the React student website, including all 
 ## Edit the theme
 
 Full CSS on the live host:
-`/home/eryducom/daybook-admin/src/lib/lesson-css/islamic.css`
+`/path/to/local/workspace/daybook-admin/src/lib/lesson-css/islamic.css`
 Student copy:
-`/home/eryducom/web-deploy/src/lib/lesson-css/islamic.css`
+`/path/to/local/workspace/web-deploy/src/lib/lesson-css/islamic.css`
 
 Show it in SSH:
 ```sh
-cat /home/eryducom/daybook-admin/src/lib/lesson-css/islamic.css
+cat /path/to/local/workspace/daybook-admin/src/lib/lesson-css/islamic.css
 ```
 
 Layout generator in both projects: `src/lib/islamic-theme.js`. Visual table/diagram renderer: admin `src/components/lesson-studio/IslamicVisualBlock.jsx`, student `src/components/lesson-renderer/IslamicVisualBlock.jsx`. Studio controls: `src/components/lesson-studio/IslamicBlockFields.jsx`.
@@ -23,11 +23,11 @@ CSS-only edits need both source copies updated, both applications built, and sav
 ## Backups and rollback
 
 Admin source/index backup:
-`/home/eryducom/backups/islamic-studio-daybook-admin-20261014-175317`
+`/path/to/local/workspace/backups/islamic-studio-daybook-admin-20261014-175317`
 Student source/index backup:
-`/home/eryducom/backups/islamic-studio-web-deploy-20261014-175326`
+`/path/to/local/workspace/backups/islamic-studio-web-deploy-20261014-175326`
 All lesson rows before this release and restore.sql:
-`/home/eryducom/backups/islamic-complete-style-2026-10-14T17-53-38-248Z`
+`/path/to/local/workspace/backups/islamic-complete-style-2026-10-14T17-53-38-248Z`
 
 Restore the backed-up source files and each live-index.html to the corresponding live index.html; restore source-dist-index.html to each source dist/index.html. Old hashed assets were retained. Execute the database restore.sql through the existing API database connection. Before rollback, back up any new edits made after this release; the SQL restores the previous lesson snapshots.
 
