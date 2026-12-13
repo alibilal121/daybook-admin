@@ -17,7 +17,7 @@ export default function SupportSettings() {
     const s = r.data.settings || {};
     setSupportUser(r.data.support_user);
     setF({
-      is_enabled: !!s.is_enabled, email: s.email || 'support@erydu.com', phone: s.phone || '',
+      is_enabled: !!s.is_enabled, email: s.email || '', phone: s.phone || '',
       whatsapp_number: s.whatsapp_number || '', hours_en: s.hours_en || '', hours_ar: s.hours_ar || '',
       welcome_en: s.welcome_en || '', welcome_ar: s.welcome_ar || '', notify_email: s.notify_email !== 0,
       support_user_email: '',
@@ -45,15 +45,15 @@ export default function SupportSettings() {
         <label className="flex items-center gap-2 font-bold">
           <input type="checkbox" checked={f.is_enabled} onChange={set('is_enabled')} />{adminText(" Show the Support button to learners ")}</label>
 
-        <label className="text-sm font-bold">{adminText("Support email shown to learners ")}<input className={input} value={f.email} onChange={set('email')} placeholder={adminText("support@erydu.com")} />
+        <label className="text-sm font-bold">{adminText("Support email shown to learners ")}<input className={input} value={f.email} onChange={set('email')} placeholder={adminText("support@example.invalid")} />
           <span className="block text-xs font-normal text-slate mt-1">{adminText("New messages are also sent to this address (at most once every 30 minutes per learner).")}</span>
         </label>
         <label className="flex items-center gap-2 text-sm font-bold">
           <input type="checkbox" checked={f.notify_email} onChange={set('notify_email')} />{adminText(" Email me when a learner writes ")}</label>
 
         <label className="text-sm font-bold">{adminText("Account that answers in the chat (its email) ")}<input className={input} value={f.support_user_email} onChange={set('support_user_email')}
-            placeholder={adminText(supportUser ? `Now: ${supportUser.username} (${supportUser.email})` : 'support@erydu.com')} />
-          <span className="block text-xs font-normal text-slate mt-1">{adminText(" Register a normal account named \"Erydu Support\" (for example with support@erydu.com) and enter its email here. Learners see its name and photo. Any admin can reply as this account from the Inbox. Leave empty to keep the current one. ")}</span>
+            placeholder={adminText(supportUser ? `Now: ${supportUser.username} (${supportUser.email})` : 'support@example.invalid')} />
+          <span className="block text-xs font-normal text-slate mt-1">{adminText(" Register a normal account named \"Erydu Support\" (for example with support@example.invalid) and enter its email here. Learners see its name and photo. Any admin can reply as this account from the Inbox. Leave empty to keep the current one. ")}</span>
         </label>
 
         <label className="text-sm font-bold">{adminText("WhatsApp number ")}<input className={input} value={f.whatsapp_number} onChange={set('whatsapp_number')} placeholder={adminText("07701234567 or +964 770 123 4567")} />
